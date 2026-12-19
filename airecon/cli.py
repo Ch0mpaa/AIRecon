@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import logging
+import os
 import sys
 
 from . import __version__
@@ -12,13 +13,57 @@ from .config import load_config
 from .engine import Engine
 from .targets import parse_targets
 
-BANNER = r"""
-    _    ____   ______ ____  __  ___
-   / \  |  _ \ / _/ /_|___ \|  \/  |
-  / _ \ | |_) | |_| |  __) | |\/| |
- / ___ \|  _ <|  _| |_| __/| |  | |
-/_/   \_\_| \_\_|  \_\_|___|_|  |_|
-"""
+BANNER_LINES = (
+    r"    _    ____   ______ ____  __  ___",
+    r"   / \  |  _ \ / _/ /_|___ \|  \/  |",
+    r"  / _ \ | |_) | |_| |  __/ | |\/| |",
+    r" / ___ \|  _ <|  _| |_| __/| |  | |",
+    r"/_/   \_\_| \_\_|  \_\_|___|_|  |_|",
+)
+
+# 256-color purple ramp: deep indigo -> violet -> electric magenta.
+_PURPLE_RAMP = (52, 53, 90, 91, 129, 135, 165, 170, 201, 207)
+
+
+def _ansi_enabled():
+    """True only for an interactive terminal that can render ANSI colors."""
+    if os.environ.get("NO_COLOR") or not sys.stdout.isatty():
+        return False
+    if os.name == "nt":  # enable VT processing on legacy Windows consoles
+        try:
+            import ctypes
+            kernel32 = ctypes.windll.kernel32
+            handle = kernel32.GetStdHandle(-11)
+            mode = ctypes.c_uint32()
+            if not kernel32.GetConsoleMode(handle, ctypes.byref(mode)):
+                return False
+            kernel32.SetConsoleMode(handle, mode.value | 0x0004)
+        except Exception:
+            return False
+    return True
+
+
+def _gradient_line(text, row, rows):
+    """Render one banner line as a diagonal purple gradient."""
+    width = max(len(text), 1)
+    out = []
+    for col, ch in enumerate(text):
+        if ch == " ":
+            out.append(ch)
+            continue
+        t = ((col / width) + (row / rows)) / 2
+        idx = min(int(t * (len(_PURPLE_RAMP) - 1)), len(_PURPLE_RAMP) - 1)
+        out.append(f"\x1b[1;38;5;{_PURPLE_RAMP[idx]}m{ch}")
+    return "".join(out) + "\x1b[0m"
+
+
+def banner():
+    if not _ansi_enabled():
+        return "\n".join(BANNER_LINES)
+    rows = len(BANNER_LINES)
+    return "\n".join(
+        _gradient_line(line, row, rows) for row, line in enumerate(BANNER_LINES)
+    )
 
 EPILOG = """examples:
   airecon 10.10.10.10
@@ -69,7 +114,7 @@ def main(argv=None):
     config = load_config(args.config)
     targets = parse_targets(args.targets, results_dir=args.output)
 
-    print(BANNER)
+    print(banner())
     print(f"  airecon {__version__} — AI attack-surface reconnaissance for red teamers")
     print(f"  {len(targets)} target(s) | output: {args.output}/")
     print()
