@@ -1,0 +1,67 @@
+"""Configuration loading: built-in defaults overridden by a user TOML file."""
+
+from __future__ import annotations
+
+import copy
+import os
+import sys
+from pathlib import Path
+
+DEFAULTS = {
+    "engine": {
+        "concurrency": 40,          # concurrent plugin runs
+        "scan_concurrency": 500,    # concurrent port probes
+        "connect_timeout": 2.5,     # TCP connect timeout (seconds)
+        "http_timeout": 15.0,       # plugin HTTP timeout (seconds)
+    },
+    "portscan": {
+        "top_tcp_extra": [],        # extra ports appended to the top-ports list
+    },
+    "report": {
+        "include_evidence": True,
+    },
+}
+
+
+def _deep_merge(base, override):
+    for key, value in override.items():
+        if isinstance(value, dict) and isinstance(base.get(key), dict):
+            _deep_merge(base[key], value)
+        else:
+            base[key] = value
+    return base
+
+
+def _toml_load(path):
+    if sys.version_info >= (3, 11):
+        import tomllib
+        with open(path, "rb") as f:
+            return tomllib.load(f)
+    else:
+        import tomli
+        with open(path, "rb") as f:
+            return tomli.load(f)
+
+
+def user_config_path():
+    if os.name == "nt":
+        base = Path(os.environ.get("APPDATA", Path.home() / "AppData" / "Roaming"))
+    else:
+        base = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config"))
+    return base / "airecon" / "config.toml"
+
+
+def load_config(path=None):
+    """Return the effective config: defaults merged with user overrides."""
+    cfg = copy.deepcopy(DEFAULTS)
+    for p in (user_config_path(), path):
+        if p is None:
+            continue
+        p = Path(p)
+        if p.is_file():
+            try:
+                cfg = _deep_merge(cfg, _toml_load(p))
+            except Exception as e:
+                import logging
+                logging.getLogger("airecon").warning("Failed to load config %s: %s", p, e)
+    return cfg

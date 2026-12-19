@@ -1,0 +1,55 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "airecon"
+version = "0.1.0"
+description = "Multi-threaded network reconnaissance tool with automated AI/LLM attack-surface enumeration. Built for the OffSec OSAI (AI Red Teamer) exam."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "GPL-3.0-or-later" }
+authors = [{ name = "AIRecon Contributors" }]
+keywords = [
+    "osai",
+    "ai",
+    "redteam",
+    "pentest",
+    "reconnaissance",
+    "llm",
+    "mcp",
+    "a2a",
+    "rag",
+    "security",
+    "oscp",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Information Technology",
+    "License :: OSI Approved :: GNU General Public License v3 or later (GPLv3+)",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Security",
+]
+dependencies = [
+    "httpx>=0.27",
+    "tomli>=2.0; python_version < '3.11'",
+]
+
+[project.urls]
+Homepage = "https://github.com/Ch0mpaa/AIRecon"
+Issues = "https://github.com/Ch0mpaa/AIRecon/issues"
+
+[project.scripts]
+airecon = "airecon.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["airecon*"]
+
+[tool.setuptools.package-data]
+airecon = ["wordlists/*", "default-plugins/*.py"]

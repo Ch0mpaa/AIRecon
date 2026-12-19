@@ -1,0 +1,338 @@
+"""The AIRecon engine: loads plugins, scans targets, identifies services,
+runs matched service scans, extracts patterns, and writes reports.
+
+Everything is pure Python: asyncio sockets for port scanning and httpx for
+HTTP, so no external tools are required on any OS.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import importlib.util
+import json
+import logging
+import re
+import time
+from pathlib import Path
+
+import httpx
+
+from . import __version__
+from .net import grab_banner, tcp_connect_scan
+from .plugins import PortScan, ServiceScan
+from .reports import generate_report
+from .targets import Target
+
+log = logging.getLogger("airecon")
+
+# Curated top TCP ports: common enterprise/infra ports plus AI-stack ports
+# (Ollama 11434, Gradio 7860, Jupyter 8888, vLLM/TGI 8000, etc.).
+TOP_TCP_PORTS = [
+    21, 22, 23, 25, 53, 69, 80, 81, 82, 88, 110, 111, 113, 119, 135, 139,
+    143, 161, 389, 443, 445, 500, 512, 513, 514, 554, 587, 623, 636, 872,
+    993, 995, 1080, 1099, 1433, 1521, 1723, 1883, 2049, 2082, 2083, 2121,
+    2375, 2376, 3000, 3001, 3020, 3128, 3333, 3389, 3579, 4000, 4369,
+    4444, 4848, 5000, 5001, 5432, 5555, 5601, 5672, 5800, 5900, 5984,
+    6000, 6379, 6443, 6666, 6667, 6881, 7000, 7001, 7080, 7443, 7777,
+    7860, 7889, 8000, 8001, 8008, 8009, 8010, 8020, 8025, 8042, 8060,
+    8069, 8080, 8081, 8082, 8083, 8085, 8086, 8088, 8089, 8090, 8098,
+    8118, 8123, 8125, 8126, 8180, 8200, 8222, 8243, 8280, 8333, 8334,
+    8443, 8500, 8530, 8686, 8757, 8785, 8800, 8811, 8834, 8839, 8848,
+    8880, 8888, 8889, 8946, 8975, 9000, 9001, 9002, 9009, 9010, 9043,
+    9050, 9080, 9090, 9091, 9100, 9152, 9198, 9200, 9250, 9418, 9443,
+    9495, 9500, 9535, 9595, 9673, 9777, 9800, 9869, 9910, 9925, 9991,
+    9999, 10000, 10001, 10080, 10098, 10250, 10255, 11344, 11434, 12203,
+    12345, 13000, 14000, 15672, 16080, 16992, 17000, 17777, 18001, 18988,
+    20000, 20720, 31001, 31337, 32764, 33000, 50000, 50001, 50002, 50003,
+    50004, 50005, 50006, 50007, 50008, 50009, 60000, 61000, 61001, 61002,
+    61003,
+]
+
+# Global patterns applied to every captured response body across all plugins.
+GLOBAL_PATTERNS = [
+    (r"(?i)sk-[A-Za-z0-9_\-]{16,}", "Possible OpenAI-style API key"),
+    (r"(?i)\b(?:api[_-]?key|apikey|secret|token|password)\b\s*[:=]\s*['\"]?[A-Za-z0-9_\-\.+/]{16,}", "Possible hardcoded credential"),
+    (r"(?i)\b(gpt-[a-z0-9.\-]+o?\d*|claude-[a-z0-9.\-]+|llama[\w.\-]*|qwen[\w.\-]*|mistral[\w.\-]*|deepseek[\w.\-]*|gemini[\w.\-]*|gemma[\w.\-]*|phi-[\w.\-]+)\b", "LLM model identifier"),
+    (r"(?i)\b(chromadb|chroma|pinecone|qdrant|milvus|weaviate|pgvector|faiss|vespa)\b", "Vector database identifier"),
+    (r"(?i)\b(ollama|vllm|text-generation-inference|langchain|langgraph|crewai|autogen|llamaindex|semantic[- ]kernel|litellm)\b", "AI framework identifier"),
+    (r"(?i)\b(huggingface|hf_[A-Za-z0-9]{20,})\b", "HuggingFace reference or token"),
+]
+
+# Fallback identification for non-HTTP ports (banner-based first, then guess).
+BANNER_SIGNATURES = [
+    (r"(?i)^ssh", "ssh"),
+    (r"(?i)ftp", "ftp"),
+    (r"(?i)^220[\s-].*(smtp|esmtp|mail)", "smtp"),
+    (r"(?i)^220[\s-].*pop3", "pop3"),
+    (r"(?i)mysql|mariadb", "mysql"),
+    (r"(?i)postgres", "postgresql"),
+    (r"(?i)redis", "redis"),
+    (r"(?i)mongodb|mongod", "mongodb"),
+    (r"(?i)memcached", "memcached"),
+    (r"(?i)nginx|apache|lighttpd|iis", "http"),
+    (r"(?i)^\x03\x00", "rdp"),
+]
+
+KNOWN_PORTS = {
+    21: "ftp", 22: "ssh", 23: "telnet", 25: "smtp", 53: "domain", 69: "tftp",
+    110: "pop3", 111: "rpcbind", 119: "nntp", 135: "msrpc", 139: "netbios-ssn",
+    143: "imap", 161: "snmp", 389: "ldap", 445: "smb", 512: "rexec",
+    513: "rlogin", 514: "syslog", 554: "rtsp", 587: "smtp", 623: "ipmi",
+    636: "ldaps", 993: "imaps", 995: "pop3s", 1080: "socks", 1433: "mssql",
+    1521: "oracle", 1723: "pptp", 2049: "nfs", 2375: "docker", 2376: "docker",
+    3128: "squid", 3389: "rdp", 5432: "postgresql", 5555: "adb",
+    5800: "vnc-http", 5900: "vnc", 5984: "couchdb", 6379: "redis",
+    6667: "irc", 7001: "weblogic", 8086: "influxdb", 8333: "bitcoin",
+    9200: "elasticsearch", 11211: "memcached", 27017: "mongodb",
+    50000: "sap", 
+}
+
+
+class Engine:
+    def __init__(self, targets, config=None, verbosity=0, include_tags=None,
+                 exclude_tags=None, only_plugins=None, results_dir="results"):
+        self.targets = targets
+        self.cfg = config or {}
+        self.verbosity = verbosity
+        self.include_tags = set(include_tags) if include_tags else {"default"}
+        self.exclude_tags = set(exclude_tags) if exclude_tags else set()
+        self.only_plugins = {p.lower() for p in only_plugins} if only_plugins else None
+        self.plugins = []
+        self.client = None
+        self.probe_client = None
+        self._sem = None
+
+    # ------------------------------------------------------------------ setup
+    def load_plugins(self, extra_dirs=()):
+        """Import plugin classes from the packaged dir plus user dirs."""
+        default_dir = Path(__file__).parent / "default-plugins"
+        seen = set()
+        count = 0
+        for d in (default_dir, *extra_dirs):
+            d = Path(d)
+            if not d.is_dir():
+                continue
+            for file in sorted(d.glob("*.py")):
+                if file.name in seen:
+                    continue
+                seen.add(file.name)
+                try:
+                    spec = importlib.util.spec_from_file_location(
+                        f"airecon_plugin_{file.stem}", file
+                    )
+                    mod = importlib.util.module_from_spec(spec)
+                    spec.loader.exec_module(mod)
+                except Exception as e:
+                    log.warning("Failed to load plugin file %s: %s", file, e)
+                    continue
+                for obj in vars(mod).values():
+                    if (
+                        isinstance(obj, type)
+                        and issubclass(obj, (PortScan, ServiceScan))
+                        and obj is not PortScan
+                        and obj is not ServiceScan
+                        and obj.__module__ == mod.__name__
+                    ):
+                        self.plugins.append(obj())
+                        count += 1
+        return count
+
+    def _selected(self, plugin):
+        if self.only_plugins is not None:
+            return plugin.name.lower() in self.only_plugins
+        tags = set(plugin.tags)
+        if not (tags & self.include_tags):
+            return False
+        if tags & self.exclude_tags:
+            return False
+        return True
+
+    def selected_plugins(self, cls=None):
+        return [p for p in self.plugins if self._selected(p) and (cls is None or isinstance(p, cls))]
+
+    # ------------------------------------------------------------------- run
+    async def run(self):
+        engine_cfg = self.cfg.get("engine", {})
+        self._sem = asyncio.Semaphore(int(engine_cfg.get("concurrency", 40)))
+        self.client = httpx.AsyncClient(
+            verify=False,
+            follow_redirects=True,
+            trust_env=False,
+            timeout=httpx.Timeout(float(engine_cfg.get("http_timeout", 15.0))),
+            headers={"User-Agent": f"airecon/{__version__}"},
+        )
+        # Short-timeout client used only for service identification probes.
+        self.probe_client = httpx.AsyncClient(
+            verify=False,
+            follow_redirects=False,
+            trust_env=False,
+            timeout=httpx.Timeout(4.0, connect=float(engine_cfg.get("connect_timeout", 2.5))),
+            headers={"User-Agent": f"airecon/{__version__}"},
+        )
+        try:
+            for target in self.targets:
+                await self._recon_target(target)
+        finally:
+            await self.client.aclose()
+            await self.probe_client.aclose()
+
+    # -------------------------------------------------------------- per target
+    async def _recon_target(self, target: Target):
+        started = time.time()
+        target.results_dir.mkdir(parents=True, exist_ok=True)
+        log.info("=" * 60)
+        log.info("Target: %s", target.address)
+
+        # ---- phase 1: port scanning -------------------------------------
+        port_plugins = self.selected_plugins(PortScan)
+        wanted = set()
+        for plugin in port_plugins:
+            log.info("[%s] requesting port list", plugin.name)
+            try:
+                ports = await plugin.run(target)
+                if ports:
+                    wanted.update(int(p) for p in ports)
+            except Exception as e:
+                log.warning("[%s] failed: %s", plugin.name, e)
+        wanted.update(int(p) for p in self.cfg.get("portscan", {}).get("top_tcp_extra", []))
+        if not wanted:
+            log.warning("No ports to scan for %s (no portscan plugins selected?)", target.address)
+            wanted = set(TOP_TCP_PORTS)
+
+        log.info("Scanning %d ports on %s", len(wanted), target.address)
+        open_ports = await tcp_connect_scan(
+            target.address,
+            wanted,
+            concurrency=int(self.cfg.get("engine", {}).get("scan_concurrency", 500)),
+            timeout=float(self.cfg.get("engine", {}).get("connect_timeout", 2.5)),
+        )
+        target.log(f"open_ports: {open_ports}")
+        if not open_ports:
+            log.info("No open ports found on %s", target.address)
+            self._finish_target(target, started)
+            return
+        log.info("Open ports: %s", ", ".join(str(p) for p in open_ports))
+
+        # ---- service identification ---------------------------------------
+        identify = [self._identify_service(target, port) for port in open_ports]
+        results = await asyncio.gather(*identify)
+        for port, name in results:
+            if name:
+                service = target.add_service("tcp", port, name)
+                service.client = self.client
+                log.info("  %d/tcp -> %s", port, name)
+            else:
+                log.info("  %d/tcp -> unknown", port)
+
+        # ---- phase 2: service scans ----------------------------------------
+        tasks = []
+        for service in target.services:
+            for plugin in self.selected_plugins(ServiceScan):
+                if plugin.matches(service.service_name):
+                    tasks.append(self._run_service_scan(plugin, service))
+        if tasks:
+            log.info("Running %d service scans on %s", len(tasks), target.address)
+            await asyncio.gather(*tasks)
+        else:
+            log.info("No matching service scans for %s", target.address)
+
+        # ---- pattern extraction + report ------------------------------------
+        self._extract_patterns(target)
+        self._finish_target(target, started)
+
+    async def _identify_service(self, target, port):
+        host = target.address
+        for scheme in ("https", "http"):
+            try:
+                await self.probe_client.get(f"{scheme}://{host}:{port}/")
+                return port, scheme
+            except Exception:
+                continue
+        banner = await grab_banner(
+            host, port, timeout=float(self.cfg.get("engine", {}).get("connect_timeout", 2.5))
+        )
+        if banner:
+            for pattern, name in BANNER_SIGNATURES:
+                if re.search(pattern, banner):
+                    return port, name
+        return port, KNOWN_PORTS.get(port)
+
+    async def _run_service_scan(self, plugin, service):
+        async with self._sem:
+            start = time.time()
+            log.info("[%s] against %s:%d (%s)", plugin.name, service.host,
+                     service.port, service.service_name)
+            findings_before = len(service.target.findings)
+            try:
+                await plugin.run(service)
+            except Exception as e:
+                log.warning("[%s] failed: %s", plugin.name, e)
+            new = service.target.findings[findings_before:]
+            target_log = f"{plugin.name} {service.host}:{service.port} -> {len(new)} findings ({time.time() - start:.1f}s)"
+            service.target.log(target_log)
+            log.info("[%s] finished: %d new findings", plugin.name, len(new))
+            for f in new:
+                log.info("  [%s] %s: %s", f.severity.upper(), f.service, f.title)
+
+    # ------------------------------------------------------------- patterns
+    def _extract_patterns(self, target):
+        if not target.captured_text:
+            return
+        corpus = "\n".join(target.captured_text)
+        patterns = list(GLOBAL_PATTERNS)
+        for plugin in self.plugins:
+            for compiled in getattr(plugin, "patterns", []):
+                patterns.append((compiled.pattern, f"Pattern registered by {plugin.name}"))
+        seen = set()
+        for pattern, label in patterns:
+            try:
+                for m in re.finditer(pattern, corpus):
+                    hit = m.group(0).strip()
+                    key = (label, hit)
+                    if key in seen or len(hit) < 4:
+                        continue
+                    seen.add(key)
+                    from .plugins import Finding
+                    target.findings.append(Finding(
+                        plugin="pattern-extraction",
+                        title=f"Pattern match: {label}",
+                        severity="low",
+                        evidence=hit[:500],
+                        mapping={"kill_chain": "recon"},
+                        recommendation="Manually review the captured evidence for context.",
+                        service=target.address,
+                    ))
+            except re.error:
+                continue
+
+    # ---------------------------------------------------------------- report
+    def _finish_target(self, target, started):
+        elapsed = time.time() - started
+        target.results_dir.mkdir(parents=True, exist_ok=True)
+        # services list
+        if target.services:
+            lines = [
+                f"{s.port}/tcp\t{s.service_name}\t{s.url('/')}"
+                for s in target.services
+            ]
+            (target.results_dir / "services.txt").write_text(
+                "\n".join(lines), encoding="utf-8")
+        # full log
+        (target.results_dir / "scan.log").write_text(
+            "\n".join(target.log_lines), encoding="utf-8")
+        # findings JSON
+        (target.results_dir / "findings.json").write_text(
+            json.dumps([f.to_dict() for f in target.findings], indent=2),
+            encoding="utf-8")
+        # markdown report
+        report = generate_report(
+            target, include_evidence=self.cfg.get("report", {}).get("include_evidence", True)
+        )
+        (target.results_dir / "report.md").write_text(report, encoding="utf-8")
+        counts = target.findings_by_severity()
+        total = sum(counts.values())
+        log.info(
+            "Finished %s in %.1fs: %d services, %d findings %s",
+            target.address, elapsed, len(target.services), total,
+            {k: v for k, v in counts.items() if v},
+        )

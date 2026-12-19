@@ -1,0 +1,71 @@
+# AIRecon AI endpoint wordlist
+# Health / status / config endpoints
+/api/health
+/api/status
+/api/config
+/api/v1/config
+/api/v2/config
+/api/settings
+/health
+/healthz
+/-/health
+/-/ready
+/v1/health
+/status
+/debug
+/api/debug
+/metrics
+# OpenAI-compatible APIs
+/v1/models
+/v1/chat/completions
+/v1/completions
+/v1/embeddings
+/v1/files
+/v1/moderations
+# Ollama
+/api/tags
+/api/version
+/api/ps
+# vLLM / TGI / inference servers
+/v1/models
+/server_info
+/get_model_info
+# MCP (Model Context Protocol)
+/mcp
+/mcp/
+/mcp/sse
+/sse
+/mcp/message
+/api/mcp
+/mcp-server
+# A2A (Agent-to-Agent protocol)
+/.well-known/agent.json
+/.well-known/ai-plugin.json
+/.well-known/oauth-protected-resource
+/.well-known/jwks.json
+/.well-known/app-specific
+# Common AI app endpoints
+/api/v2/assistant
+/api/assistant
+/api/chat
+/api/chat/completions
+/api/generate
+/api/gen/email
+/api/agent
+/api/agents
+/api/v1/agents
+/agent
+/agents
+/api/tools
+/api/v1/tools
+/api/rag
+/api/search
+/api/vector
+/api/knowledge
+/api/knowledgebase
+# Admin / docs surfaces
+/docs
+/openapi.json
+/api/docs
+/redoc
+/graphql
