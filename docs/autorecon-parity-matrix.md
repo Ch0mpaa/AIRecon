@@ -339,17 +339,21 @@ _errors.log, _manual_commands.txt, _patterns.log) in P2, keeping AIRecon additio
 | Scope enforcement | none beyond targets given | none beyond targets given | PLANNED (P3) — explicit scope manifest, per master spec |
 | Accessible output | `--accessible` | absent | PLANNED (P3) |
 
-## Decision points for the operator
+## Decision points — resolved by operator (2026-12-19)
 
-1. **External-tool adapters vs pure-Python bundling.** Recommended: hybrid (Section D).
-   The nmap adapter (P2) is the single highest-leverage parity item — it covers 39 of the
-   83 upstream plugins.
-2. **UDP support** (P2) — required for full parity; changes the service model.
-3. **Content discovery (dirbuster-class)** — needs either a built-in engine or an explicit
-   bundled-wordlist decision.
-4. **Docker/Kali packaging** — upstream ships a Kali image; AIRecon would offer an
-   optional tools-enabled image on top of the pure-Python core.
-5. **CherryTree reports** — recommend DIFFERENT (graph exports supersede); confirm.
+1. **External-tool adapters vs pure-Python bundling → HYBRID.** Pure-Python core always
+   works; optional adapters drive external tools when the operator has them. The nmap
+   adapter (P2) is the single highest-leverage parity item — it covers 39 of the 83
+   upstream plugins.
+2. **UDP support → P2.** Required for full parity; extends the service model.
+3. **Content discovery → BUILT-IN.** Pure-Python content-discovery engine plus a bundled,
+   license-checked wordlist.
+4. **Docker packaging → OPTIONAL TOOLS-ENABLED IMAGE** on top of the pure-Python core (P3).
+5. **CherryTree reports → REPLACED BY OBSIDIAN VAULT EXPORT (operator request).** The P4
+   recon graph exports as an Obsidian vault: nodes become Markdown notes, edges become
+   `[[wikilinks]]`; Obsidian's graph view visualizes the environment. Vault format is
+   plain files (no proprietary format, nothing bundled); the same exports remain readable
+   by P6 harnesses. CherryTree itself is dropped.
 
 ## Phase mapping summary
 
