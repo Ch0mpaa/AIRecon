@@ -81,6 +81,16 @@ class ToolAdapter(ServiceScan):
         return proc.returncode, out
 
     async def run(self, service):
+        # Scope choke point: every adapter invocation is checked against
+        # the authorized engagement scope bound to the target. Targets
+        # constructed outside the engine carry no scope and pass (the
+        # engine refused out-of-scope targets before any work started).
+        scope = getattr(service.target, "authorized_scope", None)
+        if scope is not None and not scope.covers(service.target.address):
+            service.target.log_error(
+                f"[{self.name}] refused: {service.host} is outside the "
+                "authorized engagement scope")
+            return
         argv = await self.build_command(service)
         if not argv:
             service.target.log(

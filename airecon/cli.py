@@ -14,6 +14,7 @@ from pathlib import Path
 from . import __version__, observations, workflow
 from .config import load_config
 from .engine import Engine, OwnershipError
+from .scope import ScopeError, load_scope_file
 from .plugins import PortScan, Report, ServiceScan, parse_tag_groups
 from .targets import parse_targets
 
@@ -113,6 +114,10 @@ def build_parser():
     parser.add_argument("--force-services", default=None, metavar="SPEC",
                         help='Skip port scanning and scan these services instead, e.g. '
                              '"80:http,443:https,udp/53:domain" (protocol prefix defaults to tcp)')
+    parser.add_argument("--scope-file", default=None, metavar="FILE",
+                        help="Authorized engagement scope file: one target spec "
+                             "(IP, CIDR, IP range, or hostname) per line; every "
+                             "target must be inside it")
     parser.add_argument("--target-file", default=None, metavar="FILE",
                         help="File containing additional targets, one per line (# comments)")
     parser.add_argument("--timeout", type=float, default=None, metavar="SECONDS",
@@ -280,6 +285,14 @@ def main(argv=None):
             parser.error(f"cannot read target file: {e}")
     targets = parse_targets(target_spec, results_dir=args.output)
 
+    scope = None
+    if args.scope_file:
+        try:
+            scope = load_scope_file(args.scope_file)
+        except ScopeError as e:
+            print(f"\n{e}", file=sys.stderr)
+            return 1
+
     try:
         force_services = _parse_force_services(args.force_services)
     except ValueError as e:
@@ -304,6 +317,7 @@ def main(argv=None):
         only_plugins=_split(args.only_plugins),
         results_dir=args.output,
         resume=args.resume,
+        scope=scope,
     )
     count = engine.load_plugins(args.plugins_dir)
     print(f"  Loaded {count} plugins.")
@@ -320,7 +334,7 @@ def main(argv=None):
     except KeyboardInterrupt:
         print("\nInterrupted.", file=sys.stderr)
         return 130
-    except OwnershipError as e:
+    except (OwnershipError, ScopeError) as e:
         print(f"\n{e}", file=sys.stderr)
         return 1
     return 0

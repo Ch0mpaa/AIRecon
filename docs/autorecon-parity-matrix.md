@@ -858,3 +858,33 @@ execution), clean selections passing, and the CLI error path (exit 1,
 message on stderr). Full suite: 175 passed. Benchmark: every behavior
 count byte-identical including plugins_loaded 70; baseline-full.json
 unchanged.
+
+### Authorized engagement scope enforcement — done
+
+Tooling-integration item 4, milestone F2. Active evaluations now run
+only against explicitly authorized targets, enforced in one place. The
+engagement scope file (`--scope-file FILE`, one target spec per line —
+IP, CIDR, IPv4 range in last-octet or full IP-to-IP form, or exact
+hostname, `#` comments allowed) is authoritative when given: every
+target must be covered or the run refuses loudly (ScopeError naming the
+out-of-scope addresses, clean CLI error, exit 1) before any client or
+target work. Without a scope file the invocation itself is the
+authorization and the default scope is exactly the target list — one
+code path either way. Membership is deterministic: CIDRs and literals
+resolve through `ipaddress` (a bare literal becomes /32 or /128),
+ranges are stored as closed intervals and checked by ordering, and
+hostnames match exactly (case-insensitive, no wildcards, no DNS).
+The engine binds the resolved Scope to every target and the adapter
+choke point (`ToolAdapter.run`) refuses any service whose target is
+outside the bound scope — no subprocess, refusal logged as a target
+error. Targets constructed outside the engine carry no scope and pass;
+the engine is the component that binds scopes. Verified by
+tests/test_scope.py (9 tests): parsing and membership across all four
+spec forms plus IPv6, malformed-spec rejection, file loading
+(comments stripped, malformed/empty/missing refused), engine refusal
+naming out-of-scope targets with no client created, default-scope
+binding covering exactly the invocation's targets, adapter refusal
+without execution, in-scope and no-scope pass-through, and both CLI
+error paths. Full suite: 184 passed. Benchmark: every behavior count
+byte-identical including plugins_loaded 70; baseline-full.json
+unchanged.

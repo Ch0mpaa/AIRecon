@@ -21,6 +21,7 @@ import httpx
 from . import __version__
 from . import coverage, evidence, interop, observations, pitax, triage, workflow
 from .evidence import INFERRED, OBSERVED, EvidenceIndex
+from .scope import Scope, ScopeError
 from .net import grab_banner, tcp_connect_scan, udp_scan
 from .nmap_refine import refine_services
 from .plugins import Plugin, PortScan, Report, ServiceScan
@@ -117,8 +118,11 @@ class Engine:
     def __init__(self, targets, config=None, verbosity=0, include_groups=None,
                  exclude_groups=None, only_plugins=None, results_dir="results",
                  timeout=None, target_timeout=None, force_services=None,
-                 resume=False):
+                 resume=False, scope=None):
         self.targets = targets
+        # Authorized engagement scope: a Scope from --scope-file, or None
+        # (the invocation itself authorizes exactly these targets).
+        self.scope = scope
         # Incremental mode: reuse completed work and prior artifacts from
         # earlier runs against the same results tree.
         self.resume = bool(resume)
@@ -259,9 +263,36 @@ class Engine:
                     f"  {cap}: {' vs '.join(sorted(conflicts[cap]))} — select one")
             raise OwnershipError("\n".join(lines))
 
+    def _authorize_scope(self):
+        """Resolve the authorized scope and bind it to every target.
+
+        With an engagement scope file the file is authoritative and every
+        target must be covered; without one the invocation itself
+        authorizes exactly the target list. Either way the bound scope is
+        what the adapter choke point enforces.
+        """
+        if self.scope is None:
+            self.scope = Scope.from_addresses(
+                t.address for t in self.targets)
+            log.info("Engagement scope: %d target(s) authorized by "
+                     "invocation", len(self.scope))
+        else:
+            log.info("Engagement scope: %d authorized entr%s from the "
+                     "scope file", len(self.scope),
+                     "y" if len(self.scope) == 1 else "ies")
+        outside = [t.address for t in self.targets
+                   if not self.scope.covers(t.address)]
+        if outside:
+            raise ScopeError(
+                "target(s) outside the authorized engagement scope: "
+                + ", ".join(outside))
+        for t in self.targets:
+            t.authorized_scope = self.scope
+
     # ------------------------------------------------------------------- run
     async def run(self):
         self.check_ownership()
+        self._authorize_scope()
         engine_cfg = self.cfg.get("engine", {})
         self._sem = asyncio.Semaphore(int(engine_cfg.get("concurrency", 40)))
         self.client = httpx.AsyncClient(

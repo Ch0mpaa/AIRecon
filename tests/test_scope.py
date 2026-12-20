@@ -1,0 +1,227 @@
+"""Authorized engagement scope (tooling-integration item 4).
+
+Covers the audit's scope rule: active evaluations run only against
+explicitly authorized targets. The scope file is authoritative when
+given (every target must be covered, refusal is loud), the invocation
+authorizes exactly its target list otherwise, and the adapter choke
+point enforces the bound scope on every subprocess invocation.
+"""
+
+import asyncio
+import sys
+
+import pytest
+
+from airecon.adapters import ToolAdapter
+from airecon.engine import Engine
+from airecon.scope import Scope, ScopeError, load_scope_file
+from airecon.targets import Service, parse_targets
+
+# ------------------------------------------------------- scope resolution
+
+
+def test_scope_parsing_and_membership():
+    """CIDRs, literals, ranges, and hostnames resolve to exact,
+    deterministic membership; nothing else matches."""
+    scope = Scope(["127.0.0.0/24", "10.0.0.5", "lab.example.com",
+                   "192.168.1.10-192.168.1.20"])
+    assert scope.covers("127.0.0.1")       # inside the /24
+    assert scope.covers("10.0.0.5")        # literal
+    assert scope.covers("192.168.1.15")    # inside the range
+    assert scope.covers("192.168.1.10")    # range endpoints
+    assert scope.covers("192.168.1.20")
+    assert scope.covers("lab.example.com")
+    assert scope.covers("LAB.Example.COM")  # hostnames case-insensitive
+    assert not scope.covers("127.0.1.1")
+    assert not scope.covers("10.0.0.6")
+    assert not scope.covers("192.168.1.21")
+    assert not scope.covers("192.168.1.105")
+    assert not scope.covers("other.example.com")
+    assert not scope.covers("lab.example.com.evil.net")
+    assert not scope.covers("")
+
+    v6 = Scope(["::1/128", "2001:db8::/32"])
+    assert v6.covers("::1")
+    assert v6.covers("2001:db8::5")
+    assert not v6.covers("::2")
+    assert not v6.covers("2001:db9::1")
+
+    with pytest.raises(ScopeError):
+        Scope(["not a valid host!name"])
+    with pytest.raises(ScopeError):
+        Scope(["http://example.com/path"])
+
+
+def test_scope_file_loading(tmp_path):
+    """Comments and blanks are stripped; unreadable, empty, or malformed
+    files are refused with ScopeError."""
+    scope_file = tmp_path / "scope.txt"
+    scope_file.write_text(
+        "# engagement scope\n"
+        "\n"
+        "10.10.0.0/16   # corporate range\n"
+        "lab.example.com\n"
+        "192.168.5.10-192.168.5.12\n",
+        encoding="utf-8")
+    scope = load_scope_file(scope_file)
+    assert len(scope) == 3
+    assert scope.covers("10.10.7.7")
+    assert scope.covers("lab.example.com")
+    assert scope.covers("192.168.5.11")
+
+    malformed = tmp_path / "malformed.txt"
+    malformed.write_text("10.0.0.0/8\nbad entry!!\n", encoding="utf-8")
+    with pytest.raises(ScopeError):
+        load_scope_file(malformed)
+
+    empty = tmp_path / "empty.txt"
+    empty.write_text("# only comments\n", encoding="utf-8")
+    with pytest.raises(ScopeError):
+        load_scope_file(empty)
+
+    with pytest.raises(ScopeError):
+        load_scope_file(tmp_path / "missing.txt")
+
+
+# ---------------------------------------------------- engine enforcement
+
+
+def _engine(target_specs, scope, tmp_path):
+    targets = parse_targets(target_specs, results_dir=str(tmp_path / "results"))
+    return Engine(targets, config={}, scope=scope)
+
+
+def test_engine_refuses_out_of_scope_targets(tmp_path):
+    """A scope file that does not cover every target refuses the run
+    before any client or target work, naming the out-of-scope targets."""
+    engine = _engine(["127.0.0.1", "127.0.0.2"],
+                     Scope(["127.0.0.1"]), tmp_path)
+    with pytest.raises(ScopeError) as exc:
+        engine._authorize_scope()
+    assert "127.0.0.2" in str(exc.value)
+    assert "authorized engagement scope" in str(exc.value)
+    # run() refuses at the top, before any client is created
+    engine2 = _engine(["127.0.0.1", "127.0.0.2"],
+                      Scope(["127.0.0.1"]), tmp_path)
+    with pytest.raises(ScopeError):
+        asyncio.run(engine2.run())
+    assert engine2.client is None
+
+
+def test_default_scope_covers_targets(tmp_path):
+    """Without a scope file the invocation authorizes exactly the target
+    list: every target carries a bound scope covering its own address."""
+    engine = _engine(["127.0.0.1", "127.0.0.2"], None, tmp_path)
+    engine._authorize_scope()
+    for target in engine.targets:
+        bound = getattr(target, "authorized_scope", None)
+        assert isinstance(bound, Scope)
+        assert bound.covers(target.address)
+    # a target that never entered the invocation is not covered
+    assert not engine.targets[0].authorized_scope.covers("127.0.0.3")
+
+
+# ---------------------------------------------------- adapter choke point
+
+
+class _ProbeAdapter(ToolAdapter):
+    """Executes a trivial command; parse_results records that it ran."""
+
+    tool = ""
+
+    def __init__(self):
+        super().__init__()
+        self.executed = False
+
+    async def build_command(self, service):
+        return [sys.executable, "-c", "print('ran')"]
+
+    def parse_results(self, service, returncode, stdout):
+        self.executed = True
+        return []
+
+
+def _out_of_scope_service(tmp_path):
+    target = parse_targets(
+        ["127.0.0.1"], results_dir=str(tmp_path / "results"))[0]
+    target.authorized_scope = Scope(["10.0.0.0/8"])
+    return Service(target, "tcp", 8080, "http")
+
+
+def test_adapter_refuses_out_of_scope_services(tmp_path):
+    """The adapter choke point refuses services on targets outside the
+    bound scope: no subprocess runs, the refusal is logged as an error."""
+    adapter = _ProbeAdapter()
+    service = _out_of_scope_service(tmp_path)
+    asyncio.run(adapter.run(service))
+    assert adapter.executed is False
+    refusals = [line for line in service.target.error_lines
+                if "refused" in line]
+    assert refusals, service.target.error_lines
+    assert "authorized engagement scope" in refusals[0]
+    assert not any("ran" in line for line in service.target.log_lines)
+
+
+def test_adapter_runs_in_scope_services(tmp_path):
+    """A service on a target inside the bound scope executes normally."""
+    adapter = _ProbeAdapter()
+    target = parse_targets(
+        ["127.0.0.1"], results_dir=str(tmp_path / "results"))[0]
+    target.authorized_scope = Scope(["127.0.0.0/8"])
+    service = Service(target, "tcp", 8080, "http")
+    asyncio.run(adapter.run(service))
+    assert adapter.executed is True
+    assert not service.target.error_lines
+
+
+def test_adapter_without_bound_scope_runs(tmp_path):
+    """Targets constructed outside the engine carry no scope; the guard
+    passes (the engine is the component that binds scopes)."""
+    adapter = _ProbeAdapter()
+    target = parse_targets(
+        ["127.0.0.1"], results_dir=str(tmp_path / "results"))[0]
+    service = Service(target, "tcp", 8080, "http")
+    asyncio.run(adapter.run(service))
+    assert adapter.executed is True
+
+
+# ------------------------------------------------------------- CLI paths
+
+
+def test_cli_reports_missing_scope_file(tmp_path, capsys):
+    """An unreadable scope file is a clean error, exit code 1."""
+    from airecon.cli import main as cli_main
+
+    rc = cli_main(["127.0.0.1", "--output", str(tmp_path / "out"),
+                   "--scope-file", str(tmp_path / "missing.txt")])
+    assert rc == 1
+    assert "cannot read scope file" in capsys.readouterr().err
+
+
+def test_cli_reports_scope_error(tmp_path, monkeypatch, capsys):
+    """The CLI surfaces an out-of-scope refusal as a clean error, rc 1."""
+    import airecon.cli as cli_module
+    from airecon.cli import main as cli_main
+
+    class StubEngine:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        def load_plugins(self, *args, **kwargs):
+            return 70
+
+        def selected_plugins(self, *args, **kwargs):
+            return [object()]
+
+        async def run(self):
+            raise ScopeError(
+                "target(s) outside the authorized engagement scope: "
+                "10.0.0.99")
+
+    (tmp_path / "scope.txt").write_text("10.0.0.99\n", encoding="utf-8")
+    monkeypatch.setattr(cli_module, "Engine", StubEngine)
+    rc = cli_main(["10.0.0.99", "--output", str(tmp_path / "out"),
+                   "--scope-file", str(tmp_path / "scope.txt")])
+    assert rc == 1
+    assert "outside the authorized engagement scope" in \
+        capsys.readouterr().err
