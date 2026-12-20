@@ -25,6 +25,27 @@ Every defect below carries four fixed fields: **Evidence · Reproducible isolate
 
 ---
 
+## Remediation retest status — 2026-12-20 (fix `029a3e1`, branch `remediation/audit-d01-d03`)
+
+Independently retested against the fix commit on the Kali rig (Python 3.14.10). Full detail + evidence in `REMEDIATION_RETEST.md`; isolated fixtures in `qa/evidence/retest_*.py`.
+
+| Defect | Retest verdict | Evidence |
+|--------|----------------|----------|
+| **D-01** | ✅ **CLOSED** | enforced-client request hook refuses out-of-scope redirects before the wire; retester fixture — out-of-scope host never contacted; regression test `test_scope.py::test_redirect_to_out_of_scope_host_is_refused` |
+| **D-02** | ✅ **CLOSED** | hook counts every wire request incl. redirect hops; fixture — 3-hop chain counts 3, over-budget hop refused pre-wire; regression test `test_budgets.py::test_budget_counts_every_wire_request_including_redirects` |
+| **D-03** | ⚠️ **PARTIAL** | vacuous guard replaced by real pre-spawn argv-destination enforcement (URL + bare IP refused — confirmed); **but** bare-hostname and file-indirected destinations still spawn (fixture), and spawned-tool egress is unrestrained → argument inspection, not containment |
+| **D-08** | ✅ **CLOSED** | nmap masked via `shutil.which` inside both tests, original strict assertions preserved; full suite `194 passed / 0 failed / 2 skipped` **identical** with nmap present and masked |
+| **D-04** | ◻ **OPEN** | unchanged by this fix (per instruction) |
+| **D-05** | ◻ **OPEN** | unchanged by this fix |
+| **D-06** | ◻ **OPEN** | unchanged by this fix |
+| **D-07** | ◻ **OPEN** | partly mitigated (nmap hermeticity, D-08) but markers/CI not added |
+
+**Suite:** baseline `188 passed / 2 failed / 2 skipped` → fixed `194 passed / 0 failed / 2 skipped` (nmap present *and* masked). **Benchmark:** all 7 structural metrics match the untouched `baseline-full.json` (no functional regression). **No assertions were weakened** (diff review of all changed test files; budget + scope suites are strengthened).
+
+**Safety gate:** D-01 and D-02 (the safety-critical egress/accounting defects) are independently **CLOSED**; **D-03 is PARTIAL**, so live assessment testing remains **held** until D-03's residual containment gap is closed or formally accepted.
+
+---
+
 ## D-01 — Out-of-scope egress via HTTP redirect-following  **[HIGH · RUNTIME-CONFIRMED]**
 
 **Files:** `airecon/engine.py:314-320` (shared client `follow_redirects=True`); `airecon/targets.py:53-61` (`Service.get/post`→`_count_request`→`self.client.get(self.url(path))`); `airecon/scope.py` (the module whose guarantee this breaks).
