@@ -4,13 +4,14 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import json
 import logging
 import os
 import sys
 
 from pathlib import Path
 
-from . import __version__, workflow
+from . import __version__, observations, workflow
 from .config import load_config
 from .engine import Engine
 from .plugins import PortScan, Report, ServiceScan, parse_tag_groups
@@ -120,6 +121,11 @@ def build_parser():
                         help="Overall per-target timeout; 0 disables (default: disabled)")
     parser.add_argument("--resume", action="store_true",
                         help="Incremental mode: reuse plugin runs that completed OK in a prior run against the same output directory, and rebuild engagement context from existing artifacts")
+    parser.add_argument("--observe-file", default=None, metavar="FILE",
+                        help="Record one external observation from a JSON file "
+                             "into <output>/_engagement/observations.jsonl "
+                             "(merged into the engagement graph at the next "
+                             "run's persist)")
     parser.add_argument("--review-followup", default=None, metavar="ID",
                         help="Record an operator decision against one follow-up queue entry in the output directory's engagement index, then exit (requires --decision)")
     parser.add_argument("--decision", default=None, metavar="TEXT",
@@ -204,6 +210,31 @@ def main(argv=None):
 
     if args.list_plugins:
         return _list_plugins(args.plugins_dir)
+    if args.observe_file is not None:
+        engagement_dir = os.path.join(args.output, "_engagement")
+        try:
+            payload = json.loads(
+                Path(args.observe_file).read_text(encoding="utf-8"))
+        except (OSError, ValueError) as e:
+            print(f"cannot read observation file: {e}")
+            return 1
+        if not isinstance(payload, dict):
+            print("invalid observation: file must contain one JSON object")
+            return 1
+        try:
+            record = observations.record_observation(
+                engagement_dir,
+                payload.get("source"),
+                payload.get("entity"),
+                relations=payload.get("relations"),
+                note=payload.get("note"),
+            )
+        except ValueError as e:
+            print(f"invalid observation: {e}")
+            return 1
+        print(f"observation {record['id']} recorded: "
+              f"merges into the engagement graph at the next persist")
+        return 0
     if args.review_followup is not None:
         if args.decision is None:
             parser.error("--review-followup requires --decision")

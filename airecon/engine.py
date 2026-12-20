@@ -19,7 +19,7 @@ from pathlib import Path
 import httpx
 
 from . import __version__
-from . import coverage, evidence, interop, triage, workflow
+from . import coverage, evidence, interop, observations, triage, workflow
 from .evidence import INFERRED, OBSERVED, EvidenceIndex
 from .net import grab_banner, tcp_connect_scan, udp_scan
 from .nmap_refine import refine_services
@@ -270,6 +270,16 @@ class Engine:
                 self._extract_cross_references()
                 self._infer_dependencies()
                 await self._run_report_plugins()
+                obs_records = observations.load_observations(self.index.dir)
+                if obs_records:
+                    counts = observations.merge_observations(
+                        self.index, obs_records)
+                    log.info(
+                        "Engagement observations: %d record(s) merged "
+                        "into the graph (%d relationship(s) applied, "
+                        "%d already present)",
+                        counts["records"], counts["relations"],
+                        counts["relations_skipped"])
                 self.index.persist()
                 triage_records = triage.build_triage(
                     self.targets, self.index)

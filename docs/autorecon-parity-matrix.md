@@ -411,7 +411,16 @@ _errors.log, _manual_commands.txt, _patterns.log) in P2, keeping AIRecon additio
   vocabularies, the CLI operator-decision path, and read-only ground rules
   (including prompt-injection caution for LLM harnesses) are documented in
   docs/harness-interop.md. Simultaneous manual observations + background
-  ingestion NOT STARTED.
+  ingestion is DONE: harnesses/operators record observations any time into the
+  append-only sidecar `_engagement/observations.jsonl` (one JSON object per
+  line; CLI wrapper `airecon --observe-file FILE -o <results>`), which the
+  engine never writes and folds into the evidence index at its next persist —
+  entities upsert idempotently under a `manual:<source>` label, relationships
+  are applied at most once (presence in the index is the applied marker, so
+  re-appended records never inflate corroboration), and coverage/workflow stay
+  engine-task-only so sidecar-only hosts never fake coverage. Records carry
+  stable `obs-…` content-hash ids; malformed or tampered lines are skipped on
+  load. Verified by tests/test_observations.py.
 
 Parity claims are only made per-section once the corresponding tests pass (master spec,
 Phase 7). This matrix is the ground-truth checklist for those tests.
