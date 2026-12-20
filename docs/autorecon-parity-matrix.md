@@ -722,3 +722,53 @@ record at its own severity — asserted as such. Full suite: 156
 passed. Benchmark: behavior counts byte-identical
 (12/32/46/45/16/31); only plugins_loaded grew 68 -> 69 and
 baseline-full.json was regenerated to the honest value.
+
+### MCP Inspector adapter (MCP protocol validation) — done
+
+Capability-ownership matrix row: "MCP enumeration | native JSON-RPC |
+MCP Inspector | Inspector when present, else native". The new opt-in
+plugin (`mcp-audit` tag) owns the capability end to end, so it
+declares no required binary — the engine's missing-binary gate must
+not skip it, because the native JSON-RPC fallback owns the capability
+when Node.js is absent. Discovery is AIRecon's own JSON-RPC
+initialize handshake over the shared candidate-path set (identical
+probe surface to the default-profile MCP Enumerate plugin, which keeps
+owning plain exposure reporting): no endpoint answers -> gate closed,
+zero findings, specific log line. Validation then runs the official
+Inspector CLI (`npx --yes @modelcontextprotocol/inspector --cli <url>
+--transport <t> --stored-auth-only --method <m> [--strict] --format
+json`) over a four-method assertion set — initialize (spec-version
+negotiation), tools/list with the --strict schema portability gate,
+resources/list, prompts/list — when npx is present, and native
+JSON-RPC list calls over the discovery session when it is not.
+Normalized evidence is identical across both paths for the same server
+facts (asserted by driving both paths against the same mock MCP
+server): one enumeration finding per endpoint that answered any list
+method, title carrying the server identity and exact tool/resource/
+prompt counts, high severity when tools are exposed, OWASP LLM06 +
+kill_chain recon + ATLAS "MCP Tool Discovery" mapping. Only the
+validation-depth line differs, and the fallback path states it
+honestly ("Tool-schema portability validation: not performed (MCP
+Inspector unavailable; native JSON-RPC fallback)"). The Inspector's
+--strict schema findings split by severity: one finding per
+error-severity finding (high, OWASP LLM06 only — no invented
+kill-chain stage for a conformance defect), lower severities folded
+into the enumeration finding's evidence as counts. Inspector failures
+(auth required, unreachable, server error) are logged with the CLI's
+own error code and never silently retried through the native path
+mid-run; per-method timeouts are logged and the suite continues with
+honest partial counts of whatever answered. Every method's raw output
+is archived per service (inspector logs / native transcript JSON), and
+a manual command points at the real Inspector invocation. Verified by
+tests/test_mcp_inspector.py (7 tests): inventory (no required binary,
+opt-in tag, per-service HTTP matcher), gate no-op on a plain HTTP
+host, exact argv for all four methods (--strict only on tools/list),
+cross-path normalization identity (same title/severity/mapping, honest
+validation-depth line, no schema findings natively), inspector
+failures logged never reported, per-method timeouts logged with honest
+partial counts, and the full pipeline e2e — both findings reach the
+evidence index, triage (separate records, both high), and the
+Obsidian vault with resolvable notes. Full suite: 163 passed.
+Benchmark: behavior counts byte-identical (12/32/46/45/16/31); only
+plugins_loaded grew 69 -> 70 and baseline-full.json was regenerated to
+the honest value.

@@ -113,7 +113,7 @@ def loaded(tmp_path_factory):
     targets = parse_targets(["127.0.0.1"],
                             results_dir=str(root / "results"))
     engine = Engine(targets, config=CONFIG)
-    assert engine.load_plugins() == 69
+    assert engine.load_plugins() == 70
     return engine
 
 
@@ -360,7 +360,7 @@ def test_engine_skips_when_binary_missing(tmp_path, monkeypatch):
     engine = Engine(targets, config=CONFIG,
                     force_services={("tcp", 8080): "http"},
                     only_plugins=[PLUGIN_NAME])
-    assert engine.load_plugins() == 69
+    assert engine.load_plugins() == 70
     asyncio.run(engine.run())
     records = [
         json.loads(line)
@@ -408,7 +408,7 @@ def test_engine_e2e_adapter_finding_reaches_the_pipeline(
     engine = Engine(targets, config=CONFIG,
                     force_services={("tcp", port): "http"},
                     only_plugins=[PLUGIN_NAME])
-    assert engine.load_plugins() == 69
+    assert engine.load_plugins() == 70
     # The operator configured a running backend and a registered
     # target that fronts the scanned service.
     plugin = {p.name: p for p in engine.plugins}[PLUGIN_NAME]

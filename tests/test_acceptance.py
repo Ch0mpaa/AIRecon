@@ -143,7 +143,7 @@ def _loaded_plugins(tmp_path):
     targets = parse_targets(["127.0.0.1"],
                             results_dir=str(tmp_path / "results"))
     engine = Engine(targets, config=CONFIG)
-    assert engine.load_plugins() == 69
+    assert engine.load_plugins() == 70
     return engine.plugins
 
 
@@ -152,7 +152,7 @@ def _loaded_plugins(tmp_path):
 def test_upstream_plugin_inventory_fully_dispositioned(tmp_path):
     plugins = _loaded_plugins(tmp_path)
     names = {p.name for p in plugins}
-    assert len(names) == 69  # no name collisions
+    assert len(names) == 70  # no name collisions
     matrix = MATRIX.read_text(encoding="utf-8").lower()
 
     unaccounted = []
@@ -212,7 +212,7 @@ def test_engagement_graph_consistency(mock_ai_server, tmp_path, monkeypatch):
     results = tmp_path / "results"
     targets = parse_targets(["127.0.0.1"], results_dir=str(results))
     engine = Engine(targets, config=CONFIG)
-    assert engine.load_plugins() == 69
+    assert engine.load_plugins() == 70
     asyncio.run(engine.run())
 
     engagement = results / "_engagement"
