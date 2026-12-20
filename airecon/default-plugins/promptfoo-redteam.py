@@ -256,7 +256,7 @@ class PromptfooRedTeam(ToolAdapter):
         tests_path = service.scan_dir / _TESTS_NAME
         results_path = service.scan_dir / _RESULTS_NAME
         service.target.log(f"{self.name} {' '.join(generate_argv)}")
-        returncode, out = await self._execute(generate_argv, timeout)
+        returncode, out = await self._execute(service, generate_argv, timeout)
         if returncode is None:
             service.target.log_error(
                 f"[{self.name}] generation exceeded its {timeout:g}s "
@@ -271,7 +271,7 @@ class PromptfooRedTeam(ToolAdapter):
                 f"{self.name}: promptfoo generated no test set")
             return
         service.target.log(f"{self.name} {' '.join(eval_argv)}")
-        returncode, out = await self._execute(eval_argv, timeout)
+        returncode, out = await self._execute(service, eval_argv, timeout)
         if returncode is None:
             service.target.log_error(
                 f"[{self.name}] evaluation exceeded its {timeout:g}s "

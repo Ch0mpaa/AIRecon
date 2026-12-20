@@ -179,7 +179,7 @@ def test_inspector_suite_argv_and_findings(tmp_path, loaded,
     server.start()
     calls = []
 
-    async def fake_execute(argv, timeout):
+    async def fake_execute(service, argv, timeout):
         calls.append(list(argv))
         method = argv[argv.index("--method") + 1]
         return _inspector_output(method)
@@ -305,7 +305,7 @@ def test_inspector_failures_logged_never_reported(tmp_path, loaded,
     server = MockAIServer()
     server.start()
 
-    async def fake_execute(argv, timeout):
+    async def fake_execute(service, argv, timeout):
         method = argv[argv.index("--method") + 1]
         envelope = json.dumps({"error": {
             "code": "MCP_UNAUTHORIZED",
@@ -342,7 +342,7 @@ def test_inspector_timeouts_logged_and_continues(tmp_path, loaded,
     server = MockAIServer()
     server.start()
 
-    async def fake_execute(argv, timeout):
+    async def fake_execute(service, argv, timeout):
         method = argv[argv.index("--method") + 1]
         if method in ("initialize", "resources/list"):
             return None, b""  # execution budget exceeded
@@ -394,7 +394,7 @@ def test_engine_e2e_adapter_findings_reach_the_pipeline(
         shutil, "which",
         lambda b: "C:/fake/npx.cmd" if b == "npx" else real_which(b))
 
-    async def fake_execute(self, argv, timeout):
+    async def fake_execute(self, service, argv, timeout):
         method = argv[argv.index("--method") + 1]
         return _inspector_output(method)
 

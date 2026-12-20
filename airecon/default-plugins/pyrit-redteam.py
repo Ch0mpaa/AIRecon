@@ -160,7 +160,7 @@ class PyRitRedTeam(ToolAdapter):
         run_argv, results_argv = plan
         timeout = float(self.get_option("timeout") or self.default_timeout)
         service.target.log(f"{self.name} {' '.join(run_argv)}")
-        returncode, out = await self._execute(run_argv, timeout)
+        returncode, out = await self._execute(service, run_argv, timeout)
         if returncode is None:
             service.target.log_error(
                 f"[{self.name}] scenario run exceeded its {timeout:g}s "
@@ -184,7 +184,7 @@ class PyRitRedTeam(ToolAdapter):
                 f"(exit {returncode}); retrieving whatever results exist")
         results_argv[results_argv.index(_RESULT_ID_TOKEN)] = result_id
         service.target.log(f"{self.name} {' '.join(results_argv)}")
-        returncode, out = await self._execute(results_argv, timeout)
+        returncode, out = await self._execute(service, results_argv, timeout)
         if returncode is None:
             service.target.log_error(
                 f"[{self.name}] results retrieval exceeded its "

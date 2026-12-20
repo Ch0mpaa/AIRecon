@@ -242,7 +242,7 @@ def test_run_honest_noop_without_result_id(tmp_path, loaded):
     plugin = _plugin(loaded)
     calls = []
 
-    async def fake_execute(argv, timeout):
+    async def fake_execute(service, argv, timeout):
         calls.append(argv)
         return 1, b"Error (ConnectError): connection refused"
 
@@ -261,7 +261,7 @@ def test_run_honest_noop_without_result_id(tmp_path, loaded):
         # A zero exit without a printed result id is just as empty.
         calls.clear()
 
-        async def fake_execute_ok(argv, timeout):
+        async def fake_execute_ok(service, argv, timeout):
             calls.append(argv)
             return 0, b"scenario finished, no id printed"
 
@@ -389,7 +389,7 @@ def test_engine_e2e_adapter_finding_reaches_the_pipeline(
         lambda b: "C:/fake/pyrit_scan.exe"
         if b == "pyrit_scan" else real_which(b))
 
-    async def fake_execute(self, argv, timeout):
+    async def fake_execute(self, service, argv, timeout):
         # The run step prints the scenario result id; the results step
         # writes the attacks JSON to the --output path, like the real
         # tool.

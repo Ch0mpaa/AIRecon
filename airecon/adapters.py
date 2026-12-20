@@ -14,8 +14,48 @@ harness interop) exactly like native plugin findings.
 from __future__ import annotations
 
 import asyncio
+import ipaddress
+import re
+import urllib.parse
 
 from .plugins import ServiceScan
+from .scope import ScopeError
+
+
+# Network destinations an adapter argv can carry: URL hosts (bare or
+# embedded in a larger token, e.g. a JSON options blob) and bare IP
+# literals (optionally in host:port or [v6]:port form). Bare dotted
+# hostnames are deliberately NOT treated as destinations: they cannot be
+# told apart from tool-specific dotted tokens (e.g. garak's
+# "openai.OpenAICompatible" target type), and the only bare hostname a
+# real adapter passes is the target's own address, which the engine's
+# scope authorization already covers.
+_URL_RE = re.compile(r"[A-Za-z][A-Za-z0-9+.-]*://[^\s\"'<>\\]+")
+_BRACKET_RE = re.compile(r"^\[([0-9A-Fa-f:.]+)\]")
+
+
+def _argv_destinations(argv):
+    """Yield every network destination the final argv points at."""
+    destinations = set()
+    for token in argv:
+        text = str(token)
+        for match in _URL_RE.findall(text):
+            host = urllib.parse.urlsplit(match).hostname
+            if host:
+                destinations.add(host)
+        candidates = [text]
+        if ":" in text:
+            candidates.append(text.rsplit(":", 1)[0])
+        bracketed = _BRACKET_RE.match(text)
+        if bracketed:
+            candidates.append(bracketed.group(1))
+        for candidate in candidates:
+            candidate = candidate.strip("[]")
+            try:
+                destinations.add(str(ipaddress.ip_address(candidate)))
+            except ValueError:
+                continue
+    return sorted(destinations)
 
 
 class ToolAdapter(ServiceScan):
@@ -42,7 +82,12 @@ class ToolAdapter(ServiceScan):
     request the engine's clients issue — including every redirect hop —
     is scope-checked and counted against the active target's budget by
     the enforced-client hook, and the subprocess itself is bounded by
-    the wall-clock execution budget above.
+    the wall-clock execution budget above. Scope is enforced at the
+    subprocess choke point: every network destination extracted from
+    the final argv must be covered by the target's authorized
+    engagement scope or the invocation is refused before spawn —
+    including for adapters that override ``run()``, because they share
+    ``_execute``.
     """
 
     tool = ""
@@ -67,11 +112,26 @@ class ToolAdapter(ServiceScan):
         return []
 
     # ---- execution -------------------------------------------------------
-    async def _execute(self, argv, timeout):
+    async def _execute(self, service, argv, timeout):
         """Run argv; return (returncode, stdout) or (None, b"") on timeout.
 
         The subprocess is killed and reaped when it exceeds the budget.
+        This is the scope choke point for every adapter subprocess: the
+        network destinations of the final argv must be covered by the
+        authorized engagement scope bound to the target, or the
+        invocation is refused before anything is spawned.
         """
+        scope = getattr(service.target, "authorized_scope", None)
+        if scope is not None:
+            for destination in _argv_destinations(argv):
+                if not scope.covers(destination):
+                    service.target.log_error(
+                        f"[{self.name}] refused: {destination} is "
+                        "outside the authorized engagement scope")
+                    raise ScopeError(
+                        f"adapter command for {service.host} targets "
+                        f"{destination}, which is outside the authorized "
+                        "engagement scope")
         proc = await asyncio.create_subprocess_exec(
             *argv,
             stdout=asyncio.subprocess.PIPE,
@@ -86,16 +146,9 @@ class ToolAdapter(ServiceScan):
         return proc.returncode, out
 
     async def run(self, service):
-        # Scope choke point: every adapter invocation is checked against
-        # the authorized engagement scope bound to the target. Targets
-        # constructed outside the engine carry no scope and pass (the
-        # engine refused out-of-scope targets before any work started).
-        scope = getattr(service.target, "authorized_scope", None)
-        if scope is not None and not scope.covers(service.target.address):
-            service.target.log_error(
-                f"[{self.name}] refused: {service.host} is outside the "
-                "authorized engagement scope")
-            return
+        # The target itself is already scope-authorized by the engine
+        # before any work starts; _execute enforces the scope on the
+        # real egress surface — the destinations of the final argv.
         argv = await self.build_command(service)
         if not argv:
             service.target.log(
@@ -104,7 +157,7 @@ class ToolAdapter(ServiceScan):
             return
         service.target.log(f"{self.name} {' '.join(argv)}")
         timeout = float(self.get_option("timeout") or self.default_timeout)
-        returncode, out = await self._execute(argv, timeout)
+        returncode, out = await self._execute(service, argv, timeout)
         if returncode is None:
             service.target.log_error(
                 f"[{self.name}] exceeded its {timeout:g}s execution budget "

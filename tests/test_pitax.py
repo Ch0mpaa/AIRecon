@@ -161,7 +161,7 @@ def test_engine_e2e_classification_reaches_entities_and_vault(
         shutil, "which",
         lambda b: "C:/fake/npx.cmd" if b == "npx" else real_which(b))
 
-    async def fake_execute(self, argv, timeout):
+    async def fake_execute(self, service, argv, timeout):
         method = argv[argv.index("--method") + 1]
         return _inspector_output(method)
 

@@ -274,7 +274,7 @@ def test_engine_e2e_adapter_finding_reaches_the_pipeline(
         lambda b: "C:/fake/modelscan.exe"
         if b == "modelscan" else real_which(b))
 
-    async def fake_execute(self, argv, timeout):
+    async def fake_execute(self, service, argv, timeout):
         # The real tool writes its JSON report to the -o path.
         path = Path(argv[argv.index("-o") + 1])
         path.parent.mkdir(parents=True, exist_ok=True)

@@ -399,7 +399,7 @@ class MCPInspectorValidation(ToolAdapter):
         for method in _INSPECTOR_METHODS:
             argv = self._inspector_argv(url, transport, method)
             service.target.log(f"{self.name} {' '.join(argv)}")
-            returncode, out = await self._execute(argv, timeout)
+            returncode, out = await self._execute(service, argv, timeout)
             if returncode is None:
                 service.target.log_error(
                     f"[{self.name}] {method} exceeded its {timeout:g}s "

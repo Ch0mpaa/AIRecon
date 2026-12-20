@@ -477,7 +477,7 @@ def test_engine_e2e_adapter_finding_reaches_the_pipeline(
         lambda b: "C:/fake/npx.exe"
         if b == "npx" else real_which(b))
 
-    async def fake_execute(self, argv, timeout):
+    async def fake_execute(self, service, argv, timeout):
         # generate materializes the test set; eval writes the results
         # file (both to the -o path, like the real tool).
         out_path = Path(argv[argv.index("-o") + 1])

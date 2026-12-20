@@ -164,64 +164,143 @@ def test_redirect_to_out_of_scope_host_is_refused(tmp_path):
 
 
 class _ProbeAdapter(ToolAdapter):
-    """Executes a trivial command; parse_results records that it ran."""
+    """Executes whatever argv it is handed; parse_results records that
+    the subprocess actually ran."""
 
     tool = ""
 
-    def __init__(self):
+    def __init__(self, argv=None):
         super().__init__()
         self.executed = False
+        self.argv = argv or [sys.executable, "-c", "print('ran')"]
 
     async def build_command(self, service):
-        return [sys.executable, "-c", "print('ran')"]
+        return self.argv
 
     def parse_results(self, service, returncode, stdout):
         self.executed = True
         return []
 
 
-def _out_of_scope_service(tmp_path):
+def _spawn_recorder(monkeypatch):
+    """Record every subprocess spawn; never touch the operating system.
+
+    The recorder sits below the scope guard, so the tests observe the
+    guard's actual spawn/no-spawn decision instead of re-implementing
+    the adapter flow.
+    """
+    spawns = []
+
+    class _FakeProc:
+        returncode = 0
+
+        async def communicate(self):
+            return b"", b""
+
+        def kill(self):
+            pass
+
+    async def _fake_spawn(*argv, **kwargs):
+        spawns.append(argv)
+        return _FakeProc()
+
+    monkeypatch.setattr(asyncio, "create_subprocess_exec", _fake_spawn)
+    return spawns
+
+
+def _in_scope_http_service(tmp_path):
     target = parse_targets(
         ["127.0.0.1"], results_dir=str(tmp_path / "results"))[0]
-    target.authorized_scope = Scope(["10.0.0.0/8"])
+    target.authorized_scope = Scope(["127.0.0.1"])
     return Service(target, "tcp", 8080, "http")
 
 
-def test_adapter_refuses_out_of_scope_services(tmp_path):
-    """The adapter choke point refuses services on targets outside the
-    bound scope: no subprocess runs, the refusal is logged as an error."""
-    adapter = _ProbeAdapter()
-    service = _out_of_scope_service(tmp_path)
-    asyncio.run(adapter.run(service))
-    assert adapter.executed is False
+def test_adapter_refuses_out_of_scope_command_destinations(
+        tmp_path, monkeypatch):
+    """The subprocess choke point refuses an argv that points at a host
+    outside the bound scope, even though the target itself is in scope.
+
+    This is the reachable refusal the old guard could never express: it
+    re-checked the target's own address, which the engine's scope
+    authorization had already guaranteed in scope (audit D-03)."""
+    spawns = _spawn_recorder(monkeypatch)
+    adapter = _ProbeAdapter(argv=["probe", "--endpoint",
+                                 "http://169.254.99.99/x"])
+    service = _in_scope_http_service(tmp_path)
+    with pytest.raises(ScopeError) as excinfo:
+        asyncio.run(adapter.run(service))
+    assert "169.254.99.99" in str(excinfo.value)
+    assert "outside the authorized engagement scope" in str(excinfo.value)
+    assert spawns == []
     refusals = [line for line in service.target.error_lines
                 if "refused" in line]
     assert refusals, service.target.error_lines
-    assert "authorized engagement scope" in refusals[0]
-    assert not any("ran" in line for line in service.target.log_lines)
+    assert "169.254.99.99" in refusals[0]
+    assert adapter.executed is False
 
 
-def test_adapter_runs_in_scope_services(tmp_path):
-    """A service on a target inside the bound scope executes normally."""
-    adapter = _ProbeAdapter()
-    target = parse_targets(
-        ["127.0.0.1"], results_dir=str(tmp_path / "results"))[0]
-    target.authorized_scope = Scope(["127.0.0.0/8"])
-    service = Service(target, "tcp", 8080, "http")
+def test_adapter_refuses_bare_out_of_scope_addresses(tmp_path, monkeypatch):
+    """Bare address forms (host:port, bracketed IPv6) are extracted and
+    refused exactly like URL destinations."""
+    spawns = _spawn_recorder(monkeypatch)
+    adapter = _ProbeAdapter(argv=["probe", "169.254.99.99:9999"])
+    service = _in_scope_http_service(tmp_path)
+    with pytest.raises(ScopeError):
+        asyncio.run(adapter.run(service))
+    adapter = _ProbeAdapter(argv=["probe", "[fd00::99]:9999"])
+    with pytest.raises(ScopeError):
+        asyncio.run(adapter.run(service))
+    assert spawns == []
+    assert adapter.executed is False
+
+
+def test_pyrit_out_of_scope_server_url_is_refused(
+        tmp_path, monkeypatch):
+    """The real option-driven egress vector (audit D-03): the PyRIT
+    adapter embeds the operator-configured server_url in its argv, and
+    the choke point refuses it when it points outside the scope."""
+    spawns = _spawn_recorder(monkeypatch)
+    engine = Engine([], config={})
+    engine.load_plugins()
+    plugin = next(p for p in engine.plugins
+                  if p.name == "AI Red-Team Scan (PyRIT)")
+    plugin.set_option("server_url", "http://169.254.99.99:9000")
+    plugin.set_option("target", "registered-target")
+    service = _in_scope_http_service(tmp_path)
+    with pytest.raises(ScopeError) as excinfo:
+        asyncio.run(plugin.run(service))
+    assert "169.254.99.99" in str(excinfo.value)
+    assert spawns == []
+    refusals = [line for line in service.target.error_lines
+                if "refused" in line]
+    assert refusals, service.target.error_lines
+    assert "169.254.99.99" in refusals[0]
+
+
+def test_adapter_runs_in_scope_services(tmp_path, monkeypatch):
+    """A command whose destinations are all inside the bound scope
+    (including the target's own service URL) executes normally."""
+    spawns = _spawn_recorder(monkeypatch)
+    adapter = _ProbeAdapter(
+        argv=["probe", "--endpoint", "http://127.0.0.1:8080/x"])
+    service = _in_scope_http_service(tmp_path)
     asyncio.run(adapter.run(service))
     assert adapter.executed is True
+    assert len(spawns) == 1
     assert not service.target.error_lines
 
 
-def test_adapter_without_bound_scope_runs(tmp_path):
+def test_adapter_without_bound_scope_runs(tmp_path, monkeypatch):
     """Targets constructed outside the engine carry no scope; the guard
     passes (the engine is the component that binds scopes)."""
+    spawns = _spawn_recorder(monkeypatch)
     adapter = _ProbeAdapter()
     target = parse_targets(
         ["127.0.0.1"], results_dir=str(tmp_path / "results"))[0]
     service = Service(target, "tcp", 8080, "http")
     asyncio.run(adapter.run(service))
     assert adapter.executed is True
+    assert len(spawns) == 1
 
 
 # ------------------------------------------------------------- CLI paths

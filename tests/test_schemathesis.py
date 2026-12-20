@@ -312,7 +312,7 @@ def test_engine_e2e_adapter_finding_reaches_the_pipeline(
         lambda b: "C:/fake/schemathesis.exe"
         if b == "schemathesis" else real_which(b))
 
-    async def fake_execute(self, argv, timeout):
+    async def fake_execute(self, service, argv, timeout):
         # The real tool writes its JSON report to --report-json-path.
         path = Path(argv[argv.index("--report-json-path") + 1])
         path.parent.mkdir(parents=True, exist_ok=True)
