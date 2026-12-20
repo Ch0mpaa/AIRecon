@@ -37,6 +37,48 @@ def _host_link(index, address):
     return rec["wikilink_id"] if rec else address
 
 
+def _pitax_section(attrs):
+    """PITAX classification section for a finding note.
+
+    Renders the matched taxonomy nodes with their upstream attribution,
+    or the flagged-for-review block when no node matched. Returns []
+    when the finding carries no PITAX classification at all.
+    """
+    from . import pitax
+    codes = attrs.get("pitax") or []
+    unmapped = attrs.get("pitax_unmapped")
+    if not codes and not unmapped:
+        return []
+    lines = [
+        "",
+        "## PITAX classification",
+        "",
+        pitax.ATTRIBUTION,
+        "",
+    ]
+    for entry in codes:
+        code = entry.split(" —", 1)[0].strip()
+        node = pitax.node_lookup(code)
+        if node is None:
+            lines.append(f"- **{code}** — (vendored node record missing)")
+            continue
+        lines.append(
+            f"- **{node['code']}** — {node['title']} "
+            f"({node['dimension']} dimension)")
+        desc = (node.get("description") or "").strip()
+        if desc:
+            lines.append(f"  - {desc[:300]}")
+    if codes:
+        lines.append(
+            f"  - Upstream taxonomy: {pitax.UPSTREAM_URL} "
+            "(Arcanum Prompt Injection Taxonomy v1.6.1)")
+    if unmapped:
+        lines.append(
+            "- **No PITAX node matched** — flagged for operator review. "
+            f"Unresolved labels: {unmapped}")
+    return lines
+
+
 def _entity_note(index, rec):
     lines = [
         f"# {rec['wikilink_id']}",
@@ -54,7 +96,11 @@ def _entity_note(index, rec):
     if attrs:
         lines += ["", "## Attributes"]
         for k, v in attrs.items():
+            if k in ("pitax", "pitax_unmapped"):
+                continue
             lines.append(f"- **{k}**: `{v}`")
+    if rec["kind"] == "finding":
+        lines += _pitax_section(attrs)
     out, inc = _links(index, rec)
     if out or inc:
         lines += ["", "## Relationships"]

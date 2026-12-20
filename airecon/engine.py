@@ -19,7 +19,7 @@ from pathlib import Path
 import httpx
 
 from . import __version__
-from . import coverage, evidence, interop, observations, triage, workflow
+from . import coverage, evidence, interop, observations, pitax, triage, workflow
 from .evidence import INFERRED, OBSERVED, EvidenceIndex
 from .net import grab_banner, tcp_connect_scan, udp_scan
 from .nmap_refine import refine_services
@@ -841,12 +841,22 @@ class Engine:
         host_id = self.index.entity_id("host", target.address)
         findings_rel = f"{target.address}/findings.json"
         for f in target.findings:
+            attributes = {"title": f.title, "severity": f.severity,
+                          "service": f.service}
+            pitax_cls = pitax.classify(f.mapping)
+            if pitax_cls is not None:
+                if pitax_cls["nodes"]:
+                    attributes["pitax"] = [
+                        f"{n['code']} — {n['title']} ({n['dimension']})"
+                        for n in pitax_cls["nodes"]]
+                elif pitax_cls["unmapped"]:
+                    attributes["pitax_unmapped"] = "; ".join(
+                        pitax_cls["unmapped"])
             fid = self.index.observe_entity(
                 "finding",
                 evidence.finding_key(
                     target.address, f.plugin, f.title, f.service),
-                attributes={"title": f.title, "severity": f.severity,
-                            "service": f.service},
+                attributes=attributes,
                 source=f.plugin, ref=findings_rel)
             self.index.relate(
                 host_id, fid, "produced", OBSERVED,

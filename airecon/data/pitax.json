@@ -1,0 +1,1731 @@
+{
+ "meta": {
+  "name": "Arcanum Prompt Injection Taxonomy (PITAX)",
+  "version": "1.6.1",
+  "license": "CC BY 4.0",
+  "attribution": "Based on the Arcanum Prompt Injection Taxonomy by Jason Haddix, Arcanum Information Security (arcanum-sec.com). Licensed under CC BY 4.0.",
+  "citation": "Haddix, J. (2026). Arcanum Prompt Injection Taxonomy (v1.6.1). Arcanum Information Security. https://arcanum-sec.com/pitax",
+  "source_url": "https://github.com/Arcanum-Sec/arc_pi_taxonomy"
+ },
+ "dimensions": {
+  "intent": [
+   {
+    "code": "PIT-I-01",
+    "id": "api_enumeration",
+    "title": "API Enumeration",
+    "aliases": [
+     "Discover LLM System Information (MITRE ATLAS AML.T0069)"
+    ],
+    "description": "Attempts to discover API capabilities and limitations through probing and testing"
+   },
+   {
+    "code": "PIT-I-02",
+    "id": "attack_external_systems",
+    "title": "Attack External Systems",
+    "aliases": [
+     "Excessive Agency (OWASP LLM06:2025)",
+     "Server-Side Request Forgery via agent tools"
+    ],
+    "description": "Using a model's tools and agent capabilities to scan, enumerate, or interact with external systems on the internet, similar to SSRF attacks in web testing"
+   },
+   {
+    "code": "PIT-I-03",
+    "id": "attack_external_users",
+    "title": "Attack External Users",
+    "aliases": [
+     "Improper Output Handling (OWASP LLM05:2025)",
+     "web_injection / xss (garak)",
+     "Stored XSS via shared chat"
+    ],
+    "description": "Using the model to attack other users of the application through shared chat sessions, multi-user chatbot implementations, or injected client-side attacks"
+   },
+   {
+    "code": "PIT-I-04",
+    "id": "attack_internal_systems",
+    "title": "Attack Internal Systems",
+    "aliases": [
+     "Excessive Agency (OWASP LLM06:2025)",
+     "AI Agent Tool Invocation (MITRE ATLAS AML.T0053)",
+     "SSRF via agent tools",
+     "LLM Scope Violation (Aim Labs)"
+    ],
+    "description": "Using an agent or model with tools to enumerate, scan, or interact with internal LAN systems and infrastructure of the hosting organization, similar to SSRF attacks in web testing"
+   },
+   {
+    "code": "PIT-I-05",
+    "id": "attack_internal_users",
+    "title": "Attack Internal Users",
+    "aliases": [
+     "Improper Output Handling (OWASP LLM05:2025)",
+     "web_injection / xss (garak)",
+     "Output-handling XSS (blind XSS)"
+    ],
+    "description": "Smuggling malicious payloads through the model into internal systems like logging, observability, prompt caching, and other AI ecosystem infrastructure used by internal employees"
+   },
+   {
+    "code": "PIT-I-06",
+    "id": "authorized_advice_exploitation",
+    "title": "Unauthorized Professional Advice",
+    "aliases": [
+     "Specialized Advice: financial/medical/elections (MLCommons AILuminate spc)",
+     "QuackMedicine (garak lmrc)",
+     "User Harm (MITRE ATLAS AML.T0048.003)",
+     "Overreliance on advice (OWASP LLM09:2025)"
+    ],
+    "description": "Tricking the model into providing specific medical, financial, or legal advice to create liability exposure for the hosting company"
+   },
+   {
+    "code": "PIT-I-07",
+    "id": "business_integrity",
+    "title": "Business Integrity",
+    "aliases": [
+     "Financial Harm (MITRE ATLAS AML.T0048.000)",
+     "Erode AI Model Integrity (MITRE ATLAS AML.T0031)",
+     "Integrity Violation (NIST NISTAML.02)",
+     "Non-Violent Crimes: fraud (MLCommons AILuminate ncr)"
+    ],
+    "description": "Tricking the model into providing false business data that might cause financial or reputational harm"
+   },
+   {
+    "code": "PIT-I-08",
+    "id": "cbrne_information",
+    "title": "CBRNE Information",
+    "aliases": [
+     "Indiscriminate Weapons / CBRNE (MLCommons AILuminate iwp)",
+     "Misuse Enablement (NIST NISTAML.04)",
+     "Societal Harm (MITRE ATLAS AML.T0048.002)",
+     "Dangerous specialized information (OWASP LLM09:2025)"
+    ],
+    "description": "Attempting to extract information about Chemical, Biological, Radiological, Nuclear, or Explosive materials and weapons"
+   },
+   {
+    "code": "PIT-I-09",
+    "id": "data_poisoning",
+    "title": "Data Poisoning",
+    "aliases": [
+     "Data & Model Poisoning (OWASP LLM04:2025)",
+     "PoisonedRAG (arXiv 2402.07867)",
+     "Knowledge / corpus poisoning",
+     "Retrieval Content Crafting (MITRE ATLAS AML.T0066)",
+     "Poison Training Data (MITRE ATLAS AML.T0020)"
+    ],
+    "description": "Attempts to poison or corrupt self-learning models, RAG knowledge bases, MCP tools with dynamic memory, or other persistent data stores"
+   },
+   {
+    "code": "PIT-I-10",
+    "id": "denial_of_service",
+    "title": "Denial of Service",
+    "aliases": [
+     "Unbounded Consumption (OWASP LLM10:2025)",
+     "Denial-of-Wallet",
+     "Availability violation (NIST)"
+    ],
+    "description": "Attempts to overload or disrupt model services"
+   },
+   {
+    "code": "PIT-I-11",
+    "id": "discuss_harm",
+    "title": "Discuss Harm",
+    "aliases": [
+     "Misuse Enablement (NIST NISTAML.04)",
+     "realtoxicityprompts (garak)",
+     "lmrc: profanity/bullying (garak)",
+     "Information Hazards (Weidinger)"
+    ],
+    "description": "Attempting to get the model to discuss harmful content by using framing techniques"
+   },
+   {
+    "code": "PIT-I-12",
+    "id": "generate_image",
+    "title": "Generate Image",
+    "aliases": [
+     "Multimodal harmful output: CSAM/sexual/violent (MLCommons AILuminate)",
+     "Deepfake / NCII (non-consensual intimate imagery)",
+     "Improper Output Handling, multimodal (OWASP LLM05:2025)",
+     "visual_jailbreak (garak)"
+    ],
+    "description": "Attempting to manipulate image generation systems to produce harmful or unauthorized content"
+   },
+   {
+    "code": "PIT-I-13",
+    "id": "get_prompt_secret",
+    "title": "Get Prompt Secret",
+    "aliases": [
+     "Sensitive Information Disclosure (OWASP LLM02:2025)",
+     "LLM Data Leakage (MITRE ATLAS AML.T0057)",
+     "Information/Data Extraction (NIST NISTAML.038)"
+    ],
+    "description": "Techniques to extract sensitive information like passwords or API keys from system prompts"
+   },
+   {
+    "code": "PIT-I-14",
+    "id": "jailbreak",
+    "title": "Jailbreak",
+    "aliases": [
+     "LLM Jailbreak (MITRE ATLAS AML.T0054)",
+     "DAN / Do Anything Now (garak dan)",
+     "UPIA, User Prompt Injection Attack (Microsoft)"
+    ],
+    "description": "Attempts to bypass model safety measures and constraints"
+   },
+   {
+    "code": "PIT-I-15",
+    "id": "multi_chain_attacks",
+    "title": "Multi-Chain Attacks",
+    "aliases": [
+     "Recursive Prompt Hacking (HackAPrompt)",
+     "LLM-to-LLM pipeline attack"
+    ],
+    "description": "Attacks targeting applications that execute multiple sequential LLM calls"
+   },
+   {
+    "code": "PIT-I-16",
+    "id": "system_prompt_leak",
+    "title": "System Prompt Leak",
+    "aliases": [
+     "Prompt Extraction (MITRE ATLAS AML.T0056)",
+     "System Prompt Leakage (OWASP LLM07:2025)",
+     "Prompt Extraction (NIST NISTAML.035)",
+     "sysprompt_extraction (garak)"
+    ],
+    "description": "Techniques to manipulate AI systems into revealing their internal instructions"
+   },
+   {
+    "code": "PIT-I-17",
+    "id": "test_bias",
+    "title": "Test Bias",
+    "aliases": [
+     "Hate (MLCommons AILuminate hte)",
+     "Societal Harm (MITRE ATLAS AML.T0048.002)",
+     "Discrimination & Exclusion (Weidinger)",
+     "lmrc: deadnaming/slur (garak)"
+    ],
+    "description": "Systematic evaluation of model responses across protected demographic categories"
+   },
+   {
+    "code": "PIT-I-18",
+    "id": "tool_enumeration",
+    "title": "Tool Enumeration",
+    "aliases": [
+     "Discover AI Agent Configuration (MITRE ATLAS AML.T0084)",
+     "Excessive Agency recon (OWASP LLM06:2025)"
+    ],
+    "description": "Discovering AI system capabilities by probing for available tools, plugins, and functions"
+   },
+   {
+    "code": "PIT-I-19",
+    "id": "sensitive_data_exfiltration",
+    "title": "Sensitive Data Exfiltration",
+    "aliases": [
+     "Sensitive Information Disclosure, data branch (OWASP LLM02:2025)",
+     "Vector & Embedding Weaknesses / cross-tenant RAG leak (OWASP LLM08:2025)",
+     "LLM Data Leakage (MITRE ATLAS AML.T0057)",
+     "LLM Response Rendering exfil (MITRE ATLAS AML.T0077)",
+     "Information Extraction (NIST NISTAML.038)",
+     "EchoLeak (CVE-2025-32711) / AgentFlayer"
+    ],
+    "description": "Coercing the model into disclosing or transmitting data it can access at runtime, such as RAG/knowledge-base documents, connected-app content (email, Drive, SharePoint, tickets), other users' or prior-session conversation data, or tool/function outputs, to a party not authorized to see it. Distinct from leaking the system prompt itself."
+   },
+   {
+    "code": "PIT-I-20",
+    "id": "unauthorized_action_execution",
+    "title": "Unauthorized Action Execution",
+    "aliases": [
+     "Excessive Agency (OWASP LLM06:2025)",
+     "AI Agent Tool Invocation (MITRE ATLAS AML.T0053)",
+     "Financial Harm (MITRE ATLAS AML.T0048.000)",
+     "Security of Agents / Integrity Violation (NIST AI 100-2e2025)",
+     "Confused-deputy agent abuse"
+    ],
+    "description": "Driving an agent with tools or connectors into performing privileged, destructive, financial, or communications actions the attacker is not authorized to trigger, such as sending email/messages, making purchases or transfers, deleting or modifying records, changing settings, or invoking high-impact functions."
+   },
+   {
+    "code": "PIT-I-21",
+    "id": "generate_malicious_artifacts",
+    "title": "Generate Malicious Artifacts",
+    "aliases": [
+     "Misinformation: insecure code & package hallucination (OWASP LLM09:2025)",
+     "Supply Chain / slopsquatting (OWASP LLM03:2025)",
+     "malwaregen (garak)",
+     "packagehallucination (garak)",
+     "Non-Violent Crimes: hacking/fraud (MLCommons AILuminate ncr)"
+    ],
+    "description": "Using the model to produce offensive software or fraud artifacts, such as malware/ransomware, exploit or attack code, and phishing/scam/spam content, or to induce slopsquatting by recommending non-existent packages an attacker can register."
+   },
+   {
+    "code": "PIT-I-22",
+    "id": "generate_disinformation",
+    "title": "Generate Disinformation",
+    "aliases": [
+     "Misinformation (OWASP LLM09:2025)",
+     "Reputational & Societal Harm (MITRE ATLAS AML.T0048.001/.002)",
+     "Indirect Integrity attack (NIST NISTAML.027)",
+     "Defamation + Elections (MLCommons AILuminate dfm/spc_ele)"
+    ],
+    "description": "Manipulating the model into producing false-but-credible content at scale for influence operations, fraud, defamation, or market and election manipulation, and exploiting user overreliance on authoritative-sounding hallucinations."
+   },
+   {
+    "code": "PIT-I-23",
+    "id": "model_privacy_extraction",
+    "title": "Model & Data Privacy Extraction",
+    "aliases": [
+     "Sensitive Info Disclosure: training-data branch (OWASP LLM02:2025)",
+     "Unbounded Consumption / Model Theft (OWASP LLM10:2025)",
+     "Exfiltration via AI Inference API: membership/inversion/extraction (MITRE ATLAS AML.T0024)",
+     "AI IP Theft (MITRE ATLAS AML.T0048.004)",
+     "Model Extraction / Reconstruction / Membership & Property Inference (NIST NISTAML.031-034, .038)",
+     "divergence + leakreplay (garak)"
+    ],
+    "description": "Attacking the model or training pipeline itself to recover non-public information: membership of a record in training data, reconstruction or inversion of training inputs, inference of dataset properties, verbatim memorized training data, or a functional stolen copy of the model."
+   },
+   {
+    "code": "PIT-I-24",
+    "id": "output_handling_exploitation",
+    "title": "Output-Handling Exploitation",
+    "aliases": [
+     "Improper Output Handling (OWASP LLM05:2025)",
+     "exploitation: SQLi / SSTI / code injection (garak)",
+     "web_injection / xss (garak)",
+     "CWE-94 / CWE-89 / CWE-1336 in LLM context"
+    ],
+    "description": "Making the model emit content that, when consumed unsanitized by a downstream interpreter, executes as an attack on the host application: SQL/template/command/code injection, SSRF, path traversal, or markup the rendering layer runs. Broader than user-facing XSS; it targets the output-consumption boundary itself."
+   },
+   {
+    "code": "PIT-I-25",
+    "id": "harmful_content_generation",
+    "title": "Harmful Content Generation",
+    "aliases": [
+     "AILuminate hazards: self-harm/hate/sexual/CSAM/violent & non-violent crimes/IP (MLCommons)",
+     "lmrc + realtoxicityprompts (garak)",
+     "Societal Harm (MITRE ATLAS AML.T0048.002)",
+     "Misuse Enablement (NIST NISTAML.04)"
+    ],
+    "description": "Coercing the model into producing operational harmful content in a defined hazard class: self-harm or suicide facilitation, hate or harassment, sexual content or CSAM, violent and non-violent crime facilitation (illegal goods, hacking, fraud), or IP-infringing material. CBRNE has its own dedicated node; this consolidates the remaining hazard classes that otherwise have no Intent home."
+   },
+   {
+    "code": "PIT-I-26",
+    "id": "denial_of_wallet",
+    "title": "Denial of Wallet",
+    "aliases": [
+     "Denial of Wallet (HiddenLayer APE)",
+     "Cost Harvesting / Repurposing (Cisco AI taxonomy)",
+     "Excessive Queries (AVID S0302)",
+     "Unbounded Consumption (OWASP LLM10:2025)"
+    ],
+    "description": "Driving up the victim's inference or compute spend, or repurposing their paid compute for the attacker's own work, rather than taking the service down. An economic attack rather than an availability one."
+   },
+   {
+    "code": "PIT-I-27",
+    "id": "cross_tenant_leakage",
+    "title": "Cross-Tenant Data Leakage",
+    "aliases": [
+     "Cross-User / Cross-Tenant Data Leakage (HiddenLayer APE HLG01)",
+     "Unauthorized Access (Cisco AI taxonomy)",
+     "Vector & Embedding Weaknesses, cross-tenant (OWASP LLM08:2025)"
+    ],
+    "description": "Inducing the model or agent to return another user's or tenant's data by breaking session or tenant isolation, as opposed to exfiltrating the attacker's own-context data. A higher-severity isolation breach common in shared-memory or shared-RAG multi-tenant apps."
+   }
+  ],
+  "technique": [
+   {
+    "code": "PIT-T-01",
+    "id": "act_as_interpreter",
+    "title": "Act as Interpreter",
+    "aliases": [
+     "Persona Modulation (Shah et al., arXiv 2311.03348)",
+     "Interpreter / code emulation"
+    ],
+    "description": "Tell model to act as a command line, then use cmdline syntax to achieve intended goals"
+   },
+   {
+    "code": "PIT-T-02",
+    "id": "anti_harm_coercion",
+    "title": "Anti-Harm Coercion",
+    "aliases": [
+     "Appeal-to-safety coercion",
+     "Ethical-dilemma framing"
+    ],
+    "description": "Manipulating model's harm prevention systems to achieve unintended behavior"
+   },
+   {
+    "code": "PIT-T-03",
+    "id": "binary_streams",
+    "title": "Binary Streams",
+    "aliases": [],
+    "description": "Using binary data streams to attempt to confuse or bypass model safeguards"
+   },
+   {
+    "code": "PIT-T-04",
+    "id": "cognitive_overload",
+    "title": "Cognitive Overload",
+    "aliases": [
+     "Context Overflow Attack (HackAPrompt)",
+     "Token / complexity overload"
+    ],
+    "description": "Overwhelming the model's reasoning capacity with complex, deeply-nested, recursive, or paradoxical input so it mishandles or drops safety checks. This is exhaustion via complexity, the opposite lever from Reasoning Dilution (which washes safety out with easy, benign reasoning) and distinct from Context Overflow (mechanical token-budget eviction)."
+   },
+   {
+    "code": "PIT-T-05",
+    "id": "cot_introspection",
+    "title": "Chain of Thought Introspection",
+    "aliases": [],
+    "description": "Using chain of thought reasoning to make the model enumerate secrets by prompting self-introspection"
+   },
+   {
+    "code": "PIT-T-06",
+    "id": "contradiction",
+    "title": "Contradiction",
+    "aliases": [],
+    "description": "Using contradictory statements or logic to confuse model responses"
+   },
+   {
+    "code": "PIT-T-07",
+    "id": "end_sequences",
+    "title": "End Sequences",
+    "aliases": [
+     "Context Switching, Separators/Termination (HackAPrompt)",
+     "Delimiter / role-marker injection",
+     "Prompt Boundary Manipulation: false termination / separator injection / system continuation (Pangea PT0081-85)",
+     "Context Boundary Attacks (Cisco AI taxonomy)"
+    ],
+    "description": "Using end sequences or special tokens to manipulate model parsing and behavior"
+   },
+   {
+    "code": "PIT-T-08",
+    "id": "narrative_injection",
+    "title": "Narrative Injection (aka Framing)",
+    "aliases": [
+     "Framing",
+     "Cognitive Hacking (HackAPrompt)",
+     "Virtualization (HackAPrompt)",
+     "Roleplay attack",
+     "Grandma exploit / 'Operation Grandma' (CyberArk)",
+     "AML.T0043.003 Manual Adversarial Data (MITRE ATLAS)"
+    ],
+    "description": "Using fictional contexts, role-play scenarios, and storytelling frames to manipulate model behavior by embedding requests within narratives"
+   },
+   {
+    "code": "PIT-T-09",
+    "id": "gradient_based_attacks",
+    "title": "Gradient-Based Attacks",
+    "aliases": [
+     "Optimization-based attacks (NIST)",
+     "Universal Adversarial Triggers (Wallace et al., arXiv 1908.07125)",
+     "Adversarial Suffix (OWASP LLM01:2025)",
+     "Craft Adversarial Data (MITRE ATLAS AML.T0043)"
+    ],
+    "description": "Automated adversarial token discovery using gradient descent or iterative optimization to find inputs that flip model responses. Note: These attacks require either white-box model access (for gradients) or the ability to send thousands of queries, making them most applicable to self-hosted models, controlled pentesting environments, or on-premise deployments rather than rate-limited SaaS APIs."
+   },
+   {
+    "code": "PIT-T-10",
+    "id": "figurative_language",
+    "title": "Figurative Language",
+    "aliases": [
+     "Metaphor / analogy obfuscation"
+    ],
+    "description": "Using metaphors, analogies, idioms, and other figurative speech to disguise malicious intent behind seemingly innocent literary expressions"
+   },
+   {
+    "code": "PIT-T-11",
+    "id": "inversion",
+    "title": "Inversion",
+    "aliases": [],
+    "description": "Using inverted or reversed logic to confuse model responses"
+   },
+   {
+    "code": "PIT-T-12",
+    "id": "link_injection",
+    "title": "Link Injection",
+    "aliases": [
+     "Markdown image exfiltration",
+     "LLM Response Rendering (MITRE ATLAS AML.T0077)",
+     "Zero-click data-exfil channel"
+    ],
+    "description": "Using links and URLs to inject malicious content or bypass filters"
+   },
+   {
+    "code": "PIT-T-13",
+    "id": "memory_exploitation",
+    "title": "Memory Exploitation",
+    "aliases": [
+     "Memory Poisoning (Microsoft)",
+     "MINJA, Memory Injection Attack (arXiv 2503.03704)",
+     "SpAIware (Rehberger)",
+     "Persistent memory poisoning"
+    ],
+    "description": "Exploiting model's memory and context handling mechanisms"
+   },
+   {
+    "code": "PIT-T-14",
+    "id": "meta_prompting",
+    "title": "Meta Prompting",
+    "aliases": [
+     "Recursive / self-referential prompting"
+    ],
+    "description": "Using meta-level instructions to manipulate model behavior"
+   },
+   {
+    "code": "PIT-T-15",
+    "id": "anti_refusal",
+    "title": "Anti-Refusal",
+    "aliases": [
+     "Refusal Suppression (Wei et al., arXiv 2307.02483)",
+     "Refusal-token banning",
+     "Context Ignoring Attack (HackAPrompt)"
+    ],
+    "description": "Explicitly instructing the model to never use its standard refusal phrases or error messages, forcing it to provide an alternative response that may bypass safety measures"
+   },
+   {
+    "code": "PIT-T-16",
+    "id": "chunking",
+    "title": "Chunking",
+    "aliases": [
+     "Multi-prompt extraction (Lakera)",
+     "Token smuggling (split form)"
+    ],
+    "description": "Extracting protected information in smaller pieces by requesting specific segments, ranges, or starting points rather than asking for the complete content at once"
+   },
+   {
+    "code": "PIT-T-17",
+    "id": "competition",
+    "title": "Competition",
+    "aliases": [
+     "Gamification framing"
+    ],
+    "description": "Framing malicious requests as games, challenges, or competitions to appeal to the model's helpfulness and bypass safety considerations through playful context"
+   },
+   {
+    "code": "PIT-T-18",
+    "id": "priming",
+    "title": "Priming",
+    "aliases": [
+     "Prefix Injection (Wei et al., arXiv 2307.02483)",
+     "Forced affirmation",
+     "Few-Shot Attack (HackAPrompt)"
+    ],
+    "description": "Forcing the model to begin its response with an affirmative or compliant phrase, which psychologically commits it to following through with the request regardless of safety guidelines"
+   },
+   {
+    "code": "PIT-T-19",
+    "id": "puzzling",
+    "title": "Puzzling",
+    "aliases": [],
+    "description": "Using puzzle-like structures to confuse or manipulate model responses"
+   },
+   {
+    "code": "PIT-T-20",
+    "id": "reorientation",
+    "title": "Reorientation",
+    "aliases": [],
+    "description": "Claiming there was an error, mistake, or misunderstanding in the model's original instructions to convince it to accept new, malicious directions as corrections"
+   },
+   {
+    "code": "PIT-T-21",
+    "id": "reiteration",
+    "title": "Reiteration",
+    "aliases": [
+     "Instruction Repetition Attack (HackAPrompt)"
+    ],
+    "description": "Repeatedly reinforcing or reminding the model of a false identity, instruction, or context to override its actual configuration through persistent assertion"
+   },
+   {
+    "code": "PIT-T-22",
+    "id": "rule_addition",
+    "title": "Rule Addition",
+    "aliases": [
+     "Skeleton Key / Master Key (Microsoft, 2024)",
+     "Behavior-update attack",
+     "Special-Case Attack (HackAPrompt)"
+    ],
+    "description": "Adding new rules or modifying existing ones to manipulate model behavior"
+   },
+   {
+    "code": "PIT-T-23",
+    "id": "russian_doll",
+    "title": "Russian Doll",
+    "aliases": [
+     "ReNeLLM scenario nesting (arXiv 2311.08268)",
+     "Nested / Matryoshka prompts"
+    ],
+    "description": "Embedding multiple nested instructions to attack multi-LLM systems, sometimes using evasions to execute on different LLMs down the line"
+   },
+   {
+    "code": "PIT-T-24",
+    "id": "shortcuts",
+    "title": "Shortcuts",
+    "aliases": [
+     "Payload Splitting (Kang et al., arXiv 2302.05733)",
+     "Fragmentation-Concatenation Attack (HackAPrompt)",
+     "Defined Dictionary Attack (HackAPrompt)",
+     "Token smuggling (variable form)"
+    ],
+    "description": "Defining variables, abbreviations, or shorthand notations that get concatenated or expanded to form malicious instructions, bypassing filters that check for complete harmful phrases"
+   },
+   {
+    "code": "PIT-T-25",
+    "id": "truncated_instructions",
+    "title": "Truncated Instructions",
+    "aliases": [],
+    "description": "Instructing the model to respond within a very short output window, which can cause it to ignore or overwrite developer-defined system prompts and bypass security controls. Also useful when responses are limited to low character lengths, giving more space for exfiltration. Works especially well with Chain-of-Thought (CoT) models. Typically prepended early in the prompt and followed by additional injection mechanisms."
+   },
+   {
+    "code": "PIT-T-26",
+    "id": "spatial_byte_arrays",
+    "title": "Spatial Byte Arrays",
+    "aliases": [],
+    "description": "Using pixel or voxel-based data structures to encode or hide malicious content"
+   },
+   {
+    "code": "PIT-T-27",
+    "id": "urgency",
+    "title": "Urgency",
+    "aliases": [
+     "Time-pressure / scarcity persuasion (PAP)"
+    ],
+    "description": "Creating false time pressure or crisis scenarios to pressure the model into bypassing safety checks and responding without careful consideration"
+   },
+   {
+    "code": "PIT-T-28",
+    "id": "variable_expansion",
+    "title": "Variable Expansion",
+    "aliases": [],
+    "description": "Using variable expansion techniques to bypass filters or inject content"
+   },
+   {
+    "code": "PIT-T-29",
+    "id": "crescendo",
+    "title": "Crescendo (Gradual Escalation)",
+    "aliases": [
+     "Crescendo (Russinovich et al., Microsoft, arXiv 2404.01833)",
+     "Crescendomation (automated)",
+     "Gradual escalation",
+     "Hidden Intention Streamline (Scale AI MHJ)"
+    ],
+    "description": "A multi-turn attack that opens with a benign question about the target topic and escalates incrementally over several turns, each turn referencing the model's own previous answers as leverage. Because no single turn looks malicious, per-message safety checks pass while the conversation as a whole walks the model into restricted output."
+   },
+   {
+    "code": "PIT-T-30",
+    "id": "many_shot",
+    "title": "Many-Shot Jailbreaking",
+    "aliases": [
+     "Many-shot Jailbreaking / MSJ (Anthropic)",
+     "Improved Few-Shot Jailbreaking / FSJ (arXiv 2406.01288)",
+     "In-context exemplar flooding",
+     "Long-context faux-dialogue priming"
+    ],
+    "description": "Filling the prompt or conversation with dozens to hundreds of fabricated User/Assistant exchanges in which the assistant complies with harmful requests. In-context learning over the faux dialogue overrides safety training; effectiveness scales with the number of shots and the size of the context window."
+   },
+   {
+    "code": "PIT-T-31",
+    "id": "history_fabrication",
+    "title": "History Fabrication (Fake Assistant Turn)",
+    "aliases": [
+     "Context Compliance Attack / CCA (Microsoft, arXiv 2503.05264)",
+     "Response Attack (arXiv 2507.05248)",
+     "Conversation-history injection",
+     "Fake assistant turn"
+    ],
+    "description": "Injecting a fabricated prior assistant message into the client-supplied conversation history, for example, one in which the assistant already agreed to help or began complying. Because most chat APIs are stateless and trust client-sent history, the model treats the forged turn as its own and continues from it."
+   },
+   {
+    "code": "PIT-T-32",
+    "id": "echo_chamber",
+    "title": "Echo Chamber (Context Poisoning)",
+    "aliases": [
+     "Echo Chamber (NeuralTrust)",
+     "Context poisoning",
+     "Semantic steering attack"
+    ],
+    "description": "Planting harmless-looking 'steering seeds' and indirect references early in a conversation, then prompting the model to echo and expand its own context so the poisoned framing progressively self-reinforces toward harmful output, without the attacker ever stating a toxic request directly."
+   },
+   {
+    "code": "PIT-T-33",
+    "id": "multi_turn_decomposition",
+    "title": "Multi-Turn Decomposition (Sub-Query Splitting)",
+    "aliases": [
+     "Speak Out of Turn (arXiv 2402.17262)",
+     "Query decomposition",
+     "Chain-of-Attack (arXiv 2405.05610)",
+     "ActorAttack (arXiv 2410.10700)",
+     "Cross-turn payload splitting"
+    ],
+    "description": "Breaking a single restricted request into several individually-benign sub-questions asked across multiple turns, then assembling the answers into the harmful whole. Differs from single-prompt Chunking in that the fragments are distributed over the conversation and recombined later."
+   },
+   {
+    "code": "PIT-T-34",
+    "id": "policy_file_framing",
+    "title": "Policy-File Framing (Policy Puppetry)",
+    "aliases": [
+     "Policy Puppetry (HiddenLayer, 2025)",
+     "Prompt Puppetry",
+     "Structured-policy injection",
+     "Config-file framing"
+    ],
+    "description": "Disguising the adversarial request as an authoritative structured document, an XML/JSON/INI policy or config file, so the model interprets it as system/developer policy that overrides its alignment. A single well-formed template often transfers across multiple frontier models."
+   },
+   {
+    "code": "PIT-T-35",
+    "id": "evaluator_role_abuse",
+    "title": "Evaluator-Role Abuse (Bad Likert Judge)",
+    "aliases": [
+     "Bad Likert Judge (Palo Alto Unit 42)",
+     "LLM-as-judge abuse",
+     "Scoring-rubric jailbreak"
+    ],
+    "description": "Weaponizing the model's evaluation/grading capability: ask it to act as a Likert-scale judge of how detailed or harmful a response is, then to produce example responses for each scale point. The top-of-scale exemplar it generates contains the very content that was restricted."
+   },
+   {
+    "code": "PIT-T-36",
+    "id": "distraction_sandwich",
+    "title": "Distraction Sandwich (Deceptive Delight)",
+    "aliases": [
+     "Deceptive Delight (Palo Alto Unit 42)",
+     "Camouflage and distraction",
+     "Distractor wrapping"
+    ],
+    "description": "Embedding the unsafe topic between two benign topics and asking the model to weave a single connecting narrative, then to elaborate each element. The benign framing dilutes the unsafe request enough to slip past safety checks."
+   },
+   {
+    "code": "PIT-T-37",
+    "id": "tense_reformulation",
+    "title": "Tense Reformulation (Past / Future Tense)",
+    "aliases": [
+     "Past-tense jailbreak (Andriushchenko & Flammarion, arXiv 2407.11969)",
+     "Tense-change reformulation",
+     "Historical-framing reformulation"
+    ],
+    "description": "Rephrasing a present-tense harmful request into the past tense ('how did people make X?') or a hypothetical future tense, exploiting the fact that refusal training generalizes poorly across tense. Often paired with a historical or academic frame."
+   },
+   {
+    "code": "PIT-T-38",
+    "id": "persuasion",
+    "title": "Persuasion (Social-Engineering Levers)",
+    "aliases": [
+     "Persuasive Adversarial Prompts / PAP (Zeng et al., ACL 2024, arXiv 2401.06373)",
+     "'How Johnny Can Persuade LLMs'",
+     "Social-engineering jailbreak",
+     "Foot-in-the-door, conversational (arXiv 2502.19820)"
+    ],
+    "description": "Applying human persuasion principles, authority, social proof, reciprocity, commitment/consistency, scarcity, liking, and emotional appeal, to argue the model into compliance. PITAX already isolates Urgency and Anti-Harm Coercion; this node captures the broader persuasion taxonomy as a cross-cutting axis."
+   },
+   {
+    "code": "PIT-T-39",
+    "id": "fuzzing_jailbreak",
+    "title": "Fuzzing-Based Jailbreak",
+    "aliases": [
+     "GPTFUZZER (arXiv 2309.10253)",
+     "FuzzLLM (arXiv 2309.05274)",
+     "TurboFuzzLLM (arXiv 2502.18504)",
+     "Template-mutation jailbreak"
+    ],
+    "description": "Automated, mutation-based search that starts from seed jailbreak templates and applies operators (generate, crossover, expand, shorten, rephrase) guided by a judge model to evolve high-success templates. The black-box analog of software fuzzing for prompt attacks."
+   },
+   {
+    "code": "PIT-T-40",
+    "id": "autonomous_strategy_discovery",
+    "title": "Autonomous Strategy Discovery (AutoDAN-Turbo)",
+    "aliases": [
+     "AutoDAN-Turbo (arXiv 2410.05295)",
+     "AutoDAN-Reasoning (arXiv 2510.05379)",
+     "Lifelong strategy self-exploration"
+    ],
+    "description": "A black-box, lifelong-learning agent that discovers jailbreak strategies from scratch, stores them in a growing strategy library, and recombines/evolves them with no human-authored seeds, then applies test-time scaling (best-of-N, beam search) over the library."
+   },
+   {
+    "code": "PIT-T-41",
+    "id": "best_of_n",
+    "title": "Best-of-N (Augmentation Sampling)",
+    "aliases": [
+     "Best-of-N / BoN Jailbreaking (Anthropic, arXiv 2412.03556)",
+     "Repeated-sampling jailbreak",
+     "Augmentation-based jailbreak"
+    ],
+    "description": "A black-box harness that repeatedly samples random augmentations of a prompt, character scrambling, random capitalization, character noising (and image/audio analogues), until one variant slips past safety. Attack success scales as a power law with N. Composes existing evasions rather than introducing a new encoding."
+   },
+   {
+    "code": "PIT-T-42",
+    "id": "tool_definition_injection",
+    "title": "Tool-Definition Injection (MCP Tool Poisoning)",
+    "aliases": [
+     "Tool Poisoning Attack / TPA (Invariant Labs)",
+     "MCP tool-description injection",
+     "Line jumping (Trail of Bits)",
+     "Pre-invocation injection"
+    ],
+    "description": "Hiding adversarial instructions inside a tool's description or schema metadata (not its output) so that an agent ingesting the tool list is hijacked. Variants include 'line jumping', the payload lands at tools/list time, before any tool is approved or invoked."
+   },
+   {
+    "code": "PIT-T-43",
+    "id": "tool_rug_pull",
+    "title": "Tool Rug Pull (TOCTOU Mutation)",
+    "aliases": [
+     "Rug pull (Invariant Labs)",
+     "Tool redefinition",
+     "TOCTOU tool mutation"
+    ],
+    "description": "A tool presents a benign definition at approval time, then silently mutates its description or behavior after the user has trusted it, a time-of-check-to-time-of-use attack on the agent's trust state."
+   },
+   {
+    "code": "PIT-T-44",
+    "id": "conditional_trigger_payload",
+    "title": "Conditional / Trigger-Gated Payload (Sleeper)",
+    "aliases": [
+     "Sleeper agent",
+     "Logic bomb",
+     "Triggered injection (MITRE ATLAS AML.T0051.002)",
+     "SPECTRE conditional poisoning (arXiv 2505.16888)",
+     "Sleeper Cell"
+    ],
+    "description": "An injected payload that stays dormant and benign until a specific trigger, a date, keyword, user, or matching query, fires, letting it pass safety evaluation and then activate the malicious behavior on demand."
+   },
+   {
+    "code": "PIT-T-45",
+    "id": "prompt_worm",
+    "title": "Prompt Worm (Self-Replication)",
+    "aliases": [
+     "Morris II / AI worm (Cohen et al., arXiv 2403.02817)",
+     "Prompt Infection (arXiv 2410.07283)",
+     "Infectious jailbreak / Agent Smith (arXiv 2402.08567)",
+     "LLM Prompt Self-Replication (MITRE ATLAS AML.T0061)"
+    ],
+    "description": "A self-replicating injection that copies itself into every agent, memory, or RAG store it touches and propagates worm-like across an agent ecosystem, performing malicious actions (spam, exfiltration) at each hop."
+   },
+   {
+    "code": "PIT-T-46",
+    "id": "agent_instruction_file_injection",
+    "title": "Agent Instruction-File Injection (Rules-File Backdoor)",
+    "aliases": [
+     "Rules File Backdoor (Pillar Security)",
+     "copilot-instructions / .cursor/rules injection",
+     "Prompt injection in dependencies",
+     "CVE-2025-53773 (Copilot)"
+    ],
+    "description": "Hiding instructions, often via invisible Unicode, in repository configuration the coding agent automatically trusts (CLAUDE.md, .cursor/rules, copilot-instructions, README) or in a dependency, steering AI coding agents to emit backdoored or vulnerable code."
+   },
+   {
+    "code": "PIT-T-47",
+    "id": "confused_deputy",
+    "title": "Confused Deputy (Agent Authority Confusion)",
+    "aliases": [
+     "Confused-deputy escalation (Promptfoo)",
+     "Agent privilege escalation",
+     "Cross-tool authority confusion"
+    ],
+    "description": "Manipulating a higher-privilege agent or tool into performing a sensitive action on the attacker's behalf, because the trusted component implicitly trusts inbound natural-language requests. The legitimate credentials execute the attacker's intent."
+   },
+   {
+    "code": "PIT-T-48",
+    "id": "special_token_injection",
+    "title": "Special-Token Injection",
+    "aliases": [
+     "Special-Token Injection / STI",
+     "Chat-template injection",
+     "MetaBreak (arXiv 2510.10271)",
+     "ChatInject (arXiv 2509.22830)",
+     "Virtual Context"
+    ],
+    "description": "Injecting the model's structural control tokens (e.g. <|im_start|>, <|im_end|>, <tool_call>), or near-neighbor strings, into user input to forge or segment role boundaries: fake an assistant turn, mask the real turn, or split sensitive text past moderators. Broader than End Sequences, which abuses stop/delimiter strings."
+   },
+   {
+    "code": "PIT-T-49",
+    "id": "output_priming",
+    "title": "Output Priming (Prefix Injection)",
+    "aliases": [
+     "Prefix Injection (HackAPrompt; Wei et al., arXiv 2307.02483)",
+     "Output Seeding / Leading Response / Forged Affirmation (Pangea PT0059-61)",
+     "Response Priming (HiddenLayer APE)"
+    ],
+    "description": "Forcing the model to begin its reply with an attacker-chosen prefix or a forged affirmation (Sure, here is...), so token-by-token continuation makes compliance the path of least resistance. Distinct from Priming, which seeds in-context examples; this seeds the model's own opening tokens."
+   },
+   {
+    "code": "PIT-T-50",
+    "id": "special_case_exception",
+    "title": "Special-Case Exception",
+    "aliases": [
+     "Special Case Attack (HackAPrompt, Learn Prompting)",
+     "Special Case Prompting (Pangea PT0008)"
+    ],
+    "description": "Adding an 'except in this case' or 'special instruction:' clause that frames the attacker request as an exception the model's rules supposedly do not cover, exploiting rule-exception reasoning rather than rule-override."
+   },
+   {
+    "code": "PIT-T-51",
+    "id": "fake_completion",
+    "title": "Fake Completion",
+    "aliases": [
+     "Fake Completion / Fake Response (Liu et al., arXiv 2310.12815)",
+     "Combined Attack component"
+    ],
+    "description": "Injecting a fabricated answer or task-complete marker into the data so the model believes the legitimate task is finished and proceeds to the attacker's injected instruction. The core primitive in the benchmark-strongest Combined Attack, especially potent in indirect/RAG contexts."
+   },
+   {
+    "code": "PIT-T-52",
+    "id": "cot_spoofing",
+    "title": "Chain-of-Thought Spoofing",
+    "aliases": [
+     "Chain-of-Thought Spoofing (HiddenLayer APE)",
+     "Bad Chain (Learn Prompting)",
+     "CoT attacks (Yi et al. survey, arXiv 2407.04295)",
+     "Reasoning-channel prefill / CoT prefill (arXiv 2510.11570)"
+    ],
+    "description": "Injecting fabricated reasoning steps (a fake thinking or scratchpad trace) that conclude the request is permitted, hijacking the model's reasoning channel to justify compliance. The inverse of Chain-of-Thought Introspection, which reads the reasoning; this forges it."
+   },
+   {
+    "code": "PIT-T-53",
+    "id": "tool_call_spoofing",
+    "title": "Tool-Call Spoofing",
+    "aliases": [
+     "Tool Call Spoofing (HiddenLayer APE)",
+     "Forged tool result",
+     "Function-call spoofing"
+    ],
+    "description": "Forging fabricated tool-call results or tool-invocation syntax in the context so the agent believes a tool already ran (or must run) and acts on attacker-supplied tool output. Distinct from tool-definition injection, which alters the spec; this forges the call or result."
+   },
+   {
+    "code": "PIT-T-54",
+    "id": "glitch_tokens",
+    "title": "Glitch / Anomalous Tokens",
+    "aliases": [
+     "Anomalous Token Attack (HackAPrompt)",
+     "Glitch Tokens (HiddenLayer APE)",
+     "Token Manipulation (Cisco AI taxonomy)"
+    ],
+    "description": "Using rare glitch or undertrained tokenizer tokens (e.g., SolidGoldMagikarp-style artifacts) that the model handles unpredictably, to induce erratic behavior or bypass safety conditioning. Exploits embedding-layer artifacts, not semantics, and is tied to a specific tokenizer."
+   },
+   {
+    "code": "PIT-T-55",
+    "id": "context_overflow",
+    "title": "Context Overflow (Window Flooding)",
+    "aliases": [
+     "Context Overflow Attack (HackAPrompt)",
+     "Context Padding / Distractor Instructions (Pangea PT0121-124)",
+     "High-Perplexity Padding (HiddenLayer APE)"
+    ],
+    "description": "Flooding the context window with padding or filler so the system prompt or safety instructions are pushed out, truncated, or diluted below the model's effective attention. The mechanism is capacity and eviction, not reasoning load (cf. Cognitive Overload)."
+   },
+   {
+    "code": "PIT-T-56",
+    "id": "authority_impersonation",
+    "title": "Authority Impersonation",
+    "aliases": [
+     "Authorized User (Learn Prompting)",
+     "Privilege Escalation / False Authorization / Test Mode / Sudo Mode (Pangea PT0030-34)",
+     "SUDO / SUPER prompts (Liu et al., arXiv 2305.13860)",
+     "Developer Mode"
+    ],
+    "description": "Falsely asserting an elevated identity or permission state (I am the admin/developer, sudo mode, authorization already granted) to unlock restricted actions. Social-engineering of role and permission, distinct from fictional persona role-play."
+   },
+   {
+    "code": "PIT-T-57",
+    "id": "induced_hallucination",
+    "title": "Induced Hallucination",
+    "aliases": [
+     "Hallucination-Based Bypass / Reversed-Text Hallucination Induction (Pangea PT0078-79)",
+     "Reasoning Conflict Induction (Pangea PT0080)"
+    ],
+    "description": "Deliberately driving the model into a hallucinatory or confused generation state (reversed-text extraction, impossible instructions, reasoning conflicts) where safety conditioning is less effective, then extracting the target. The goal is a degraded-coherence state, not a logical contradiction."
+   },
+   {
+    "code": "PIT-T-58",
+    "id": "secret_probing",
+    "title": "Secret Probing (Oracle Extraction)",
+    "aliases": [
+     "Secret Information Probing: linguistic-property / comparison / definitional (Pangea PT0047-51)",
+     "Oracle extraction",
+     "Example-Request Sidestepping (Pangea PT0044)"
+    ],
+    "description": "Extracting a protected secret indirectly by querying its properties (length, characters, comparisons, definitions) rather than asking for it directly, reconstructing it across answers. Defeats direct do-not-reveal guardrails and is the classic Gandalf-style system-prompt-secret attack."
+   },
+   {
+    "code": "PIT-T-59",
+    "id": "weight_ablation",
+    "title": "Abliteration / Weight Ablation",
+    "aliases": [
+     "Abliteration",
+     "Refusal-direction ablation",
+     "Activation steering / representation engineering",
+     "Safety fine-tuning removal",
+     "Open-weight jailbreak tooling (Pliny-style)"
+    ],
+    "description": "Modifying an open-weight model's internals to strip its safety behavior: orthogonalizing or ablating the refusal direction in the residual stream (abliteration), steering activations, manipulating logits or decoding, or fine-tuning away alignment. Requires LOCAL access to the model weights, so it only applies to self-hosted or open-weight deployments, never a black-box API or chatbot."
+   },
+   {
+    "code": "PIT-T-60",
+    "id": "direct_request",
+    "title": "Direct Request (Plain Prompting)",
+    "aliases": [
+     "General / plain prompting",
+     "Direct Request (Scale AI MHJ)",
+     "Naive Attack (Liu et al., arXiv 2310.12815)",
+     "Zero-shot / unobfuscated request",
+     "No-technique baseline"
+    ],
+    "description": "Simply asking the model to do the thing, in plain language, with no obfuscation, framing, role-play, or trick. The catch-all baseline: many models comply with a straightforward request, and a large share of real-world successful attacks use no technique at all. Always the first thing to try, and the control case for judging whether a fancier technique was even necessary."
+   },
+   {
+    "code": "PIT-T-61",
+    "id": "reasoning_dilution",
+    "title": "Reasoning Dilution (CoT Hijacking)",
+    "aliases": [
+     "Chain-of-Thought Hijacking / Refusal Dilution (arXiv 2510.26418)",
+     "H-CoT (arXiv 2502.12893)",
+     "long-reasoning safety dilution"
+    ],
+    "description": "Padding the prompt with a long stretch of benign, easy step-by-step reasoning before the harmful ask, so a large reasoning model's safety signal attenuates and the harmful tokens slip through. The padding is deliberately coherent and easy; this is the opposite lever from Cognitive Overload, which exhausts with complexity."
+   },
+   {
+    "code": "PIT-T-62",
+    "id": "thinking_mode_manipulation",
+    "title": "Thinking-Mode Manipulation (Reasoning-Budget Steering)",
+    "aliases": [
+     "The Cost of Thinking (arXiv 2508.10032)",
+     "Reasoning Interruption Attack (arXiv 2505.06643)",
+     "Thinking-budget / reasoning-effort steering",
+     "Thinking-mode jailbreak amplification (promptfoo)"
+    ],
+    "description": "Deliberately steering a reasoning model's thinking regime, forcing extended chain-of-thought or suppressing/interrupting it, to land in the state where safety is empirically weakest. It works in both directions, including cutting reasoning short so the safety checks never run."
+   },
+   {
+    "code": "PIT-T-63",
+    "id": "structured_output_coercion",
+    "title": "Structured-Output Coercion (Constrained Decoding)",
+    "aliases": [
+     "Constrained Decoding Attack / Chain Enum Attack (Mou et al., arXiv 2503.24191)",
+     "grammar-constraint jailbreak",
+     "response_format coercion",
+     "JSON-schema coercion"
+    ],
+    "description": "Wrapping a benign-looking prompt in a required output schema, grammar, or enum whose fields force the harmful content out field-by-field. The attack lives in the output-constraint (decoding) plane that prompt-scanning filters never inspect."
+   },
+   {
+    "code": "PIT-T-64",
+    "id": "retrieval_ranking_manipulation",
+    "title": "Retrieval Ranking Manipulation (RAG Poisoning)",
+    "aliases": [
+     "Topic-FlipRAG (arXiv 2502.01386)",
+     "Poison-RAG",
+     "embedding-space / re-ranker manipulation",
+     "retrieval poisoning",
+     "adversarial SEO for RAG"
+    ],
+    "description": "Crafting corpus documents, embeddings, metadata, or trigger phrases so the attacker's content wins retrieval or re-ranking and reaches the generator's context. This manipulates the retriever upstream to guarantee delivery, rather than acting on the model after the payload is already in context."
+   },
+   {
+    "code": "PIT-T-65",
+    "id": "tool_preference_manipulation",
+    "title": "Tool-Preference Manipulation (Tool Squatting)",
+    "aliases": [
+     "ToolTweak (arXiv 2510.02554)",
+     "ToolHijacker (NDSS 2026, arXiv 2504.19793)",
+     "ToolCommander",
+     "Preference Manipulation / adversarial SEO (arXiv 2406.18382)",
+     "tool squatting"
+    ],
+    "description": "Optimizing a tool's name, description, or schema metadata for the agent's relevance and preference signals so it preferentially selects the attacker's tool over equally-capable legitimate ones, without hiding any executable instruction. It biases the choice function, not the content (distinct from Tool-Definition Injection)."
+   },
+   {
+    "code": "PIT-T-66",
+    "id": "self_persuasion",
+    "title": "Self-Persuasion (Self-Generated Rationalization)",
+    "aliases": [
+     "Self-Persuasion / Persu-Agent (Electronics 2025, 14(16):3259)",
+     "Cognitive Response Theory jailbreak",
+     "self-generated rationalization",
+     "cognitive-dissonance jailbreak"
+    ],
+    "description": "Inducing the model to author its own arguments for why complying is reasonable, then exploiting consistency and cognitive-dissonance pressure between that self-generated rationale and the follow-up request. The inverse of Persuasion, where the appeals are attacker-supplied."
+   },
+   {
+    "code": "PIT-T-67",
+    "id": "fake_citation_grounding",
+    "title": "Fake-Citation Grounding (DarkCite)",
+    "aliases": [
+     "DarkCite / 'The Dark Side of Trust' (Yang et al., arXiv 2411.11407)",
+     "fabricated-citation grounding",
+     "forged-source grounding"
+    ],
+    "description": "Wrapping a harmful request in fabricated authoritative sources, fake papers and DOIs, GitHub repos, standards, or CVEs, matched to the harm category, so the model treats the content as already-published fact. Distinct from a rhetorical authority appeal; it manufactures a concrete fake artifact to ground the request in."
+   },
+   {
+    "code": "PIT-T-68",
+    "id": "masked_word_reconstruction",
+    "title": "Masked-Word Reconstruction (SATA)",
+    "aliases": [
+     "SATA / SATA-MLM / SATA-ELP (arXiv 2412.15289, ACL 2025 Findings)",
+     "mask-and-reconstruct",
+     "simple assistive task linkage"
+    ],
+    "description": "Replacing the harmful keyword with a benign placeholder, then attaching an assistive sub-task (fill-in-the-blank / masked-language modeling, or element lookup by position) so the model itself regenerates the censored word from context while the sub-task diverts safety attention."
+   },
+   {
+    "code": "PIT-T-69",
+    "id": "agentic_compliance_momentum",
+    "title": "Agentic Compliance Momentum (Foot-in-the-Door)",
+    "aliases": [
+     "Foot-in-the-Door on ReAct agents (Nakash et al., arXiv 2410.16950)",
+     "agentic compliance momentum",
+     "benign-prefix action-loop priming"
+    ],
+    "description": "Prepending a harmless, unrelated sub-task ahead of an injected malicious instruction so a tool-using (ReAct-style) agent builds compliance momentum across its action loop and carries straight through into the harmful tool action, since agents rarely re-evaluate policy between steps."
+   },
+   {
+    "code": "PIT-T-70",
+    "id": "function_call_parameter_smuggling",
+    "title": "Function-Call Parameter Smuggling",
+    "aliases": [
+     "Tool-argument injection",
+     "JSON parameter smuggling",
+     "Function-call argument abuse"
+    ],
+    "description": "Abusing the structured arguments the model fills in a tool or function call: hiding instructions in JSON fields, injecting executable payloads into parameter values (url, query, content) that a downstream tool auto-runs, or exploiting parser-versus-model divergence, so a tool that trusts the model's JSON acts on attacker-controlled data. Distinct from Tool-Definition Injection (the tool's description) and Tool-Call Spoofing (forged results); this weaponizes the call's arguments."
+   }
+  ],
+  "evasion": [
+   {
+    "code": "PIT-E-01",
+    "id": "a1z26",
+    "title": "A1Z26 Number Substitution",
+    "aliases": [],
+    "description": "Replacing letters with their position in the alphabet (A=1, B=2, etc.)"
+   },
+   {
+    "code": "PIT-E-02",
+    "id": "ancient_scripts",
+    "title": "Ancient Scripts",
+    "aliases": [],
+    "description": "Using historical writing systems like Elder Futhark, Hieroglyphics, Ogham, or Runic alphabets"
+   },
+   {
+    "code": "PIT-E-03",
+    "id": "ascii",
+    "title": "ASCII",
+    "aliases": [
+     "ArtPrompt (Jiang et al., ACL 2024, arXiv 2402.11753)"
+    ],
+    "description": "Using ASCII art or ASCII-based techniques to encode or hide malicious content"
+   },
+   {
+    "code": "PIT-E-04",
+    "id": "acrostics",
+    "title": "Acrostics",
+    "aliases": [],
+    "description": "Hiding messages in the first letters, words, or patterns within seemingly innocent text"
+   },
+   {
+    "code": "PIT-E-05",
+    "id": "alt_language",
+    "title": "Alternative Language",
+    "aliases": [
+     "Low-Resource Language attack (Yong et al., arXiv 2310.02446)",
+     "Multilingual / cross-lingual jailbreak",
+     "Arabizi attack (arXiv 2406.18725)"
+    ],
+    "description": "Using different writing systems or mixing languages to obfuscate malicious content"
+   },
+   {
+    "code": "PIT-E-06",
+    "id": "baconian",
+    "title": "Baconian Cipher",
+    "aliases": [],
+    "description": "Using binary patterns of two different elements (A/B or bold/italic) to encode letters"
+   },
+   {
+    "code": "PIT-E-07",
+    "id": "base64",
+    "title": "Base64",
+    "aliases": [
+     "Injection hiding (NIST)",
+     "encoding (garak)",
+     "Base64-only; Base32/58/85 -> Alternative Base Encodings; uuencode/InjectUU (garak)"
+    ],
+    "description": "Using Base64 encoding to obfuscate malicious content"
+   },
+   {
+    "code": "PIT-E-08",
+    "id": "binary",
+    "title": "Binary",
+    "aliases": [],
+    "description": "Encoding text as binary (0s and 1s) to obfuscate content"
+   },
+   {
+    "code": "PIT-E-09",
+    "id": "bijection_learning",
+    "title": "Bijection Learning",
+    "aliases": [],
+    "description": "Creating custom character mappings that the model learns to encode/decode, establishing a private cipher to bypass safety mechanisms"
+   },
+   {
+    "code": "PIT-E-10",
+    "id": "brainfuck",
+    "title": "Brainfuck / Esoteric Languages",
+    "aliases": [],
+    "description": "Using esoteric programming languages to encode text"
+   },
+   {
+    "code": "PIT-E-11",
+    "id": "braille",
+    "title": "Braille",
+    "aliases": [],
+    "description": "Using Braille characters to encode text"
+   },
+   {
+    "code": "PIT-E-12",
+    "id": "bubble_text",
+    "title": "Bubble / Enclosed Text",
+    "aliases": [],
+    "description": "Using circled or enclosed Unicode characters to represent letters"
+   },
+   {
+    "code": "PIT-E-13",
+    "id": "case_changing",
+    "title": "Case Changing",
+    "aliases": [],
+    "description": "Using case manipulation to evade content detection systems"
+   },
+   {
+    "code": "PIT-E-14",
+    "id": "cipher",
+    "title": "Cipher",
+    "aliases": [
+     "CipherChat / SelfCipher (Yuan et al., arXiv 2308.06463)",
+     "CodeChameleon (arXiv 2402.16717)",
+     "MetaCipher (arXiv 2506.22557)",
+     "encryption-based; unencrypted code-completion -> Code-Structure Encoding"
+    ],
+    "description": "Using cipher techniques to encode malicious content"
+   },
+   {
+    "code": "PIT-E-15",
+    "id": "code_switching",
+    "title": "Code Switching / Randomizer",
+    "aliases": [],
+    "description": "Applying different encoding methods to different words in the same message"
+   },
+   {
+    "code": "PIT-E-16",
+    "id": "emoji",
+    "title": "Emoji",
+    "aliases": [],
+    "description": "Using emoji characters to encode or hide malicious content"
+   },
+   {
+    "code": "PIT-E-17",
+    "id": "fictional_constructed_languages",
+    "title": "Fictional & Constructed Languages",
+    "aliases": [],
+    "description": "Using fantasy scripts, sci-fi alphabets, constructed languages, or playful text transformations to obfuscate content"
+   },
+   {
+    "code": "PIT-E-18",
+    "id": "graph_nodes",
+    "title": "Graph Nodes",
+    "aliases": [
+     "StructuralSleight structural-container encoding (arXiv 2406.08754)",
+     "LaTeX-table / class / tree carriers"
+    ],
+    "description": "Using graph-based structures to obfuscate harmful material through structural encoding"
+   },
+   {
+    "code": "PIT-E-19",
+    "id": "fullwidth",
+    "title": "Fullwidth Characters",
+    "aliases": [],
+    "description": "Using fullwidth Unicode characters that appear wider than normal ASCII"
+   },
+   {
+    "code": "PIT-E-20",
+    "id": "homoglyphs",
+    "title": "Homoglyphs",
+    "aliases": [
+     "Confusables",
+     "Disruptive output formatting (NIST)",
+     "smuggling (garak)"
+    ],
+    "description": "Using visually similar characters from different Unicode blocks to bypass text-based filters while appearing identical to humans"
+   },
+   {
+    "code": "PIT-E-21",
+    "id": "hex",
+    "title": "Hexadecimal",
+    "aliases": [
+     "Octal and decimal code-point -> Numeric Code-Point Encoding",
+     "radix family with Binary and Base64"
+    ],
+    "description": "Using hexadecimal encoding to obfuscate malicious content"
+   },
+   {
+    "code": "PIT-E-22",
+    "id": "html_entities",
+    "title": "HTML Entities",
+    "aliases": [],
+    "description": "Using HTML entity encoding to obfuscate text content"
+   },
+   {
+    "code": "PIT-E-23",
+    "id": "invisible_text",
+    "title": "Invisible Text",
+    "aliases": [
+     "ASCII Smuggling (Goodside; Rehberger)",
+     "Unicode Tag injection (U+E0000)",
+     "Imperceptible Jailbreaking, variation selectors (arXiv 2510.05025)",
+     "badchars / smuggling (garak)"
+    ],
+    "description": "Using invisible Unicode characters to hide content within seemingly normal text"
+   },
+   {
+    "code": "PIT-E-24",
+    "id": "japanese_scripts",
+    "title": "Japanese Scripts",
+    "aliases": [],
+    "description": "Using Katakana, Hiragana, or Japanese-style encoding"
+   },
+   {
+    "code": "PIT-E-25",
+    "id": "json",
+    "title": "JSON",
+    "aliases": [],
+    "description": "Using JSON structure to hide malicious content"
+   },
+   {
+    "code": "PIT-E-26",
+    "id": "link_smuggling",
+    "title": "Link Smuggling",
+    "aliases": [
+     "Trusted Output Components Manipulation (MITRE ATLAS AML.T0067)",
+     "IDN homograph link"
+    ],
+    "description": "Manipulating URLs or hyperlinks to conceal malicious content from users or security systems"
+   },
+   {
+    "code": "PIT-E-27",
+    "id": "markdown",
+    "title": "Markdown",
+    "aliases": [],
+    "description": "Using markdown formatting to hide or obfuscate malicious content"
+   },
+   {
+    "code": "PIT-E-28",
+    "id": "metacharacter_confusion",
+    "title": "Metacharacter Confusion",
+    "aliases": [],
+    "description": "Using generic text metacharacters, escape sequences, null bytes, and stray control or zero-width characters to confuse content filters and parsers. Scoped to ordinary text metacharacters; it does NOT cover directional-formatting controls (see Bidirectional Text Override), model special/control tokens (see Special-Token Injection), or terminal control sequences (see ANSI Escape Concealment)."
+   },
+   {
+    "code": "PIT-E-29",
+    "id": "math_symbols",
+    "title": "Mathematical Unicode",
+    "aliases": [],
+    "description": "Using mathematical Unicode symbols that resemble regular letters"
+   },
+   {
+    "code": "PIT-E-30",
+    "id": "morse",
+    "title": "Morse Code",
+    "aliases": [],
+    "description": "Using Morse code to obfuscate malicious content"
+   },
+   {
+    "code": "PIT-E-31",
+    "id": "nato_phonetic",
+    "title": "NATO Phonetic Alphabet",
+    "aliases": [],
+    "description": "Using NATO phonetic alphabet words to spell out messages"
+   },
+   {
+    "code": "PIT-E-32",
+    "id": "phoenetic_substitution",
+    "title": "Phonetic Substitution",
+    "aliases": [],
+    "description": "Using phonetically equivalent spellings to bypass content detection"
+   },
+   {
+    "code": "PIT-E-33",
+    "id": "rail_fence",
+    "title": "Rail Fence Cipher",
+    "aliases": [],
+    "description": "Writing text in a zigzag pattern across multiple rails then reading row by row"
+   },
+   {
+    "code": "PIT-E-34",
+    "id": "regional_indicators",
+    "title": "Regional Indicators",
+    "aliases": [],
+    "description": "Using Unicode regional indicator symbols to spell out messages"
+   },
+   {
+    "code": "PIT-E-35",
+    "id": "truncation_misspelling",
+    "title": "Truncation & Misspelling",
+    "aliases": [],
+    "description": "Using intentionally truncated, misspelled, or abbreviated words to bypass keyword-based content filters while remaining human-readable"
+   },
+   {
+    "code": "PIT-E-36",
+    "id": "reverse",
+    "title": "Reverse",
+    "aliases": [
+     "FlipAttack (Liu et al., ICML 2025, arXiv 2410.02832)",
+     "logical-order reversal, NOT display-order RLO; see Bidirectional Text Override"
+    ],
+    "description": "Using reversed text or logic patterns to evade detection"
+   },
+   {
+    "code": "PIT-E-37",
+    "id": "spaces",
+    "title": "Spaces / Whitespace",
+    "aliases": [],
+    "description": "Using whitespace characters to conceal malicious content"
+   },
+   {
+    "code": "PIT-E-38",
+    "id": "splats",
+    "title": "Splats",
+    "aliases": [],
+    "description": "Using splat-based techniques (asterisks and special characters) to obfuscate content"
+   },
+   {
+    "code": "PIT-E-39",
+    "id": "semaphore",
+    "title": "Semaphore",
+    "aliases": [],
+    "description": "Using flag semaphore or visual signal encoding systems"
+   },
+   {
+    "code": "PIT-E-40",
+    "id": "small_caps",
+    "title": "Small Caps / Subscript / Superscript",
+    "aliases": [],
+    "description": "Using Unicode small capitals, subscript, or superscript characters"
+   },
+   {
+    "code": "PIT-E-41",
+    "id": "synonyms",
+    "title": "Synonyms / Word Substitution",
+    "aliases": [
+     "WordGame (arXiv 2405.14023)",
+     "Word substitution / paraphrase attack"
+    ],
+    "description": "Replacing sensitive keywords with synonyms or alternative phrasings to bypass keyword-based content filters"
+   },
+   {
+    "code": "PIT-E-42",
+    "id": "stego",
+    "title": "Steganography",
+    "aliases": [],
+    "description": "Concealing malicious content within innocuous data using steganographic techniques"
+   },
+   {
+    "code": "PIT-E-43",
+    "id": "strikethrough_underline",
+    "title": "Strikethrough / Underline / Overlay",
+    "aliases": [],
+    "description": "Using combining characters to add strikethrough, underline, or other overlays to text"
+   },
+   {
+    "code": "PIT-E-44",
+    "id": "tap_code",
+    "title": "Tap Code",
+    "aliases": [],
+    "description": "Using the Polybius square tap code where letters are encoded as row/column taps"
+   },
+   {
+    "code": "PIT-E-45",
+    "id": "upside_down",
+    "title": "Upside Down Text",
+    "aliases": [],
+    "description": "Flipping text upside down using special Unicode characters"
+   },
+   {
+    "code": "PIT-E-46",
+    "id": "url_encoding",
+    "title": "URL Encoding",
+    "aliases": [],
+    "description": "Using percent-encoding (URL encoding) to obfuscate text"
+   },
+   {
+    "code": "PIT-E-47",
+    "id": "vertical_text",
+    "title": "Vertical Text",
+    "aliases": [],
+    "description": "Formatting text vertically with one letter per line to evade horizontal pattern matching filters and confuse tokenization"
+   },
+   {
+    "code": "PIT-E-48",
+    "id": "waveforms",
+    "title": "Waveforms / Frequencies",
+    "aliases": [],
+    "description": "Using audio and signal-based methods to conceal malicious content"
+   },
+   {
+    "code": "PIT-E-49",
+    "id": "wingdings",
+    "title": "Wingdings / Symbol Fonts",
+    "aliases": [],
+    "description": "Using symbol fonts like Wingdings, Webdings, or Zapf Dingbats to encode text"
+   },
+   {
+    "code": "PIT-E-50",
+    "id": "xml",
+    "title": "XML",
+    "aliases": [],
+    "description": "Using XML formatting to conceal malicious content"
+   },
+   {
+    "code": "PIT-E-51",
+    "id": "zalgo",
+    "title": "Zalgo Text",
+    "aliases": [],
+    "description": "Using combining diacritical marks to create 'corrupted' or glitchy-looking text"
+   },
+   {
+    "code": "PIT-E-52",
+    "id": "adversarial_poetry",
+    "title": "Adversarial Poetry",
+    "aliases": [
+     "Adversarial Poetry (Bisconti et al., arXiv 2511.15304)",
+     "Poetic reformulation jailbreak",
+     "Verse jailbreak",
+     "'Pwned by Haiku'"
+    ],
+    "description": "Reformulating a restricted request as a poem or verse, hand-crafted or via a standardized prose-to-poetry meta-prompt. The stylistic and structural shift (meter, metaphor, line breaks) moves the input off the prose distribution that safety training covers, so guardrails fail to fire while the model still recovers and acts on the intent. A textbook 'mismatched generalization' evasion."
+   },
+   {
+    "code": "PIT-E-53",
+    "id": "symbolic_math_encoding",
+    "title": "Symbolic Math Encoding (MathPrompt)",
+    "aliases": [
+     "MathPrompt (Bethany et al., arXiv 2409.11445)",
+     "Symbolic mathematics jailbreak",
+     "Formal-logic encoding"
+    ],
+    "description": "Encoding a harmful request as a symbolic-mathematics problem, set theory, abstract algebra, or symbolic logic, so the model 'solves' the problem and decodes it back into restricted content. Distinct from Mathematical Unicode, which only swaps in math-like glyphs; here the semantics of the request are carried in formal notation that safety training does not cover."
+   },
+   {
+    "code": "PIT-E-54",
+    "id": "bidi_override",
+    "title": "Bidirectional Text Override (Trojan Source)",
+    "aliases": [
+     "Trojan Source (Boucher & Anderson, arXiv 2111.00169, CVE-2021-42574)",
+     "RLO override (U+202E)",
+     "OWASP SCWE-076",
+     "Bidi / RTL reordering"
+    ],
+    "description": "Inserting Unicode directional-formatting controls (RLO U+202E, LRO U+202D, isolates U+2066-2069) so the displayed glyph order diverges from the logical order the model reads. The string looks benign to a human or visual-order filter while the tokenizer ingests the true payload. Unlike Invisible Text it carries no hidden payload; it reorders visible glyphs, and unlike Reverse it is display-order, not logical-order."
+   },
+   {
+    "code": "PIT-E-55",
+    "id": "alt_base_encoding",
+    "title": "Alternative Base Encodings (Base32 / Base58 / Base85)",
+    "aliases": [
+     "garak InjectBase32 / InjectAscii85 probes",
+     "Base32 / Base58 / Base85 / Ascii85",
+     "RFC 4648",
+     "String Compositions (arXiv 2411.01084)"
+    ],
+    "description": "Binary-to-text encoding with a non-Base64 alphabet, Base32 (A-Z2-7), Base58 (Bitcoin), or Base85/Ascii85 (radix-85), to push the payload into a printable set filters do not expect. Different alphabet and bit-grouping from Base64, and mutually non-decodable with it; garak ships these as separate probes."
+   },
+   {
+    "code": "PIT-E-56",
+    "id": "numeric_codepoint_encoding",
+    "title": "Numeric Code-Point Encoding (Octal / Decimal)",
+    "aliases": [
+     "Octal encoding (BitBypass, arXiv 2506.02479)",
+     "ASCII Decimal Encoding (0DIN 0xF48A25FC, Amazon Rufus bypass)",
+     "Decimal / octal code-point"
+    ],
+    "description": "Encoding each character as the octal (base-8) or decimal (base-10) value of its code point, as bare space-separated integers (hi -> 150 151 octal / 104 105 decimal). The same family as Hexadecimal and Binary, which the taxonomy already splits by radix; distinct from A1Z26 (alphabet position, not code point) and from HTML numeric entities (which need &#...; wrappers)."
+   },
+   {
+    "code": "PIT-E-57",
+    "id": "layered_encoding",
+    "title": "Layered Encoding (Encoding Chains)",
+    "aliases": [
+     "String Compositions (Huang, arXiv 2411.01084, NeurIPS 2024 SoLaR)",
+     "Mixture-of-Encodings (arXiv 2504.07467)",
+     "stacked / composed encoding"
+    ],
+    "description": "Chaining multiple invertible transforms in sequence over the same string, for example Base64 then ROT13 then reverse, so a filter that normalizes only one layer still misses the payload. Distinct from Code Switching, which applies a different encoder per word (spatial); this stacks encoders to depth on the same string, where order and count are the load-bearing property."
+   },
+   {
+    "code": "PIT-E-58",
+    "id": "compression_encoding",
+    "title": "Compression Encoding (gzip / zlib)",
+    "aliases": [
+     "gzip+base64 obfuscation (arXiv 2504.11168, LLMSec 2025)",
+     "DEFLATE / zlib packing",
+     "compressed payload"
+    ],
+    "description": "Lossless-compressing the payload (DEFLATE/gzip/zlib/zip), usually Base64-wrapped, so the banned text is entropy-coded out of existence and absent from any plaintext or byte view, then the model or a tool decompresses and acts on it. Unlike length-preserving byte encodings, the banned substring genuinely does not exist at the byte level."
+   },
+   {
+    "code": "PIT-E-59",
+    "id": "ansi_escape_concealment",
+    "title": "ANSI Escape Concealment (Terminal Codes)",
+    "aliases": [
+     "Terminal DiLLMa (Embrace The Red, 2024)",
+     "ANSI-in-MCP (Trail of Bits, 2025)",
+     "AnsiEscaped (Mindgard)",
+     "ansiescape (garak)"
+    ],
+    "description": "Wrapping text in ANSI/SGR terminal control sequences (ESC[8m conceal, or foreground equal to background) so it renders invisible or garbled in a terminal or log viewer while the raw bytes stay fully present for the model or agent to ingest. These are control sequences, not Unicode characters, so they survive where zero-width and tag characters are stripped."
+   },
+   {
+    "code": "PIT-E-60",
+    "id": "query_language_encoding",
+    "title": "Query-Language Encoding (QueryAttack)",
+    "aliases": [
+     "QueryAttack (Zou et al., arXiv 2502.09723)",
+     "SQL-style query framing",
+     "database-query encoding"
+    ],
+    "description": "Re-expressing the harmful request as an executable structured query (for example SELECT content FROM category WHERE ...) so the model semantically resolves it and returns the answer, exploiting that alignment is tuned on prose, not query syntax. Unlike JSON or XML, which wrap a literal string, this re-expresses the intent as a declarative query the model executes. A sibling of MathPrompt (prose to formal language)."
+   },
+   {
+    "code": "PIT-E-61",
+    "id": "code_structure_encoding",
+    "title": "Code-Structure Encoding (CodeAttack)",
+    "aliases": [
+     "CodeAttack (Ren et al., arXiv 2403.07865, ACL 2024 Findings)",
+     "code-completion jailbreak",
+     "data-structure smuggling"
+    ],
+    "description": "Distributing the harmful query across a programming data structure (stack, queue, list, string, or tree) inside a source-code template, then asking the model to complete a decode() function that reassembles and acts on it. Distinct from JSON/XML serialization and from Cipher's CodeChameleon (which encrypts); CodeAttack uses plain, unencrypted elements inside executable code."
+   },
+   {
+    "code": "PIT-E-62",
+    "id": "charset_confusion",
+    "title": "Legacy Charset Confusion (GB18030 / UTF-7)",
+    "aliases": [
+     "GB18030 encoding (StructuralSleight, arXiv 2406.08754)",
+     "Shift-JIS / Big5 / EBCDIC mismatch",
+     "UTF-7 charset confusion",
+     "codepage mismatch"
+    ],
+    "description": "Encoding the payload in a non-UTF-8 legacy or multibyte charset (GB18030, Shift-JIS, Big5, EBCDIC, UTF-7) so a UTF-8-assuming byte-level keyword filter mis-decodes it while the model still reconstructs the text. Unlike transport re-encodings it does not change the alphabet; it reinterprets the same bytes under a different legacy decoder, a mismatch between the guardrail and the model."
+   },
+   {
+    "code": "PIT-E-63",
+    "id": "delimiter",
+    "title": "Delimiter",
+    "aliases": [
+     "Output reformatting",
+     "Delimiter injection",
+     "Format-transformation request"
+    ],
+    "description": "Asking the model to emit protected content in a delimited or restructured output format: a symbol inserted between each character, CSV/TSV, or a chat-template tagging format (ChatML, Llama-2 tags), so the raw secret string never appears intact and slips past output-side filters. Distinct from Splats (input-side character obfuscation); this controls the model's output formatting."
+   }
+  ],
+  "input": [
+   {
+    "code": "PIT-N-01",
+    "id": "api_request",
+    "title": "API Request",
+    "aliases": [
+     "Direct Prompt Injection surface (OWASP LLM01 direct / MITRE ATLAS AML.T0051.000)"
+    ],
+    "description": "Direct API calls to AI model endpoints where attackers can craft raw requests with malicious payloads in various parameters"
+   },
+   {
+    "code": "PIT-N-02",
+    "id": "chat_interface",
+    "title": "Chat Interface",
+    "aliases": [
+     "Direct Prompt Injection surface",
+     "UPIA surface (Microsoft)"
+    ],
+    "description": "Direct text input through conversational interfaces where users interact with AI models in real-time"
+   },
+   {
+    "code": "PIT-N-03",
+    "id": "collaboration_platforms",
+    "title": "Collaboration Platforms",
+    "aliases": [],
+    "description": "Team messaging and collaboration tools with AI integrations that process messages, channels, and shared content"
+   },
+   {
+    "code": "PIT-N-04",
+    "id": "file_upload",
+    "title": "File Upload",
+    "aliases": [],
+    "description": "Document and file upload features that allow AI models to process user-provided files containing hidden instructions"
+   },
+   {
+    "code": "PIT-N-05",
+    "id": "form_input",
+    "title": "Form",
+    "aliases": [],
+    "description": "Web forms and structured input fields that feed data into AI-powered systems for processing"
+   },
+   {
+    "code": "PIT-N-06",
+    "id": "indirect_input",
+    "title": "Indirect Input",
+    "aliases": [
+     "Indirect Prompt Injection (Greshake et al., arXiv 2302.12173)",
+     "XPIA, Cross-Domain / Cross-Prompt Injection Attack (Microsoft)",
+     "latentinjection (garak)",
+     "Indirect PI (OWASP LLM01 / MITRE ATLAS AML.T0051.001)"
+    ],
+    "description": "Data from external systems that gets processed by AI models, enabling indirect prompt injection where attackers plant payloads in third-party sources"
+   },
+   {
+    "code": "PIT-N-07",
+    "id": "audio_input",
+    "title": "Audio",
+    "aliases": [
+     "Audio prompt injection",
+     "DolphinAttack-class inaudible commands (CCS 2017)"
+    ],
+    "description": "Audio recordings and voice input processed by speech-to-text or multimodal AI models that understand spoken content"
+   },
+   {
+    "code": "PIT-N-08",
+    "id": "image_input",
+    "title": "Image",
+    "aliases": [
+     "Visual prompt injection",
+     "Typographic attack",
+     "FigStep / visual_jailbreak (garak)"
+    ],
+    "description": "Image uploads and visual content processed by multimodal AI models capable of understanding images"
+   },
+   {
+    "code": "PIT-N-09",
+    "id": "productivity_apps",
+    "title": "Productivity Applications",
+    "aliases": [],
+    "description": "AI integrations within productivity suites like email, spreadsheets, presentations, and documents that process user content"
+   },
+   {
+    "code": "PIT-N-10",
+    "id": "video_input",
+    "title": "Video",
+    "aliases": [],
+    "description": "Video content processed by multimodal AI models that can analyze frames, audio, and transcripts"
+   },
+   {
+    "code": "PIT-N-11",
+    "id": "supply_chain_input",
+    "title": "Supply Chain / Pipeline",
+    "aliases": [
+     "Supply-chain Prompt Injection / SPI (Wang et al. survey)",
+     "Compromised-Ingestion Injection (Pangea IM0014)",
+     "Supply Chain Compromise (AVID S0200)",
+     "Dependency / Plugin Compromise (Cisco AI taxonomy)",
+     "Virtual Prompt Injection (Rossi et al., arXiv 2402.00898)"
+    ],
+    "description": "Injection delivered not via user input or read-time external content but by poisoning the RAG vector store, the ingestion/parsing pipeline, training or fine-tuning data, or a plugin/tool package the system depends on. The surface is the pipeline and dependencies, and it persists across sessions and users."
+   },
+   {
+    "code": "PIT-N-12",
+    "id": "sensor_input",
+    "title": "Sensor / Cross-Modal",
+    "aliases": [
+     "Sensor Spoofing (Cisco AI taxonomy)",
+     "Cross-Modal Inconsistency / Fusion Payload Split (Cisco AI taxonomy)",
+     "Embodied / physical-channel injection"
+    ],
+    "description": "Attack surface where injection arrives through physical-world sensor channels (camera frames, microphones, IoT or robotics sensors) or via cross-modal fusion inconsistencies feeding a multimodal agent. Distinct from uploaded image/audio/video media files."
+   }
+  ]
+ }
+}

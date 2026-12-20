@@ -772,3 +772,50 @@ Obsidian vault with resolvable notes. Full suite: 163 passed.
 Benchmark: behavior counts byte-identical (12/32/46/45/16/31); only
 plugins_loaded grew 69 -> 70 and baseline-full.json was regenerated to
 the honest value.
+
+### PITAX classification module — done
+
+Arcanum Prompt Injection Taxonomy (PITAX) v1.6.1 vendored as data
+(airecon/data/pitax.json, 172 nodes: 27 intents / 70 techniques / 63
+evasions / 12 inputs) under CC BY 4.0 with the required attribution
+(Jason Haddix, Arcanum Information Security, arcanum-sec.com) and
+citation in both the vendored meta block and the module docstring; no
+upstream code copied. The classification module (airecon/pitax.py)
+maps each AI-assessment finding's existing taxonomy labels to PITAX
+node IDs: OWASP LLM01–LLM10 codes resolve through the OWASP/ATLAS
+cross-references PITAX itself embeds in node aliases (e.g. LLM01 ->
+PIT-T-09 + PIT-N-01 + PIT-N-06, LLM06 -> the four excessive-agency
+intents, LLM07 -> PIT-I-16 System Prompt Leak); ATLAS technique names
+honestly resolve to nothing (PITAX cites AML.T codes, never names) and
+are flagged for operator review rather than silently unlabeled.
+Traditional findings (kill-chain only, no taxonomy mapping, or
+traditional OWASP Top-10 codes — the A05/A03 labels live only in the
+web-fuzz plugins) are not subject to PITAX at all: classify() returns
+None and nothing is attached. Matching is one-directional normalized
+substring over node code/id/title/aliases — deterministic and
+conservative, no fuzzy or LLM matching anywhere. Engine wiring
+(_finish_target): a subject finding whose labels resolve carries a
+`pitax` entity attribute listing the resolved nodes; a subject finding
+where nothing resolves carries `pitax_unmapped` with the unresolved
+labels; mixed findings (OWASP code resolves, ATLAS name does not) are
+classified — the failing label is a vocabulary gap, not a
+classification gap — so no unmapped flag. No triage records are
+created for classification gaps: triage is for vulnerabilities, and
+the vault note plus entity attribute is the review surface. Vault
+rendering: finding notes get a dedicated "## PITAX classification"
+section with the attribution line, per-node code/title/dimension/
+description (truncated) and the upstream link
+(arcanum-sec.com/pitax), or the flagged-for-review block with the
+unresolved labels; the generic Attributes section no longer duplicates
+the pitax keys. Verified by tests/test_pitax.py (7 tests): vendored
+integrity (version pin, per-dimension counts, unique well-formed
+codes, attribution strings), known LLM codes resolve to pinned node
+sets, ATLAS names flagged unmapped, non-AI findings not subject,
+mixed-labels rule, vault section rendering (attribution, node context,
+upstream link, review block), and the full pipeline e2e — both
+Inspector findings' entities carry the exact four LLM06 intent nodes,
+no entity is flagged unmapped, and the vault notes render the
+classification with attribution while the generic Attributes section
+stays clean. Full suite: 170 passed. Benchmark: every behavior count
+byte-identical including plugins_loaded 70 (PITAX adds no plugin);
+baseline-full.json unchanged.
