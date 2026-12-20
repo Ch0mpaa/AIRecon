@@ -402,9 +402,16 @@ _errors.log, _manual_commands.txt, _patterns.log) in P2, keeping AIRecon additio
   (`_engagement/followups.json` + vault note) with stable hash ids; operator
   decisions are recorded via `airecon --review-followup ID --decision TEXT [--note T]`
   and survive queue rebuilds and `--resume` runs.
-- **P6:** harness interoperability (per master spec) — expose graph/coverage/evidence
-  to S.L.A.B., OMP, Claude Code, DSH; simultaneous manual observations + background
-  ingestion. NOT STARTED.
+- **P6:** harness interoperability (per master spec). Exposure is DONE: every run
+  writes `_engagement/interop.json`, a consolidated, versioned
+  (`airecon-interop` v1) machine-readable snapshot embedding the full engagement
+  graph (entities + relationships + computed backlinks) and the exact triage,
+  coverage, workflow, and follow-up records, so external harnesses (S.L.A.B.,
+  OMP, Claude Code, DSH) need exactly one parser; stable identifier and status
+  vocabularies, the CLI operator-decision path, and read-only ground rules
+  (including prompt-injection caution for LLM harnesses) are documented in
+  docs/harness-interop.md. Simultaneous manual observations + background
+  ingestion NOT STARTED.
 
 Parity claims are only made per-section once the corresponding tests pass (master spec,
 Phase 7). This matrix is the ground-truth checklist for those tests.

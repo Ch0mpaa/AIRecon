@@ -19,7 +19,7 @@ from pathlib import Path
 import httpx
 
 from . import __version__
-from . import coverage, evidence, triage, workflow
+from . import coverage, evidence, interop, triage, workflow
 from .evidence import INFERRED, OBSERVED, EvidenceIndex
 from .net import grab_banner, tcp_connect_scan, udp_scan
 from .nmap_refine import refine_services
@@ -288,12 +288,19 @@ class Engine:
                     prior=workflow.load_followups(self.index.dir))
                 workflow.write_followups(
                     followup_records, self.index.dir)
+                snapshot = interop.build_snapshot(
+                    self.index, triage=triage_records,
+                    coverage=coverage_records,
+                    workflow=workflow_records,
+                    followups=followup_records)
+                interop.write_snapshot(snapshot, self.index.dir)
                 export_vault(
                     self.index, self.index.dir / "vault",
                     triage=triage_records, coverage=coverage_records,
                     workflow=workflow_records,
                     followups=followup_records)
                 log.info("Engagement evidence index: %s", self.index.summary())
+                log.info("Engagement interop: %s", interop.summarize(snapshot))
                 log.info("Engagement triage: %s",
                          triage.summarize(triage_records))
                 log.info("Engagement coverage: %s",
