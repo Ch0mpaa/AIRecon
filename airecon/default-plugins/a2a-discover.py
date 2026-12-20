@@ -13,7 +13,6 @@ import re
 
 from airecon.plugins import ServiceScan
 
-
 DISCOVERY_PATHS = [
     "/.well-known/agent.json",
     "/.well-known/ai-plugin.json",

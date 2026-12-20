@@ -11,7 +11,6 @@ import re
 
 from airecon.plugins import ServiceScan
 
-
 _TITLE_RE = re.compile(
     r"<title[^>]*>(.*?)</title>", re.IGNORECASE | re.DOTALL
 )

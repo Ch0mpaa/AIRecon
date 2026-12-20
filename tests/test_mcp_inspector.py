@@ -26,7 +26,6 @@ import asyncio
 import json
 import re
 import shutil
-from pathlib import Path
 
 import httpx
 import pytest

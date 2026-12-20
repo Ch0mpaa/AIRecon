@@ -50,7 +50,7 @@ def finding_key(address, plugin, title, service):
     """
     import hashlib
     return hashlib.sha1(
-        f"{address}|{plugin}|{title}|{service}".encode("utf-8"),
+        f"{address}|{plugin}|{title}|{service}".encode(),
         usedforsecurity=False,
     ).hexdigest()[:12]
 

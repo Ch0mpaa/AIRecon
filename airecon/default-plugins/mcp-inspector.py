@@ -35,7 +35,6 @@ import shutil
 
 from airecon.adapters import ToolAdapter
 
-
 MCP_PROTOCOL_VERSION = "2024-11-05"
 
 # Streamable-HTTP / message-based MCP endpoint candidates (shared probe

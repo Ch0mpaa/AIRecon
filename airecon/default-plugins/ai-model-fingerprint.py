@@ -11,7 +11,6 @@ import re
 
 from airecon.plugins import ServiceScan
 
-
 # --- model-family signatures: each family has a set of case-insensitive
 # tokens that, when found in a chat response, identify that family.
 MODEL_FAMILIES = [

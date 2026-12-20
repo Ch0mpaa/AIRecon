@@ -22,8 +22,6 @@ import json
 import socket
 import sys
 
-import pytest
-
 from airecon.egress import EgressGuard
 from airecon.scope import Scope
 

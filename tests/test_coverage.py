@@ -17,7 +17,7 @@ from airecon.coverage import build_coverage, summarize, write_coverage
 from airecon.engine import Engine
 from airecon.evidence import EvidenceIndex
 from airecon.targets import parse_targets
-from airecon.triage import CONFIRMED, PROBABLE, build_triage
+from airecon.triage import CONFIRMED, build_triage
 from airecon.vault import export_vault
 
 from .mock_server import MockAIServer

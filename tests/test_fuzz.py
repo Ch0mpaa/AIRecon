@@ -15,7 +15,6 @@ import asyncio
 import json
 
 import httpx
-import pytest
 
 from airecon.engine import Engine
 from airecon.fuzz import SSTI_CANARY, build_corpus, triage

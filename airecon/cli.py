@@ -8,14 +8,13 @@ import json
 import logging
 import os
 import sys
-
 from pathlib import Path
 
 from . import __version__, observations, workflow
 from .config import load_config
 from .engine import Engine, OwnershipError
+from .plugins import PortScan, Report, parse_tag_groups
 from .scope import ScopeError, load_scope_file
-from .plugins import PortScan, Report, ServiceScan, parse_tag_groups
 from .targets import parse_targets
 
 # Built-in profiles; config [profiles.<name>] may define more (tags and

@@ -14,7 +14,6 @@ import json
 from airecon.plugins import ServiceScan
 from airecon.wordlists import load_wordlist
 
-
 _INTERESTING_STATUSES = (200, 401, 403)
 
 # Config / model / key hints that upgrade severity when seen in JSON bodies.

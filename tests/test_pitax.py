@@ -21,19 +21,16 @@ import json
 import re
 import shutil
 
-import pytest
-
-from airecon import evidence, pitax
+from airecon import pitax
 from airecon.engine import Engine
 from airecon.targets import parse_targets
 
 from .mock_server import MockAIServer
 from .test_mcp_inspector import (
+    CONFIG,
     PLUGIN_NAME,
-    _finding_a_title,
     _inspector_output,
 )
-from .test_mcp_inspector import CONFIG  # noqa: F401  (shared engine cfg)
 
 # LLM06 (Excessive Agency) is cited by exactly these four PITAX intent
 # nodes; LLM01 by one technique and two input nodes; LLM07 by the

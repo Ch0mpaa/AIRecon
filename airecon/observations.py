@@ -163,10 +163,10 @@ def record_observation(index_dir, source, entity, relations=None, note=None):
     }
     out_dir = Path(index_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
-    with _append_lock(out_dir):
-        with open(out_dir / OBSERVATIONS_FILE, "a",
-                  encoding="utf-8") as fh:
-            fh.write(json.dumps(record, sort_keys=True) + "\n")
+    obs_path = out_dir / OBSERVATIONS_FILE
+    with _append_lock(out_dir), open(obs_path, "a",
+                              encoding="utf-8") as fh:
+        fh.write(json.dumps(record, sort_keys=True) + "\n")
     return record
 
 

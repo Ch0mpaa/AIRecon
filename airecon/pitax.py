@@ -23,7 +23,6 @@ No upstream code is copied; only the taxonomy node data is vendored.
 import functools
 import json
 import re
-
 from pathlib import Path
 
 TAXONOMY_PATH = Path(__file__).parent / "data" / "pitax.json"

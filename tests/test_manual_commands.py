@@ -134,8 +134,8 @@ def test_manual_only_plugins_are_never_executed(tmp_path):
 
 
 def test_sipvicious_skips_ipv6_targets(tmp_path):
-    from importlib import util as importlib_util
     import sys
+    from importlib import util as importlib_util
     from pathlib import Path
 
     plugin_path = (Path(__file__).resolve().parent.parent

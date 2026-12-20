@@ -13,7 +13,6 @@ from urllib.parse import urljoin, urlparse
 
 from airecon.plugins import ServiceScan
 
-
 _SCRIPT_SRC_RE = re.compile(
     r"<script\b[^>]*\bsrc\s*=\s*(?:\"([^\"]+)\"|'([^']+)'|([^\s>]+))",
     re.IGNORECASE,

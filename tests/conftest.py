@@ -5,6 +5,7 @@ from __future__ import annotations
 import pytest
 
 from airecon.egress import EgressGuard
+
 from .mock_pair import MockHostPair
 from .mock_server import MockAIServer
 

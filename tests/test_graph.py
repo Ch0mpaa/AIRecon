@@ -14,8 +14,13 @@ from airecon.evidence import INFERRED, OBSERVED, EvidenceIndex
 
 nx = pytest.importorskip("networkx")
 
-from airecon.graph import (build_graph, dependency_chains, inferred_edges,  # noqa: E402
-                           load_graph, observed_edges, summary)
+from airecon.graph import (
+    dependency_chains,
+    inferred_edges,
+    load_graph,
+    observed_edges,
+    summary,
+)
 
 
 def _chain_index(tmp_path):

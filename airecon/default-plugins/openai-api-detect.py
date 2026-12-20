@@ -15,7 +15,6 @@ import json
 
 from airecon.plugins import ServiceScan
 
-
 _ENUM_PATHS = (
     "/v1/auth",
     "/v1/billing",

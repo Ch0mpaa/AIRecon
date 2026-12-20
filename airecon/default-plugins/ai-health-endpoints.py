@@ -13,7 +13,6 @@ import re
 from airecon.plugins import ServiceScan
 from airecon.wordlists import load_wordlist
 
-
 _STATUS_TOKENS = (
     "health", "healthz", "ready", "status", "config", "settings",
     "debug", "metrics", "ping", "version", "info", "server_info",
@@ -204,9 +203,7 @@ class AIHealthEndpoints(ServiceScan):
                 lname = key.split(".")[-1].split("[")[0].lower()
                 if lname in _INTERESTING_KEYS and value:
                     interesting[key] = value[:200]
-                if _SECRET_KEY_RE.search(lname) and value and len(value) >= 8:
-                    secrets.append((key, value))
-                elif value and _SECRET_VALUE_RE.search(value):
+                if _SECRET_KEY_RE.search(lname) and value and len(value) >= 8 or value and _SECRET_VALUE_RE.search(value):
                     secrets.append((key, value))
 
             if interesting:

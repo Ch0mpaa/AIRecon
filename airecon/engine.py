@@ -18,14 +18,22 @@ from pathlib import Path
 
 import httpx
 
-from . import __version__
-from . import coverage, evidence, interop, observations, pitax, triage, workflow
+from . import (
+    __version__,
+    coverage,
+    evidence,
+    interop,
+    observations,
+    pitax,
+    triage,
+    workflow,
+)
 from .evidence import INFERRED, OBSERVED, EvidenceIndex
-from .scope import Scope, ScopeError
 from .net import grab_banner, tcp_connect_scan, udp_scan
 from .nmap_refine import refine_services
 from .plugins import Plugin, PortScan, Report, ServiceScan
 from .reports import generate_report
+from .scope import Scope, ScopeError
 from .targets import Target
 from .vault import export_vault
 

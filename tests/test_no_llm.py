@@ -19,8 +19,6 @@ import re
 import sys
 from pathlib import Path
 
-import pytest
-
 from airecon.engine import Engine
 from airecon.targets import parse_targets
 from tests.mock_server import MockAIServer

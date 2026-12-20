@@ -23,13 +23,9 @@ import re
 from collections import Counter
 from pathlib import Path
 
-import pytest
-
 from airecon.engine import Engine
 from airecon.plugins import PortScan, Report, ServiceScan
 from airecon.targets import parse_targets
-
-from .mock_server import MockAIServer
 
 CONFIG = {
     "engine": {"concurrency": 8, "scan_concurrency": 50,

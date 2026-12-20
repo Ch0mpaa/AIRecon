@@ -21,7 +21,6 @@ import urllib.parse
 from .plugins import ServiceScan
 from .scope import ScopeError
 
-
 # Network destinations an adapter argv can carry: URL hosts (bare or
 # embedded in a larger token, e.g. a JSON options blob) and bare IP
 # literals (optionally in host:port or [v6]:port form). Bare dotted

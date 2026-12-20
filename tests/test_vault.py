@@ -40,7 +40,7 @@ def test_vault_export_links_both_directions(tmp_path):
     # source note: outgoing links, labeled with type and basis
     assert f"[[{wb}]] — references (observed)" in note_a
     assert f"[[{wb}]] — depends-on (inferred)" in note_a
-    assert f"[[airecon-service-10-4-4-4-80]] — exposes (observed)" in note_a
+    assert "[[airecon-service-10-4-4-4-80]] — exposes (observed)" in note_a
 
     # target note: the same edges appear as incoming links
     assert f"[[{wa}]] — references (observed)" in note_b

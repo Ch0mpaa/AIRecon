@@ -212,7 +212,6 @@ def test_engine_udp_refinement_wins_over_fallback(tmp_path, monkeypatch):
 
         def fake_classify(port, data):
             classify_calls.append(port)
-            return None
 
         monkeypatch.setattr(Engine, "_classify_udp_response",
                             staticmethod(fake_classify))

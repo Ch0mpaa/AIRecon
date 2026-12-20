@@ -13,7 +13,6 @@ import re
 
 from airecon.plugins import ServiceScan
 
-
 MCP_PROTOCOL_VERSION = "2024-11-05"
 
 # Streamable-HTTP / message-based MCP endpoint candidates.

@@ -13,7 +13,6 @@ from airecon.plugins import Finding, ServiceScan
 from airecon.reports import generate_report
 from airecon.targets import Target, parse_targets
 
-
 # ---------------------------------------------------------------- targets
 
 def test_parse_targets_deduplicates(tmp_path):
@@ -171,7 +170,7 @@ def test_plugin_option_overrides_from_config():
 # ------------------------------------------------------------- profiles
 
 def test_profile_resolution_and_selection():
-    from airecon.cli import BUILTIN_PROFILES, _resolve_profile
+    from airecon.cli import _resolve_profile
     from airecon.plugins import parse_tag_groups
 
     assert _resolve_profile("nope", {}) is None

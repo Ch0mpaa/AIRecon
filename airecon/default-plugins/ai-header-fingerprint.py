@@ -9,7 +9,6 @@ from __future__ import annotations
 
 from airecon.plugins import ServiceScan
 
-
 # Lowercase header name -> (severity, owasp, reason, kind)
 # kind: "model" (model/backend identity), "gateway" (infra fingerprint),
 # "rate"  (rate-limit hints), "server" (generic server fingerprint).

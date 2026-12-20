@@ -45,7 +45,7 @@ class ReportingMarkdown(Report):
         lines = []
         add = lines.append
 
-        add(f"# AIRecon Engagement Report")
+        add("# AIRecon Engagement Report")
         add("")
         add(f"*Generated {now} by airecon {__version__} — "
             f"{len(targets)} targets*")

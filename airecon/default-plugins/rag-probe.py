@@ -14,7 +14,6 @@ import re
 from airecon.plugins import ServiceScan
 from airecon.wordlists import load_wordlist
 
-
 CHAT_PROBE_ENDPOINTS = [
     ("/v1/chat/completions", "openai"),
     ("/api/chat", "query"),
