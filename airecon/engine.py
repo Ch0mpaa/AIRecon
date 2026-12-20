@@ -22,6 +22,7 @@ import httpx
 from . import __version__
 from .evidence import INFERRED, OBSERVED, EvidenceIndex
 from .net import grab_banner, tcp_connect_scan, udp_scan
+from .nmap_refine import refine_services
 from .plugins import Plugin, PortScan, ServiceScan
 from .reports import generate_report
 from .targets import Target
@@ -422,10 +423,19 @@ class Engine:
                          ", ".join(str(p) for p in open_ports) or "none")
 
                 # ---- service identification (TCP) ----------------------
-                identify = [self._identify_service(target, port)
-                            for port in open_ports]
-                results = await asyncio.gather(*identify)
-                for port, name in results:
+                # Hybrid: when nmap is installed it version-scans the
+                # open ports (-sV) and its names win; every port it
+                # could not identify falls back to the built-in probes.
+                refined = await self._refine_services_with_nmap(
+                    target, tcp_ports=open_ports)
+                nmap_tcp = {p: n for (proto, p), n in refined.items()
+                            if proto == "tcp"}
+                unresolved = [p for p in open_ports if p not in nmap_tcp]
+                results = await asyncio.gather(
+                    *[self._identify_service(target, p) for p in unresolved])
+                names = dict(results)
+                for port in open_ports:
+                    name = nmap_tcp.get(port) or names.get(port)
                     if name:
                         service = target.add_service("tcp", port, name)
                         service.client = self.client
@@ -447,8 +457,14 @@ class Engine:
                 target.log(f"open_udp_ports: {sorted(udp_open)}")
                 log.info("Responding UDP ports: %s",
                          ", ".join(str(p) for p in sorted(udp_open)) or "none")
+                refined = await self._refine_services_with_nmap(
+                    target, udp_ports=sorted(udp_open))
+                nmap_udp = {p: n for (proto, p), n in refined.items()
+                            if proto == "udp"}
                 for port in sorted(udp_open):
-                    name = self._classify_udp_response(port, udp_open[port])
+                    name = nmap_udp.get(port)
+                    if not name:
+                        name = self._classify_udp_response(port, udp_open[port])
                     if name:
                         service = target.add_service("udp", port, name)
                         service.client = self.client
@@ -536,6 +552,35 @@ class Engine:
         if data[:7] == b"HTTP/1.":
             return "upnp"
         return KNOWN_PORTS_UDP.get(port)
+
+    async def _refine_services_with_nmap(self, target, tcp_ports=(),
+                                        udp_ports=()):
+        """Optional nmap -sV/-sU refinement of already-discovered ports.
+
+        Returns {(protocol, port): service_name}; {} when disabled, when
+        nmap is absent, or when the scan fails — the caller then falls
+        back to the built-in classifiers for every port.
+        """
+        engine_cfg = self.cfg.get("engine", {})
+        if not engine_cfg.get("nmap_refine", True):
+            return {}
+        if not tcp_ports and not udp_ports:
+            return {}
+        timeout = float(engine_cfg.get("nmap_refine_timeout", 300.0))
+        names = await refine_services(
+            target.address, tcp_ports=tcp_ports, udp_ports=udp_ports,
+            timeout=timeout)
+        if names:
+            target.log(f"nmap -sV refinement identified {len(names)} "
+                       f"service(s)")
+            log.info("nmap version scan identified %d service(s) on %s",
+                     len(names), target.address)
+        else:
+            target.log("nmap -sV refinement unavailable or identified "
+                       "nothing; using built-in classifiers")
+            log.info("nmap version scan unavailable for %s; using built-in "
+                     "classifiers", target.address)
+        return names
 
     async def _identify_service(self, target, port):
         host = target.address
