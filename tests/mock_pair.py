@@ -44,7 +44,7 @@ class _PortalHandler(BaseHTTPRequestHandler):
         else:
             self._send(404, "not found", ctype="text/plain")
 
-    def log_message(self, *args):
+    def log_message(self, format, *args):
         pass
 
 
@@ -68,7 +68,7 @@ class _BackendHandler(BaseHTTPRequestHandler):
         else:
             self._send(404, "not found", ctype="text/plain")
 
-    def log_message(self, *args):
+    def log_message(self, format, *args):
         pass
 
 

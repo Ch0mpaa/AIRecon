@@ -103,8 +103,9 @@ class ReportingMarkdown(Report):
         add("## Cross-target relationships")
         add("")
         idx = getattr(targets[0], "index", None)
-        relationships = list(idx.relationships.values()) if idx else []
-        if relationships:
+        relationships = (list(idx.relationships.values())
+                         if idx is not None else [])
+        if idx is not None and relationships:
             add("| Source | Relationship | Target | Basis | Observed |")
             add("|---|---|---|---|---|")
             for rec in sorted(

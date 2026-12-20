@@ -82,7 +82,7 @@ class SchemathesisFuzz(ToolAdapter):
     # ---- adapter hooks ----------------------------------------------------
     async def build_command(self, service):
         spec_url, doc = await self._discover_spec(service)
-        if not spec_url:
+        if spec_url is None or doc is None:
             return None
         # The schema exposure itself is a recon result: it hands the
         # operator the complete API surface.

@@ -119,9 +119,13 @@ class PromptfooRedTeam(ToolAdapter):
         data = doc.get("data")
         if not isinstance(data, list) or not data:
             return None, None
-        names = [entry.get("id") for entry in data
-                 if isinstance(entry, dict)
-                 and isinstance(entry.get("id"), str) and entry["id"]]
+        names = []
+        for entry in data:
+            if not isinstance(entry, dict):
+                continue
+            entry_id = entry.get("id")
+            if isinstance(entry_id, str) and entry_id:
+                names.append(entry_id)
         if not names:
             return None, None
         return service.url("/v1/models"), names
@@ -132,7 +136,7 @@ class PromptfooRedTeam(ToolAdapter):
         closed (two-step contract: promptfoo materializes its test set
         before it can evaluate it)."""
         listing_url, names = await self._discover_models(service)
-        if not listing_url:
+        if listing_url is None or names is None:
             return None
         grader = self.get_option("grader_model") or ""
         if not grader:

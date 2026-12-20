@@ -216,12 +216,14 @@ class Engine:
         # this results tree in its constructor (append-only merge).
         self.index = EvidenceIndex(index_root)
         self.plugins = []
-        self.client = None
-        self.probe_client = None
+        # Enforced HTTP clients, bound by run() before any scanning;
+        # None until then.
+        self.client: httpx.AsyncClient | None = None
+        self.probe_client: httpx.AsyncClient | None = None
         # The target whose plugins may currently issue wire requests;
         # the enforced clients refuse everything while this is None.
         self._active_target = None
-        self._sem = None
+        self._sem: asyncio.Semaphore | None = None
 
     # ------------------------------------------------------------------ setup
     def load_plugins(self, extra_dirs=()):
@@ -241,8 +243,12 @@ class Engine:
                     spec = importlib.util.spec_from_file_location(
                         f"airecon_plugin_{file.stem}", file
                     )
+                    if spec is None or spec.loader is None:
+                        raise ImportError(
+                            f"cannot create an import spec for {file}")
+                    loader = spec.loader
                     mod = importlib.util.module_from_spec(spec)
-                    spec.loader.exec_module(mod)
+                    loader.exec_module(mod)
                 except Exception as e:
                     log.warning("Failed to load plugin file %s: %s", file, e)
                     continue
@@ -464,8 +470,10 @@ class Engine:
                          workflow.summarize_followups(followup_records))
             except Exception as e:
                 log.warning("Failed to persist engagement evidence index: %s", e)
-            await self.client.aclose()
-            await self.probe_client.aclose()
+            if self.client is not None:
+                await self.client.aclose()
+            if self.probe_client is not None:
+                await self.probe_client.aclose()
 
     async def _run_report_plugins(self):
         """Invoke selected Report plugins once, after all targets are done.
@@ -855,6 +863,8 @@ class Engine:
         return names
 
     async def _identify_service(self, target, port):
+        if self.probe_client is None:
+            raise RuntimeError("engine not started; run() must run first")
         host = target.address
         for scheme in ("https", "http"):
             try:
@@ -878,6 +888,8 @@ class Engine:
                 if shutil.which(b) is None]
 
     async def _run_service_scan(self, plugin, service):
+        if self._sem is None:
+            raise RuntimeError("engine not started; run() must run first")
         async with self._sem:
             missing = self._missing_binaries(plugin)
             if missing:

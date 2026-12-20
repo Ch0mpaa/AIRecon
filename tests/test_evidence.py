@@ -43,6 +43,7 @@ def test_index_semantics_and_roundtrip(tmp_path):
     # observed and inferred relationships are separate records
     r_obs = idx.relate(a, b, "references", OBSERVED, evidence="http://10.9.8.8/x")
     r_inf = idx.relate(a, b, "depends-on", INFERRED, evidence="rule output")
+    assert r_obs is not None and r_inf is not None
     assert r_obs is not r_inf
     assert r_obs["basis"] == OBSERVED and r_inf["basis"] == INFERRED
 

@@ -32,6 +32,7 @@ from __future__ import annotations
 import json
 import re
 import shutil
+from typing import TypeGuard
 
 from airecon.adapters import ToolAdapter
 
@@ -95,7 +96,7 @@ def _initialize_payload(rpc_id=1):
     )
 
 
-def _looks_like_jsonrpc(data):
+def _looks_like_jsonrpc(data) -> TypeGuard[dict]:
     if not isinstance(data, dict):
         return False
     if data.get("jsonrpc") == "2.0":

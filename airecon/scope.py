@@ -69,7 +69,10 @@ class Scope:
                 lo_ip = hi_ip = None
             if lo_ip is not None and hi_ip is not None \
                     and lo_ip.version == hi_ip.version:
-                if lo_ip <= hi_ip:
+                # Same address family (guarded above), so numeric order
+                # equals address order; int() comparison avoids the
+                # mixed-family union the typeshed puts on <=.
+                if int(lo_ip) <= int(hi_ip):
                     self._intervals.append((lo_ip, hi_ip))
                 return
         if not _HOSTNAME_RE.match(spec):

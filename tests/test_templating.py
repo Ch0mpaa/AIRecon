@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import sys
 import types
+from typing import Any
 
 from airecon import templating
 from airecon.evidence import EvidenceIndex, finding_key
@@ -81,7 +82,9 @@ def test_template_key_native_when_drain3_absent(monkeypatch):
 
 def _drain3_stub(template_m=None, record=None, raises=None):
     """Fake drain3 module; TemplateMiner instances share a log."""
-    stub = types.ModuleType("drain3")
+    # The stub is a fake module carrying arbitrary test attributes;
+    # it is dynamic by nature, so it is deliberately typed Any.
+    stub: Any = types.ModuleType("drain3")
     seen = []
 
     class TemplateMiner:

@@ -144,6 +144,7 @@ def test_followups_queue_and_persistent_review_state(tmp_path):
     target_item = items[0]
     reviewed = review_followup(
         idx.dir, target_item["id"], "accepted risk", "operator note")
+    assert reviewed is not None
     assert reviewed["state"] == "reviewed"
     assert reviewed["decision"] == "accepted risk"
     assert review_followup(idx.dir, "fu-doesnotexist", "x") is None
@@ -214,6 +215,7 @@ def test_engine_persists_workflow_and_review_survives_resume(tmp_path):
     server.start()
     results = tmp_path / "results"
     try:
+        fu_id = None
         for resume in (False, True):
             targets = parse_targets(["127.0.0.1"],
                                    results_dir=str(results))
@@ -243,6 +245,8 @@ def test_engine_persists_workflow_and_review_survives_resume(tmp_path):
     finally:
         server.stop()
 
+    # fu_id was captured from the first run's follow-up queue above.
+    assert fu_id is not None
     engagement = results / "_engagement"
 
     # workflow DAG persisted with honest statuses: the forced service

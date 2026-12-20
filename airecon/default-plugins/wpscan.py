@@ -16,8 +16,9 @@ class WPScan(ServiceScan):
 
     def manual(self, service, plugin_was_run):
         api_token = ""
-        if self.get_option("api-token"):
-            api_token = " --api-token " + self.get_option("api-token")
+        token = self.get_option("api-token")
+        if token:
+            api_token = " --api-token " + token
 
         service.add_manual_command(
             "(wpscan) WordPress Security Scanner (useful if WordPress is found):",

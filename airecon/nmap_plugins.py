@@ -31,7 +31,7 @@ class NmapScriptScan(ServiceScan):
     requires = ("nmap",)
 
     # Upstream match_service_name data: ((regex, negative_match), ...).
-    matchers = ()
+    matchers: tuple[tuple[str, bool], ...] = ()
     # nmap --script expression (empty for plugins that pass a script list
     # directly and override build_command).
     script = ""
@@ -42,12 +42,12 @@ class NmapScriptScan(ServiceScan):
     # Manual command suggestions: (description, command template) pairs.
     # {nmap_extra} is resolved here; the remaining placeholders are resolved
     # by Service.add_manual_command at registration time.
-    manual_entries = ()
+    manual_entries: tuple[tuple[str, str], ...] = ()
     # Restrict manual suggestions to IPv4 targets (upstream sqsh gate).
     manual_ipv4_only = False
     # Extra regex patterns whose matches in captured output become findings
     # (upstream add_pattern data).
-    extra_patterns = ()
+    extra_patterns: tuple[str, ...] = ()
 
     def __init__(self):
         super().__init__()
@@ -70,7 +70,7 @@ class NmapScriptScan(ServiceScan):
         token = token.replace("{http_scheme}", service.scheme())
         return f"{service.protocol}_{service.port}_{token}"
 
-    def _script_args(self, service):
+    def _script_args(self, service) -> tuple[str, ...]:
         """Extra ``--script-args`` values; ``{port}`` is resolved by the
         base. Default: none."""
         return ()

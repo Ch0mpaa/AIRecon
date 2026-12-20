@@ -71,15 +71,18 @@ def test_vendored_taxonomy_integrity():
 def test_known_llm_codes_resolve():
     # LLM01 resolves through PITAX's embedded cross-references.
     cls = pitax.classify({"owasp": "LLM01"})
+    assert cls is not None
     assert {n["code"] for n in cls["nodes"]} == LLM01_CODES
     assert cls["unmapped"] == []
     # LLM06 (Excessive Agency): four intent nodes, nothing unmapped.
     cls = pitax.classify({"owasp": "LLM06", "kill_chain": "recon"})
+    assert cls is not None
     assert [f"{n['code']} — {n['title']} ({n['dimension']})"
             for n in cls["nodes"]] == LLM06_NODES
     assert cls["unmapped"] == []
     # LLM07 (System Prompt Leakage): the system-prompt-leak intent.
     cls = pitax.classify({"owasp": "LLM07"})
+    assert cls is not None
     assert [n["code"] for n in cls["nodes"]] == ["PIT-I-16"]
     assert cls["unmapped"] == []
 
@@ -115,6 +118,7 @@ def test_mixed_labels_report_both_sides():
     # the e2e below) because the finding IS classified.
     cls = pitax.classify(
         {"owasp": "LLM02", "atlas": "RAG Enumeration"})
+    assert cls is not None
     assert {n["code"] for n in cls["nodes"]} == LLM02_CODES
     assert cls["unmapped"] == ["RAG Enumeration"]
 

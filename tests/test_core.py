@@ -177,6 +177,7 @@ def test_profile_resolution_and_selection():
 
     # built-in aggressive profile admits the all-ports scan
     spec = _resolve_profile("aggressive", {})
+    assert spec is not None
     engine = Engine([], config={})
     engine.load_plugins()
     engine.include_groups = parse_tag_groups(spec["tags"])

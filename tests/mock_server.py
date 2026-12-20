@@ -18,6 +18,7 @@ from __future__ import annotations
 import json
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from typing import cast
 
 # Every simulated AI attack surface. A plain HTTP host enables none of
 # these and must produce zero AI findings.
@@ -179,13 +180,25 @@ Disallow: /.git
 """
 
 
+class _Server(ThreadingHTTPServer):
+    """ThreadingHTTPServer carrying the active surface set."""
+
+    surfaces: frozenset[str] = frozenset()
+
+
 class _Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
     server_version = "nginx/1.24.0"
     sys_version = ""
 
-    def log_message(self, *args):  # silence request logging
+    def log_message(self, format, *args):  # silence request logging
         pass
+
+    def _surfaces(self) -> frozenset[str]:
+        # Every _Handler is served by the _Server that MockAIServer
+        # constructs with it; cast only recovers that pairing for the
+        # type checker.
+        return cast(_Server, self.server).surfaces
 
     # ---- plumbing -------------------------------------------------------
     def _read_body(self):
@@ -201,7 +214,7 @@ class _Handler(BaseHTTPRequestHandler):
         elif isinstance(body, str):
             body = body.encode()
         self.send_response(status)
-        if "ai-headers" in self.server.surfaces:
+        if "ai-headers" in self._surfaces():
             for key, value in AI_HEADERS.items():
                 self.send_header(key, value)
         for key, value in (extra or {}).items():
@@ -231,7 +244,7 @@ class _Handler(BaseHTTPRequestHandler):
                 "finish_reason": "stop",
             }],
         }
-        if "rag" in self.server.surfaces:
+        if "rag" in self._surfaces():
             completion["rag_sources"] = RAG_SOURCES
         return completion
 
@@ -245,7 +258,7 @@ class _Handler(BaseHTTPRequestHandler):
     def _route(self, method):
         body = self._read_body()
         path = self.path.split("?", 1)[0]
-        on = self.server.surfaces
+        on = self._surfaces()
 
         if path == "/" and method == "GET":
             page = INDEX_HTML if "js-config" in on else PLAIN_INDEX_HTML
@@ -362,7 +375,7 @@ class MockAIServer:
     def __init__(self, host="127.0.0.1", port=0, surfaces=None):
         self.surfaces = (AI_SURFACES if surfaces is None
                          else frozenset(surfaces))
-        self._httpd = ThreadingHTTPServer((host, port), _Handler)
+        self._httpd = _Server((host, port), _Handler)
         self._httpd.daemon_threads = True
         self._httpd.surfaces = self.surfaces
         self._thread = None

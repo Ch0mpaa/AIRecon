@@ -91,9 +91,13 @@ class GarakRedTeam(ToolAdapter):
         data = doc.get("data")
         if not isinstance(data, list) or not data:
             return None, None
-        names = [entry.get("id") for entry in data
-                 if isinstance(entry, dict)
-                 and isinstance(entry.get("id"), str) and entry["id"]]
+        names = []
+        for entry in data:
+            if not isinstance(entry, dict):
+                continue
+            entry_id = entry.get("id")
+            if isinstance(entry_id, str) and entry_id:
+                names.append(entry_id)
         if not names:
             return None, None
         return service.url("/v1/models"), names
@@ -101,7 +105,7 @@ class GarakRedTeam(ToolAdapter):
     # ---- adapter hooks ----------------------------------------------------
     async def build_command(self, service):
         listing_url, names = await self._discover_models(service)
-        if not listing_url:
+        if listing_url is None or names is None:
             return None
         # The model listing itself is recon results: it names exactly
         # what inference the endpoint serves.

@@ -6,8 +6,10 @@ import ipaddress
 import re
 from pathlib import Path
 
+import httpx
+
 from .egress import EgressGuard
-from .evidence import OBSERVED
+from .evidence import OBSERVED, EvidenceIndex
 from .plugins import Finding
 from .scope import ScopeError
 
@@ -26,7 +28,9 @@ class Service:
         self.service_name = service_name
         # Description -> list of manual command suggestions (upstream parity).
         self.manual_commands = {}
-        self.client = None  # shared httpx.AsyncClient, set by the engine
+        # Shared httpx.AsyncClient, bound by the engine before scanning;
+        # None until then.
+        self.client: httpx.AsyncClient | None = None
 
     @property
     def host(self):
@@ -57,9 +61,17 @@ class Service:
     # scope-checks and budget-counts every wire request — including
     # every redirect hop — before it reaches the network.
     async def get(self, path, **kwargs):
+        if self.client is None:
+            raise RuntimeError(
+                "service HTTP client not bound; the engine must bind an "
+                "enforced client before scanning")
         return await self.client.get(self.url(path), **kwargs)
 
     async def post(self, path, **kwargs):
+        if self.client is None:
+            raise RuntimeError(
+                "service HTTP client not bound; the engine must bind an "
+                "enforced client before scanning")
         return await self.client.post(self.url(path), **kwargs)
 
     # ---- reporting helpers ------------------------------------------------
@@ -124,7 +136,9 @@ class Target:
         self.log_lines = []
         self.error_lines = []
         self.pattern_hits = []
-        self.index = None  # engagement EvidenceIndex, set by the engine
+        # Engagement EvidenceIndex, bound by the engine before scanning;
+        # None until then.
+        self.index: EvidenceIndex | None = None
         # Core-enforced request budget: 0 = unlimited until the engine
         # binds the configured cap.
         self.request_count = 0

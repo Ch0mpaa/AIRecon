@@ -142,9 +142,12 @@ def test_sipvicious_skips_ipv6_targets(tmp_path):
                    / "airecon" / "default-plugins" / "sipvicious.py")
     spec = importlib_util.spec_from_file_location("airecon_sipvicious_test",
                                                  plugin_path)
+    if spec is None or spec.loader is None:
+        raise AssertionError(f"cannot load plugin file: {plugin_path}")
+    loader = spec.loader
     mod = importlib_util.module_from_spec(spec)
-    sys.modules[spec.name] = mod
-    spec.loader.exec_module(mod)
+    sys.modules["airecon_sipvicious_test"] = mod
+    loader.exec_module(mod)
 
     v6 = Service(Target("::1", results_dir=str(tmp_path)), "tcp", 5060, "sip")
     mod.SIPVicious().manual(v6, False)

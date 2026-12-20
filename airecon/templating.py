@@ -26,6 +26,7 @@ issues.
 from __future__ import annotations
 
 import re
+from typing import Any
 
 # Ordered: each mask sees the output of the previous ones. URLs and
 # addresses first (their internal structure must not be partially
@@ -62,7 +63,10 @@ def native_template(text: str) -> str:
     return masked
 
 
-_miner = None  # lazy drain3 TemplateMiner; False once known absent
+# Lazy drain3 TemplateMiner; False once the import is known to fail, so
+# repeated calls never retry it. Any: drain3 ships no type stubs and is
+# an optional runtime dependency, not a project dependency.
+_miner: Any = None
 
 
 def _get_miner():
@@ -70,11 +74,15 @@ def _get_miner():
     global _miner
     if _miner is None:
         try:
-            from drain3 import TemplateMiner
+            # Optional runtime dependency, deliberately not in
+            # pyproject.toml; the except below handles its absence.
+            from drain3 import TemplateMiner  # type: ignore
             _miner = TemplateMiner()
         except Exception:  # optional dependency, any import failure
             _miner = False
-    return _miner or None
+    if not _miner:
+        return None
+    return _miner
 
 
 def template_key(text: str) -> str:

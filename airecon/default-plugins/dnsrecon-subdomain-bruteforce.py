@@ -13,8 +13,9 @@ class DnsReconSubdomainBruteforce(ServiceScan):
 
     def manual(self, service, plugin_was_run):
         domain_name = "<DOMAIN-NAME>"
-        if self.get_global("domain"):
-            domain_name = self.get_global("domain")
+        domain = self.get_global("domain")
+        if domain:
+            domain_name = domain
         service.add_manual_command(
             "Use dnsrecon to bruteforce subdomains of a DNS domain.",
             "dnsrecon -n {address} -d " + domain_name
