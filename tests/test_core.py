@@ -86,7 +86,7 @@ def test_parse_tag_groups():
 
 def test_plugin_selection_tag_groups_and_only_plugins():
     engine = Engine([], config={})
-    assert engine.load_plugins() == 68
+    assert engine.load_plugins() == 69
 
     # default include group {'default'}: active-tagged plugins are included
     # until excluded; the aggressive port scan is not.
@@ -161,7 +161,7 @@ def test_plugin_option_overrides_from_config():
             "No Such Plugin": {"whatever": 1},
         },
     })
-    assert engine.load_plugins() == 68
+    assert engine.load_plugins() == 69
     by_name = {p.name: p for p in engine.plugins}
     assert by_name["Port Scan (Top TCP Ports)"].get_option("extra_ports") == [
         12345, 54321]

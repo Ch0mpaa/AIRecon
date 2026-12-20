@@ -87,7 +87,7 @@ def test_engine_discovers_udp_service_end_to_end(tmp_path):
                                 {"extra_ports": str(port)}},
                 },
                 only_plugins=["Port Scan (Top UDP Ports)"])
-            assert engine.load_plugins() == 68
+            assert engine.load_plugins() == 69
             await engine.run()
             return port
         finally:

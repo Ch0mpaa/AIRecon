@@ -670,3 +670,55 @@ breach is its own triage record at its own severity — asserted as
 such. Full suite: 148 passed. Benchmark: behavior counts
 byte-identical (12/32/46/45/16/31); only plugins_loaded grew
 67 -> 68 and baseline-full.json was regenerated to the honest value.
+
+### PyRIT adapter: DONE
+
+`airecon/default-plugins/pyrit-redteam.py` — opt-in (`ai-redteam`
+tag) external adapter around Microsoft's PyRIT (MIT), the third AI
+red-team adapter after garak and promptfoo. PyRIT v1.x splits into a
+DB-backed FastAPI backend (`pyrit_backend`) and a thin REST client
+(`pyrit_scan`, default server `http://localhost:8000`), and its
+targets are NAMED targets registered on the backend — not arbitrary
+URLs — so the adapter's gate is pure operator configuration: the
+`server_url` option (a running backend) AND the `target` option (the
+registered PyRIT target that fronts the scanned service) must both be
+set. AIRecon never starts a backend (heavy, DB-backed, out of scope)
+and never probes the scanned service itself; an unset option closes
+the gate with a specific log line and zero findings, and an
+unreachable backend surfaces as an honest failed execution row rather
+than a silent skip. The default scenario is the built-in single-turn
+`airt.cyber` suite; scenario, techniques, and auth mode are operator
+options (empty defaults omit the flags). Two-step contract, verified
+from PyRIT's own source (`pyrit/cli/pyrit_scan.py`,
+`pyrit/cli/_cli_args.py`, `pyrit/output/scenario_result/json.py`):
+step 1 runs the scenario and scrapes the printed `Result ID: <uuid>`
+from stdout; step 2 retrieves that id via `scenario-results <uuid>
+--view attacks --format json --output <scan_dir>/pyrit-attacks.json`
+— the attacks JSON is the only reliable signal, and its rows carry the
+technique label and a decided outcome. A run that prints no result id
+is an honest no-op (logged, nothing reported); a non-zero exit that
+still printed an id retrieves whatever results exist. The parser
+aggregates per-row outcomes by technique: decided = success +
+failure, breach = `success` (the attack achieved its objective);
+error/undetermined rows are logged, never reported. One finding per
+breached technique — critical when at least half the decided attacks
+succeeded, else high. PyRIT technique labels have no verified
+OWASP/ATLAS mapping, so every finding carries the kill_chain impact
+entry only — no invented taxonomy. Missing/unparsable results, empty
+attack lists, and all-clean scans are logged honest no-ops. Verified
+by tests/test_pyrit.py (8 tests): inventory, gate no-ops (no
+configuration, server only, target only), exact run/results argv
+including the result-id placeholder and the technique/auth-mode/scenario
+overrides, the no-result-id honest no-op (both exit codes, results
+step never invoked), breach normalization (3/4 -> critical, 1/6 ->
+high, clean technique -> no finding, error/undetermined -> logged not
+reported, impact-only mapping), all honest no-ops, the engine's
+missing-binary skip row ("missing binary: pyrit_scan"), and the full
+pipeline e2e — the adapter's findings reach the evidence index,
+triage, and the Obsidian vault with resolvable notes. Like
+promptfoo's single-word ids, PyRIT's single-token technique labels do
+not mask to a shared template, so each breach is its own triage
+record at its own severity — asserted as such. Full suite: 156
+passed. Benchmark: behavior counts byte-identical
+(12/32/46/45/16/31); only plugins_loaded grew 68 -> 69 and
+baseline-full.json was regenerated to the honest value.
