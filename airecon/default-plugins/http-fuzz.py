@@ -57,6 +57,7 @@ def _safe_token(path):
 class ControlledFuzzHTTP(ServiceScan):
     name = "Controlled Fuzz (HTTP)"
     tags = ("fuzz", "http")
+    capability = "web-fuzzing"
     description = (
         "Send a fixed adversarial corpus (SSTI canaries, type confusion, "
         "oversized/structured bombs) to live AI/API interface shapes on "

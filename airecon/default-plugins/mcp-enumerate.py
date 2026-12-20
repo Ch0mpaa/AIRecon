@@ -127,6 +127,7 @@ def _parse_jsonrpc_body(body_text):
 class MCPEnumerate(ServiceScan):
     name = "MCP Enumerate"
     tags = ("default", "active", "http")
+    capability = "mcp-enumeration"
     description = (
         "Enumerate Model Context Protocol (MCP) servers by sending JSON-RPC "
         "initialize + tools/list / resources/list / prompts/list over "

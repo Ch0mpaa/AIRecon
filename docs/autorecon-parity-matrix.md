@@ -819,3 +819,42 @@ classification with attribution while the generic Attributes section
 stays clean. Full suite: 170 passed. Benchmark: every behavior count
 byte-identical including plugins_loaded 70 (PITAX adds no plugin);
 baseline-full.json unchanged.
+
+### Capability-ownership matrix enforcement — done
+
+Tooling-integration item 4, milestone F1. The coverage matrix is now
+enforced, not just documented. Plugins declare the matrix capability
+they own via a new `capability` class attribute (string or tuple;
+`None` — the default — means the plugin owns no matrix capability:
+complementary enumeration plugins such as port scans and per-service
+probes merge results by upstream design and deliberately declare
+nothing). Declarations: Garak → llm-redteam-single-turn, Promptfoo →
+app-redteam, PyRIT → multi-turn-redteam, Schemathesis →
+api-schema-fuzzing, Controlled Fuzz (HTTP) → web-fuzzing, ModelScan →
+model-file-scan, native MCP Enumerate → mcp-enumeration, and the MCP
+Inspector adapter → (mcp-enumeration, mcp-protocol-validation) — the
+Inspector owns enumeration end to end when selected, which is exactly
+why selecting it alongside the native enumerator would duplicate the
+same evaluation. `Engine.check_ownership()` groups the selected
+plugins by declared capability and raises `OwnershipError` when two
+selected plugins own one capability — one capability, one owner, per
+profile; the message names the capability, both conflicting plugins,
+and tells the operator to select one. `run()` calls it before any
+client, target, or plugin work, and the CLI catches the error and
+exits 1 with the message instead of a traceback. Clean selections are
+unaffected: the default profile (native MCP enumeration only),
+Inspector alone, and the three red-team adapters side by side (distinct
+capabilities) all pass. The modular-deps invariant is now pinned by
+test: adapters shell out to their tools and never import their Python
+APIs (garak/promptfoo/pyrit/schemathesis/giskard/atheris/restler
+appear nowhere in the package), and the only optional library imports
+are the two sanctioned guarded lazy ones (networkx in graph.py, drain3
+in templating.py) — never at module top level. Verified by
+tests/test_ownership.py (5 tests): the modular-deps scan, the exact
+capability-declaration inventory (8 declarers, 62 non-declarers), the
+duplicate-owner refusal (native MCP Enumerate + Inspector →
+OwnershipError naming mcp-enumeration and both plugins, before any
+execution), clean selections passing, and the CLI error path (exit 1,
+message on stderr). Full suite: 175 passed. Benchmark: every behavior
+count byte-identical including plugins_loaded 70; baseline-full.json
+unchanged.

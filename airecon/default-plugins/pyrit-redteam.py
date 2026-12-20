@@ -59,6 +59,7 @@ _DEFAULT_SCENARIO = "airt.cyber"
 class PyRitRedTeam(ToolAdapter):
     name = "AI Red-Team Scan (PyRIT)"
     tags = ("ai-redteam",)
+    capability = "multi-turn-redteam"
     description = (
         "LLM red-team scan through an operator-run PyRIT backend "
         "(external pyrit_scan adapter; the operator registers the "

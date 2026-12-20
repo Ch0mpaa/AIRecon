@@ -30,6 +30,10 @@ from .vault import export_vault
 
 log = logging.getLogger("airecon")
 
+
+class OwnershipError(RuntimeError):
+    """A profile selects two owners for one capability; the run is refused."""
+
 # Curated top TCP ports: common enterprise/infra ports plus AI-stack ports
 # (Ollama 11434, Gradio 7860, Jupyter 8888, vLLM/TGI 8000, etc.).
 TOP_TCP_PORTS = [
@@ -230,8 +234,34 @@ class Engine:
     def selected_plugins(self, cls=None):
         return [p for p in self.plugins if self._selected(p) and (cls is None or isinstance(p, cls))]
 
+    def check_ownership(self):
+        """Enforce the capability-ownership matrix on the current selection.
+
+        A capability declared by two selected plugins means the same
+        evaluation would run twice against the same targets. Refuse the
+        run instead of duplicating traffic; the operator picks one owner.
+        """
+        owners = {}
+        for plugin in self.selected_plugins():
+            caps = plugin.capability
+            if not caps:
+                continue
+            if isinstance(caps, str):
+                caps = (caps,)
+            for cap in caps:
+                owners.setdefault(cap, []).append(plugin.name)
+        conflicts = {cap: names for cap, names in owners.items() if len(names) > 1}
+        if conflicts:
+            lines = ["capability ownership conflict: a profile may schedule at "
+                     "most one owner per capability"]
+            for cap in sorted(conflicts):
+                lines.append(
+                    f"  {cap}: {' vs '.join(sorted(conflicts[cap]))} — select one")
+            raise OwnershipError("\n".join(lines))
+
     # ------------------------------------------------------------------- run
     async def run(self):
+        self.check_ownership()
         engine_cfg = self.cfg.get("engine", {})
         self._sem = asyncio.Semaphore(int(engine_cfg.get("concurrency", 40)))
         self.client = httpx.AsyncClient(

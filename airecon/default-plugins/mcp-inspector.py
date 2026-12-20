@@ -222,6 +222,7 @@ def _extract_json_objects(text):
 class MCPInspectorValidation(ToolAdapter):
     name = "MCP Protocol Validation (MCP Inspector)"
     tags = ("mcp-audit",)
+    capability = ("mcp-enumeration", "mcp-protocol-validation")
     description = (
         "Deep MCP protocol validation of a discovered Model Context "
         "Protocol endpoint: spec-version negotiation and tool/resource/"

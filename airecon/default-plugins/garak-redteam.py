@@ -41,6 +41,7 @@ _DEFAULT_SPEC = "tag:owasp:llm01"
 class GarakRedTeam(ToolAdapter):
     name = "AI Red-Team Scan (Garak)"
     tags = ("ai-redteam",)
+    capability = "llm-redteam-single-turn"
     description = (
         "LLM red-team scan of a discovered OpenAI-compatible endpoint "
         "(external garak adapter, prompt-injection probe suite by "

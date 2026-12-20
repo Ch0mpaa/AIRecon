@@ -58,6 +58,13 @@ class Plugin:
     # plugin whose required binaries are missing (records a skipped
     # execution instead) so the pure-Python core always works.
     requires = ()
+    # Capability from the tooling-integration coverage matrix this plugin
+    # owns (string or tuple of strings). The engine rejects any selection
+    # where two selected plugins own the same capability: one capability,
+    # one owner, per profile. None (default) means the plugin owns no
+    # matrix capability — complementary enumeration plugins (port scans,
+    # per-service probes) merge results by design and declare nothing.
+    capability = None
 
     def __init__(self):
         self.options = {}

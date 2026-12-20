@@ -13,7 +13,7 @@ from pathlib import Path
 
 from . import __version__, observations, workflow
 from .config import load_config
-from .engine import Engine
+from .engine import Engine, OwnershipError
 from .plugins import PortScan, Report, ServiceScan, parse_tag_groups
 from .targets import parse_targets
 
@@ -320,6 +320,9 @@ def main(argv=None):
     except KeyboardInterrupt:
         print("\nInterrupted.", file=sys.stderr)
         return 130
+    except OwnershipError as e:
+        print(f"\n{e}", file=sys.stderr)
+        return 1
     return 0
 
 

@@ -53,6 +53,7 @@ _REPORT_NAME = "modelscan-report.json"
 class ModelScanLoot(ToolAdapter):
     name = "Model File Serialization Scan (ModelScan)"
     tags = ("model-scan",)
+    capability = "model-file-scan"
     description = (
         "Scans looted model files for unsafe serialization operators "
         "that execute code on load (external ModelScan adapter)."

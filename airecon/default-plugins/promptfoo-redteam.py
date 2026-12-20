@@ -63,6 +63,7 @@ _STRATEGY = "basic"
 class PromptfooRedTeam(ToolAdapter):
     name = "AI Red-Team Scan (Promptfoo)"
     tags = ("ai-redteam",)
+    capability = "app-redteam"
     description = (
         "LLM red-team scan of a discovered OpenAI-compatible endpoint "
         "(external promptfoo adapter, static prompt-injection and "

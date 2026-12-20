@@ -46,6 +46,7 @@ _REPORT_NAME = "schemathesis-report.json"
 class SchemathesisFuzz(ToolAdapter):
     name = "API Schema Fuzz (Schemathesis)"
     tags = ("fuzz", "http")
+    capability = "api-schema-fuzzing"
     description = (
         "Property-based API fuzzing driven by a discovered OpenAPI/Swagger "
         "schema (external Schemathesis adapter)."
