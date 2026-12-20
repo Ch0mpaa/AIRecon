@@ -235,7 +235,7 @@ class AIModelFingerprint(ServiceScan):
         # Save full transcript regardless of identification outcome.
         try:
             safe = re.sub(r"[^A-Za-z0-9_.-]+", "_", f"{service.host}_{service.port}")
-            service.target.save_artifact(
+            service.save_artifact(
                 f"ai-model-fingerprint_{safe}.txt",
                 "\n".join(transcript),
             )

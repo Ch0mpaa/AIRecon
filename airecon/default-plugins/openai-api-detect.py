@@ -162,7 +162,7 @@ class OpenAIApiDetect(ServiceScan):
             model_field = str(data.get("model") or "")
 
         try:
-            service.target.save_artifact(
+            service.save_artifact(
                 f"openai-chat_{service.host}_{service.port}.json",
                 body,
             )

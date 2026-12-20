@@ -255,7 +255,7 @@ class HttpEnum(ServiceScan):
                 except Exception:
                     pass
                 try:
-                    service.target.save_artifact(
+                    service.save_artifact(
                         f"robots-{service.host}-{service.port}.txt",
                         robots_body,
                     )

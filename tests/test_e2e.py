@@ -56,14 +56,27 @@ def test_full_engine_against_mock_ai_target(mock_ai_server, tmp_path,
 
     tdir = tmp_path / "results" / "127.0.0.1"
 
-    # --- per-target output files exist
-    assert (tdir / "report.md").is_file()
-    assert (tdir / "findings.json").is_file()
-    assert (tdir / "services.txt").is_file()
-    assert (tdir / "scan.log").is_file()
+    # --- upstream-compatible output tree exists
+    assert (tdir / "scans" / "_commands.log").is_file()
+    assert (tdir / "scans" / "_errors.log").is_file()
+    assert (tdir / "scans" / "_manual_commands.txt").is_file()
+    assert (tdir / "scans" / "_patterns.log").is_file()
+    assert (tdir / "scans" / "xml").is_dir()
+    assert (tdir / "exploit").is_dir()
+    assert (tdir / "loot").is_dir()
+    assert (tdir / "report" / "local.txt").is_file()
+    assert (tdir / "report" / "proof.txt").is_file()
+    assert (tdir / "report" / "screenshots").is_dir()
+    assert (tdir / "report" / "report.md").is_file()
+    assert (tdir / "report" / "notes.txt").is_file()
+    assert (tdir / "findings.json").is_file()  # AIRecon extension
+    # per-service scan directory with xml/ subdir, holding plugin artifacts
+    svc_dir = tdir / "scans" / f"tcp{port}"
+    assert (svc_dir / "xml").is_dir()
+    assert any(p.is_file() for p in svc_dir.iterdir())
 
     # --- the open port was identified as an HTTP service
-    services = (tdir / "services.txt").read_text(encoding="utf-8")
+    services = (tdir / "report" / "notes.txt").read_text(encoding="utf-8")
     assert str(port) in services
     assert "http" in services
 
@@ -81,7 +94,7 @@ def test_full_engine_against_mock_ai_target(mock_ai_server, tmp_path,
     assert any(f["severity"] == "high" for f in findings)
 
     # --- report content: framework mapping and manual commands
-    report = (tdir / "report.md").read_text(encoding="utf-8")
+    report = (tdir / "report" / "report.md").read_text(encoding="utf-8")
     assert "127.0.0.1" in report
     assert "OWASP" in report
     assert "Kill chain" in report

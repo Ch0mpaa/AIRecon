@@ -179,7 +179,7 @@ class AIHealthEndpoints(ServiceScan):
                 f"{_safe_name(path)}.json"
             )
             try:
-                service.target.save_artifact(artifact_name, body)
+                service.save_artifact(artifact_name, body)
             except Exception:
                 pass
 

@@ -226,6 +226,7 @@ class Engine:
         target.results_dir.mkdir(parents=True, exist_ok=True)
         log.info("=" * 60)
         log.info("Target: %s", target.address)
+        target.setup_dirs()
 
         if self.force_services:
             # --force-services: skip discovery, scan the given services only.
@@ -249,8 +250,11 @@ class Engine:
                 except asyncio.TimeoutError:
                     log.warning("[%s] timed out after %ss",
                                 plugin.name, self.timeout)
+                    target.log_error(f"[{plugin.name}] timed out after "
+                                     f"{self.timeout}s")
                 except Exception as e:
                     log.warning("[%s] failed: %s", plugin.name, e)
+                    target.log_error(f"[{plugin.name}] failed: {e}")
             wanted.update(int(p) for p in self.cfg.get("portscan", {}).get("top_tcp_extra", []))
             if not wanted:
                 log.warning("No ports to scan for %s (no portscan plugins selected?)", target.address)
@@ -333,8 +337,14 @@ class Engine:
                 log.warning("[%s] timed out after %ss against %s:%d",
                             plugin.name, self.timeout, service.host,
                             service.port)
+                service.target.log_error(
+                    f"[{plugin.name}] timed out after {self.timeout}s "
+                    f"against {service.host}:{service.port}")
             except Exception as e:
                 log.warning("[%s] failed: %s", plugin.name, e)
+                service.target.log_error(
+                    f"[{plugin.name}] failed against "
+                    f"{service.host}:{service.port}: {e}")
             new = service.target.findings[findings_before:]
             target_log = f"{plugin.name} {service.host}:{service.port} -> {len(new)} findings ({time.time() - start:.1f}s)"
             service.target.log(target_log)
@@ -360,6 +370,7 @@ class Engine:
                     if key in seen or len(hit) < 4:
                         continue
                     seen.add(key)
+                    target.pattern_hits.append(f"{label}: {hit[:200]}")
                     from .plugins import Finding
                     target.findings.append(Finding(
                         plugin="pattern-extraction",
@@ -376,27 +387,45 @@ class Engine:
     # ---------------------------------------------------------------- report
     def _finish_target(self, target, started):
         elapsed = time.time() - started
-        target.results_dir.mkdir(parents=True, exist_ok=True)
-        # services list
+        scans = target.results_dir / "scans"
+        scans.mkdir(parents=True, exist_ok=True)
+        # activity log (upstream parity: scans/_commands.log)
+        (scans / "_commands.log").write_text(
+            "\n".join(target.log_lines), encoding="utf-8")
+        # error log (upstream parity: scans/_errors.log)
+        (scans / "_errors.log").write_text(
+            "\n".join(target.error_lines), encoding="utf-8")
+        # manual command suggestions (upstream parity: scans/_manual_commands.txt)
+        manual = []
+        for s in target.services:
+            if s.manual_commands:
+                manual.append(f"# {s.protocol}{s.port} ({s.service_name})")
+                manual.extend(s.manual_commands)
+                manual.append("")
+        (scans / "_manual_commands.txt").write_text(
+            "\n".join(manual), encoding="utf-8")
+        # pattern hit log (upstream parity: scans/_patterns.log)
+        (scans / "_patterns.log").write_text(
+            "\n".join(target.pattern_hits), encoding="utf-8")
+        # service inventory (upstream parity: report/notes.txt)
+        report_dir = target.results_dir / "report"
+        report_dir.mkdir(parents=True, exist_ok=True)
         if target.services:
             lines = [
-                f"{s.port}/tcp\t{s.service_name}\t{s.url('/')}"
+                f"{s.port}/{s.protocol}\t{s.service_name}\t{s.url('/')}"
                 for s in target.services
             ]
-            (target.results_dir / "services.txt").write_text(
+            (report_dir / "notes.txt").write_text(
                 "\n".join(lines), encoding="utf-8")
-        # full log
-        (target.results_dir / "scan.log").write_text(
-            "\n".join(target.log_lines), encoding="utf-8")
-        # findings JSON
+        # findings JSON (AIRecon extension)
         (target.results_dir / "findings.json").write_text(
             json.dumps([f.to_dict() for f in target.findings], indent=2),
             encoding="utf-8")
-        # markdown report
+        # markdown report (upstream parity: report/)
         report = generate_report(
             target, include_evidence=self.cfg.get("report", {}).get("include_evidence", True)
         )
-        (target.results_dir / "report.md").write_text(report, encoding="utf-8")
+        (report_dir / "report.md").write_text(report, encoding="utf-8")
         counts = target.findings_by_severity()
         total = sum(counts.values())
         log.info(

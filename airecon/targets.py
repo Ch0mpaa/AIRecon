@@ -24,6 +24,15 @@ class Service:
     def host(self):
         return self.target.address
 
+    @property
+    def scan_dir(self):
+        """Per-service output directory: scans/<protocol><port>/."""
+        return self.target.results_dir / "scans" / f"{self.protocol}{self.port}"
+
+    def save_artifact(self, name, content):
+        """Save an artifact into this service's per-service scan directory."""
+        return self.target.save_artifact(name, content, service=self)
+
     def scheme(self, override=None):
         if override:
             return override
@@ -71,10 +80,28 @@ class Target:
         self.findings = []
         self.captured_text = []
         self.log_lines = []
+        self.error_lines = []
+        self.pattern_hits = []
+
+    def setup_dirs(self):
+        """Create the upstream-compatible per-target output tree."""
+        base = self.results_dir
+        (base / "scans" / "xml").mkdir(parents=True, exist_ok=True)
+        (base / "exploit").mkdir(parents=True, exist_ok=True)
+        (base / "loot").mkdir(parents=True, exist_ok=True)
+        (base / "report" / "screenshots").mkdir(parents=True, exist_ok=True)
+        # Exam-style proof placeholders the operator fills in manually.
+        for name in ("local.txt", "proof.txt"):
+            proof = base / "report" / name
+            if not proof.exists():
+                proof.write_text("", encoding="utf-8")
 
     # ---- services ---------------------------------------------------------
     def add_service(self, protocol, port, service_name):
         service = Service(self, protocol, port, service_name)
+        # Upstream layout: per-service scan directory with an xml/ subdir.
+        service.scan_dir.mkdir(parents=True, exist_ok=True)
+        (service.scan_dir / "xml").mkdir(parents=True, exist_ok=True)
         self.services.append(service)
         return service
 
@@ -90,15 +117,23 @@ class Target:
         if text:
             self.captured_text.append(text)
 
-    def save_artifact(self, name, content):
-        evidence_dir = self.results_dir / "evidence"
-        evidence_dir.mkdir(parents=True, exist_ok=True)
-        path = evidence_dir / name
+    def save_artifact(self, name, content, service=None):
+        """Write an artifact: per-service scan dir when a service is given,
+        otherwise the AIRecon-specific evidence/ directory."""
+        if service is not None:
+            out_dir = service.scan_dir
+        else:
+            out_dir = self.results_dir / "evidence"
+        out_dir.mkdir(parents=True, exist_ok=True)
+        path = out_dir / name
         path.write_text(str(content), encoding="utf-8", errors="replace")
         return path
 
     def log(self, line):
         self.log_lines.append(line)
+
+    def log_error(self, line):
+        self.error_lines.append(line)
 
     # ---- summary ------------------------------------------------------------
     def findings_by_severity(self):

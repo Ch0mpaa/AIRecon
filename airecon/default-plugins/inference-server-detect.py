@@ -105,7 +105,7 @@ class InferenceServerDetect(ServiceScan):
             except Exception:
                 pass
             try:
-                service.target.save_artifact(
+                service.save_artifact(
                     f"ollama-tags_{service.host}_{service.port}.json", body,
                 )
             except Exception:
@@ -179,7 +179,7 @@ class InferenceServerDetect(ServiceScan):
             except Exception:
                 pass
             try:
-                service.target.save_artifact(
+                service.save_artifact(
                     f"vllm-models_{service.host}_{service.port}.json", body,
                 )
             except Exception:
@@ -238,7 +238,7 @@ class InferenceServerDetect(ServiceScan):
             except Exception:
                 pass
             try:
-                service.target.save_artifact(
+                service.save_artifact(
                     f"koboldcpp-model_{service.host}_{service.port}.json", body,
                 )
             except Exception:
@@ -277,7 +277,7 @@ class InferenceServerDetect(ServiceScan):
         except Exception:
             pass
         try:
-            service.target.save_artifact(
+            service.save_artifact(
                 f"ray-version_{service.host}_{service.port}.json", body,
             )
         except Exception:

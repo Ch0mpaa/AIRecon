@@ -214,7 +214,7 @@ class A2ADiscover(ServiceScan):
         )
 
         try:
-            service.target.save_artifact(
+            service.save_artifact(
                 f"a2a-agent-card_{safe}.json",
                 json.dumps(data, indent=2, default=str),
             )
@@ -264,7 +264,7 @@ class A2ADiscover(ServiceScan):
         ]
 
         try:
-            service.target.save_artifact(
+            service.save_artifact(
                 f"a2a-ai-plugin_{safe}.json",
                 json.dumps(data, indent=2, default=str),
             )

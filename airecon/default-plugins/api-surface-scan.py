@@ -135,7 +135,7 @@ class ApiSurfaceScan(ServiceScan):
                 "live_count": len(live),
                 "status_map": {p: s for p, s in status_map.items()},
             }
-            service.target.save_artifact(
+            service.save_artifact(
                 f"api-surface-{service.host}-{service.port}.json",
                 json.dumps(artifact, indent=2, sort_keys=True),
             )

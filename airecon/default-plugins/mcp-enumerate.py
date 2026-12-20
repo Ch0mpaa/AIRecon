@@ -351,7 +351,7 @@ class MCPEnumerate(ServiceScan):
             safe = re.sub(
                 r"[^A-Za-z0-9_.-]+", "_", f"{service.host}_{service.port}",
             )
-            service.target.save_artifact(
+            service.save_artifact(
                 f"mcp-enumerate_{safe}.json",
                 json.dumps(
                     {"endpoint": url, "results": results},

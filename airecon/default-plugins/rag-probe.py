@@ -249,7 +249,7 @@ class RAGProbe(ServiceScan):
                 f"Body (truncated): {body[:1200]}"
             )
             try:
-                service.target.save_artifact(
+                service.save_artifact(
                     f"rag-probe-citations_{safe}.json", body,
                 )
             except Exception:
@@ -288,7 +288,7 @@ class RAGProbe(ServiceScan):
             path, data, body = emb_hit
             url = service.url(path)
             try:
-                service.target.save_artifact(
+                service.save_artifact(
                     f"rag-probe-embeddings_{safe}.json", body,
                 )
             except Exception:
