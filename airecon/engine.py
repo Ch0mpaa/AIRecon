@@ -90,10 +90,22 @@ KNOWN_PORTS = {
 
 class Engine:
     def __init__(self, targets, config=None, verbosity=0, include_groups=None,
-                 exclude_groups=None, only_plugins=None, results_dir="results"):
+                 exclude_groups=None, only_plugins=None, results_dir="results",
+                 timeout=None, target_timeout=None, force_services=None):
         self.targets = targets
         self.cfg = config or {}
         self.verbosity = verbosity
+        engine_cfg = self.cfg.get("engine", {})
+        # Per-plugin-scan timeout and optional per-target cap (0 disables).
+        self.timeout = (
+            float(timeout) if timeout is not None
+            else float(engine_cfg.get("timeout", 600.0)))
+        self.target_timeout = (
+            float(target_timeout) if target_timeout is not None
+            else float(engine_cfg.get("target_timeout", 0.0)))
+        # Forced services skip port scanning entirely: {port: service_name}.
+        self.force_services = {
+            int(p): s for p, s in (force_services or {}).items()}
         # Tag groups (upstream semantics): a plugin is included when ANY
         # include group's tags are ALL present, excluded likewise.
         self.include_groups = (
@@ -143,7 +155,21 @@ class Engine:
                     ):
                         self.plugins.append(obj())
                         count += 1
+        self._apply_plugin_options()
         return count
+
+    def _apply_plugin_options(self):
+        """Apply ``[plugins."Name"]`` option overrides from the config."""
+        overrides = self.cfg.get("plugins", {})
+        by_name = {p.name.lower(): p for p in self.plugins}
+        for name, options in overrides.items():
+            plugin = by_name.get(name.lower())
+            if plugin is None or not isinstance(options, dict):
+                log.warning("Config override for unknown plugin %r ignored", name)
+                continue
+            for key, value in options.items():
+                plugin.set_option(key, value)
+                log.info("Config override applied: %s.%s", plugin.name, key)
 
     def _selected(self, plugin):
         if self.only_plugins is not None:
@@ -179,7 +205,17 @@ class Engine:
         )
         try:
             for target in self.targets:
-                await self._recon_target(target)
+                if self.target_timeout:
+                    try:
+                        await asyncio.wait_for(
+                            self._recon_target(target),
+                            timeout=self.target_timeout)
+                    except asyncio.TimeoutError:
+                        log.warning("Target %s exceeded target-timeout (%ss); "
+                                    "abandoning target", target.address,
+                                    self.target_timeout)
+                else:
+                    await self._recon_target(target)
         finally:
             await self.client.aclose()
             await self.probe_client.aclose()
@@ -191,46 +227,59 @@ class Engine:
         log.info("=" * 60)
         log.info("Target: %s", target.address)
 
-        # ---- phase 1: port scanning -------------------------------------
-        port_plugins = self.selected_plugins(PortScan)
-        wanted = set()
-        for plugin in port_plugins:
-            log.info("[%s] requesting port list", plugin.name)
-            try:
-                ports = await plugin.run(target)
-                if ports:
-                    wanted.update(int(p) for p in ports)
-            except Exception as e:
-                log.warning("[%s] failed: %s", plugin.name, e)
-        wanted.update(int(p) for p in self.cfg.get("portscan", {}).get("top_tcp_extra", []))
-        if not wanted:
-            log.warning("No ports to scan for %s (no portscan plugins selected?)", target.address)
-            wanted = set(TOP_TCP_PORTS)
-
-        log.info("Scanning %d ports on %s", len(wanted), target.address)
-        open_ports = await tcp_connect_scan(
-            target.address,
-            wanted,
-            concurrency=int(self.cfg.get("engine", {}).get("scan_concurrency", 500)),
-            timeout=float(self.cfg.get("engine", {}).get("connect_timeout", 2.5)),
-        )
-        target.log(f"open_ports: {open_ports}")
-        if not open_ports:
-            log.info("No open ports found on %s", target.address)
-            self._finish_target(target, started)
-            return
-        log.info("Open ports: %s", ", ".join(str(p) for p in open_ports))
-
-        # ---- service identification ---------------------------------------
-        identify = [self._identify_service(target, port) for port in open_ports]
-        results = await asyncio.gather(*identify)
-        for port, name in results:
-            if name:
+        if self.force_services:
+            # --force-services: skip discovery, scan the given services only.
+            log.info("Skipping port scan: forced services on %s", target.address)
+            for port, name in sorted(self.force_services.items()):
                 service = target.add_service("tcp", port, name)
                 service.client = self.client
-                log.info("  %d/tcp -> %s", port, name)
-            else:
-                log.info("  %d/tcp -> unknown", port)
+                target.log(f"forced_service: {port}/tcp -> {name}")
+                log.info("  %d/tcp forced -> %s", port, name)
+        else:
+            # ---- phase 1: port scanning ---------------------------------
+            port_plugins = self.selected_plugins(PortScan)
+            wanted = set()
+            for plugin in port_plugins:
+                log.info("[%s] requesting port list", plugin.name)
+                try:
+                    ports = await asyncio.wait_for(
+                        plugin.run(target), timeout=self.timeout or None)
+                    if ports:
+                        wanted.update(int(p) for p in ports)
+                except asyncio.TimeoutError:
+                    log.warning("[%s] timed out after %ss",
+                                plugin.name, self.timeout)
+                except Exception as e:
+                    log.warning("[%s] failed: %s", plugin.name, e)
+            wanted.update(int(p) for p in self.cfg.get("portscan", {}).get("top_tcp_extra", []))
+            if not wanted:
+                log.warning("No ports to scan for %s (no portscan plugins selected?)", target.address)
+                wanted = set(TOP_TCP_PORTS)
+
+            log.info("Scanning %d ports on %s", len(wanted), target.address)
+            open_ports = await tcp_connect_scan(
+                target.address,
+                wanted,
+                concurrency=int(self.cfg.get("engine", {}).get("scan_concurrency", 500)),
+                timeout=float(self.cfg.get("engine", {}).get("connect_timeout", 2.5)),
+            )
+            target.log(f"open_ports: {open_ports}")
+            if not open_ports:
+                log.info("No open ports found on %s", target.address)
+                self._finish_target(target, started)
+                return
+            log.info("Open ports: %s", ", ".join(str(p) for p in open_ports))
+
+            # ---- service identification -------------------------------
+            identify = [self._identify_service(target, port) for port in open_ports]
+            results = await asyncio.gather(*identify)
+            for port, name in results:
+                if name:
+                    service = target.add_service("tcp", port, name)
+                    service.client = self.client
+                    log.info("  %d/tcp -> %s", port, name)
+                else:
+                    log.info("  %d/tcp -> unknown", port)
 
         # ---- phase 2: service scans ----------------------------------------
         tasks = []
@@ -278,7 +327,12 @@ class Engine:
                      service.port, service.service_name)
             findings_before = len(service.target.findings)
             try:
-                await plugin.run(service)
+                await asyncio.wait_for(
+                    plugin.run(service), timeout=self.timeout or None)
+            except asyncio.TimeoutError:
+                log.warning("[%s] timed out after %ss against %s:%d",
+                            plugin.name, self.timeout, service.host,
+                            service.port)
             except Exception as e:
                 log.warning("[%s] failed: %s", plugin.name, e)
             new = service.target.findings[findings_before:]

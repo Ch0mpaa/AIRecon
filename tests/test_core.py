@@ -150,6 +150,113 @@ def test_list_plugins_and_missing_targets():
     assert exc.value.code == 2
 
 
+# ------------------------------------------------- config plugin overrides
+
+def test_plugin_option_overrides_from_config():
+    engine = Engine([], config={
+        "plugins": {
+            # exact name, case-insensitive lookup
+            "port scan (top tcp ports)": {"extra_ports": [12345, 54321]},
+            "No Such Plugin": {"whatever": 1},
+        },
+    })
+    assert engine.load_plugins() == 13
+    by_name = {p.name: p for p in engine.plugins}
+    assert by_name["Port Scan (Top TCP Ports)"].get_option("extra_ports") == [
+        12345, 54321]
+    # unknown plugin names are ignored without breaking the load
+
+
+# ------------------------------------------------------------- profiles
+
+def test_profile_resolution_and_selection():
+    from airecon.cli import BUILTIN_PROFILES, _resolve_profile
+    from airecon.plugins import parse_tag_groups
+
+    assert _resolve_profile("nope", {}) is None
+
+    # built-in aggressive profile admits the all-ports scan
+    spec = _resolve_profile("aggressive", {})
+    engine = Engine([], config={})
+    engine.load_plugins()
+    engine.include_groups = parse_tag_groups(spec["tags"])
+    selected = {p.name for p in engine.plugins if engine._selected(p)}
+    assert "Port Scan (All TCP Ports)" in selected
+    assert "Port Scan (Top TCP Ports)" in selected
+    assert "AI Health Endpoints" in selected
+
+    # custom profile from config: default tags minus active probes
+    config = {"profiles": {"lab": {"tags": "default",
+                                  "exclude_tags": "active"}}}
+    spec = _resolve_profile("lab", config)
+    assert spec is not None
+    engine = Engine([], config={})
+    engine.load_plugins()
+    engine.include_groups = parse_tag_groups(spec["tags"])
+    engine.exclude_groups = parse_tag_groups(spec["exclude_tags"])
+    selected = {p.name for p in engine.plugins if engine._selected(p)}
+    assert "AI Header Fingerprint" in selected
+    assert "RAG Probe" not in selected
+
+
+# -------------------------------------------------------- force-services
+
+def test_force_services_parsing_and_wiring():
+    from airecon.cli import _parse_force_services
+
+    assert _parse_force_services("80:http,443:https") == {
+        80: "http", 443: "https"}
+    assert _parse_force_services(None) == {}
+    assert _parse_force_services("") == {}
+    for bad in ("80http", "abc:http", ":http", "80:", "http"):
+        with pytest.raises(ValueError):
+            _parse_force_services(bad)
+
+    engine = Engine([], config={}, force_services={80: "http"})
+    assert engine.force_services == {80: "http"}
+
+
+# ---------------------------------------------------------- target file
+
+def test_target_file_reader_skips_comments_and_blanks(tmp_path):
+    from airecon.cli import _read_target_file
+
+    f = tmp_path / "targets.txt"
+    f.write_text("# lab targets\n\n10.10.10.10\n   \nchat01.megacorpai.com\n"
+                 "  10.10.10.20  \n# end\n", encoding="utf-8")
+    assert _read_target_file(f) == [
+        "10.10.10.10", "chat01.megacorpai.com", "10.10.10.20"]
+
+
+# ------------------------------------------------------- scan timeouts
+
+def test_scan_timeout_cancels_stuck_plugin(tmp_path):
+    class Stuck(ServiceScan):
+        name = "Stuck"
+        tags = ("default",)
+
+        async def run(self, service):
+            await asyncio.sleep(30)
+
+    from types import SimpleNamespace
+
+    target = Target("192.0.2.99", str(tmp_path))
+    service = SimpleNamespace(host="192.0.2.99", port=8080,
+                              service_name="http", target=target)
+
+    engine = Engine([], config={})
+    engine.timeout = 0.1
+    engine._sem = asyncio.Semaphore(1)
+
+    async def run():
+        start = asyncio.get_event_loop().time()
+        await engine._run_service_scan(Stuck(), service)
+        return asyncio.get_event_loop().time() - start
+
+    elapsed = asyncio.run(run())
+    assert elapsed < 5  # cancelled at 0.1s, not after the 30s sleep
+
+
 # ------------------------------------------------------ pattern extraction
 
 def test_extract_patterns_flags_captured_api_key(tmp_path):

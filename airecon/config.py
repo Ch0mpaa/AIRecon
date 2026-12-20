@@ -13,6 +13,8 @@ DEFAULTS = {
         "scan_concurrency": 500,    # concurrent port probes
         "connect_timeout": 2.5,     # TCP connect timeout (seconds)
         "http_timeout": 15.0,       # plugin HTTP timeout (seconds)
+        "timeout": 600.0,           # per-plugin-scan timeout (seconds)
+        "target_timeout": 0.0,      # per-target cap; 0 disables the cap
     },
     "portscan": {
         "top_tcp_extra": [],        # extra ports appended to the top-ports list

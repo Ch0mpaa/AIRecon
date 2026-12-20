@@ -8,11 +8,20 @@ import logging
 import os
 import sys
 
+from pathlib import Path
+
 from . import __version__
 from .config import load_config
 from .engine import Engine
 from .plugins import PortScan, ServiceScan, parse_tag_groups
 from .targets import parse_targets
+
+# Built-in profiles; config [profiles.<name>] may define more (tags and
+# optional exclude_tags, same group syntax as --tags/--exclude-tags).
+BUILTIN_PROFILES = {
+    "default": {"tags": "default"},
+    "aggressive": {"tags": "default,aggressive"},
+}
 
 BANNER_LINES = (
     r"    _    ____   ______ ____  __  ___",
@@ -97,6 +106,17 @@ def build_parser():
                         help="List all available plugins with their tags and exit")
     parser.add_argument("--only-plugins", default=None, metavar="NAMES",
                         help="Run only these plugins (comma-separated names)")
+    parser.add_argument("--profile", default=None, metavar="NAME",
+                        help="Plugin selection profile (built-ins: default, aggressive; "
+                             "more may be defined in the config file). Replaces --tags/--exclude-tags")
+    parser.add_argument("--force-services", default=None, metavar="SPEC",
+                        help='Skip port scanning and scan these services instead, e.g. "80:http,443:https"')
+    parser.add_argument("--target-file", default=None, metavar="FILE",
+                        help="File containing additional targets, one per line (# comments)")
+    parser.add_argument("--timeout", type=float, default=None, metavar="SECONDS",
+                        help="Per-plugin-scan timeout (default: 600; config-overridable)")
+    parser.add_argument("--target-timeout", type=float, default=None, metavar="SECONDS",
+                        help="Overall per-target timeout; 0 disables (default: disabled)")
     parser.add_argument("-v", "--verbose", action="count", default=0,
                         help="Verbosity (-v: info, -vv: debug)")
     parser.add_argument("--version", action="version", version=f"airecon {__version__}")
@@ -105,6 +125,34 @@ def build_parser():
 
 def _split(value):
     return [v.strip() for v in value.split(",") if v.strip()] if value else None
+
+
+def _resolve_profile(name, config):
+    """Return the profile spec dict for name, or None if unknown."""
+    profiles = dict(BUILTIN_PROFILES)
+    profiles.update(config.get("profiles", {}) or {})
+    return profiles.get(name)
+
+
+def _parse_force_services(spec):
+    """Parse "PORT:SERVICE,..." into {port: service_name}."""
+    services = {}
+    for part in (spec or "").split(","):
+        part = part.strip()
+        if not part:
+            continue
+        port, sep, name = part.partition(":")
+        if not sep or not name.strip() or not port.isdigit():
+            raise ValueError(f"invalid force-services entry {part!r} "
+                             "(expected PORT:SERVICE)")
+        services[int(port)] = name.strip()
+    return services
+
+
+def _read_target_file(path):
+    """Read targets from file: one per line, # comments and blanks skipped."""
+    lines = Path(path).read_text(encoding="utf-8", errors="replace").splitlines()
+    return [l.strip() for l in lines if l.strip() and not l.lstrip().startswith("#")]
 
 
 def _list_plugins(extra_dirs=()):
@@ -132,8 +180,11 @@ def main(argv=None):
 
     if args.list_plugins:
         return _list_plugins(args.plugins_dir)
-    if not args.targets:
-        parser.error("the following arguments are required: targets")
+    if not args.targets and not args.target_file:
+        parser.error("the following arguments are required: targets "
+                     "(or use --target-file)")
+    if args.profile and (args.tags is not None or args.exclude_tags is not None):
+        parser.error("--profile cannot be combined with --tags/--exclude-tags")
 
     level = logging.INFO if args.verbose == 1 else logging.DEBUG if args.verbose >= 2 else logging.WARNING
     logging.basicConfig(
@@ -142,7 +193,29 @@ def main(argv=None):
     )
 
     config = load_config(args.config)
-    targets = parse_targets(args.targets, results_dir=args.output)
+
+    # ---- resolve plugin selection ------------------------------------
+    if args.profile is not None:
+        profile = _resolve_profile(args.profile, config)
+        if profile is None:
+            parser.error(f"unknown profile {args.profile!r}")
+        tags_spec = profile.get("tags")
+        exclude_spec = profile.get("exclude_tags")
+    else:
+        tags_spec = args.tags
+        exclude_spec = args.exclude_tags
+    target_spec = list(args.targets)
+    if args.target_file:
+        try:
+            target_spec.extend(_read_target_file(args.target_file))
+        except OSError as e:
+            parser.error(f"cannot read target file: {e}")
+    targets = parse_targets(target_spec, results_dir=args.output)
+
+    try:
+        force_services = _parse_force_services(args.force_services)
+    except ValueError as e:
+        parser.error(str(e))
 
     print(banner())
     print(f"  airecon {__version__} — AI attack-surface reconnaissance for red teamers")
@@ -153,10 +226,13 @@ def main(argv=None):
         targets,
         config=config,
         verbosity=args.verbose,
-        include_groups=(parse_tag_groups(args.tags)
-                        if args.tags is not None else None),
-        exclude_groups=(parse_tag_groups(args.exclude_tags)
-                        if args.exclude_tags is not None else None),
+        include_groups=(parse_tag_groups(tags_spec)
+                        if tags_spec is not None else None),
+        exclude_groups=(parse_tag_groups(exclude_spec)
+                        if exclude_spec is not None else None),
+        timeout=args.timeout,
+        target_timeout=args.target_timeout,
+        force_services=force_services,
         only_plugins=_split(args.only_plugins),
         results_dir=args.output,
     )
