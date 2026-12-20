@@ -1,27 +1,35 @@
 # AIRecon
 
-**AutoRecon for the AI era — the multi-threaded recon tool for OffSec's OSAI (AI Red Teamer) exam.**
+**The unified recon platform for OffSec's OSAI (AI Red Teamer) exam: infrastructure assessment, AI attack-surface analysis, a persistent evidence graph, triage and coverage verification — one deterministic, no-LLM tool.**
 
 ```
-    _    ____   ______ ____  __  ___
-   / \  |  _ \ / _/ /_|___ \|  \/  |
-  / _ \ | |_) | |_| |  __) | |\/| |
- / ___ \|  _ <|  _| |_| __/| |  | |
-/_/   \_\_| \_\_|  \_\_|___|_|  |_|
+    _    ___
+   / \  |_ _|_ __ ___  ___ ___  _ __
+  / _ \  | || '__/ _ \/ __/ _ \| '_ \
+ / ___ \ | || | |  __/ (_| (_) | | | |
+/_/   \_\___|_|  \___|\___\___/|_| |_|
 ```
 
-AIRecon is a pure-Python reconnaissance tool that sweeps a target the way
-[AutoRecon](https://github.com/Tib3rius/AutoRecon) does for the OSCP — port
-scan, identify services, then fan out matched service-scan plugins — but every
-plugin is written to find the AI-native attack surfaces that classic
-pentest tooling has no idea exist: LLM chat APIs, embedded inference servers,
-MCP tool servers, A2A agent cards, RAG indexes, and the model-fingerprint
-leaks around them.
+AIRecon is a unified recon platform for the OffSec OSAI (AI Red Teamer)
+exam. It sweeps a target the way
+[AutoRecon](https://github.com/Tib3rius/AutoRecon) does for the OSCP —
+port scan, identify services, then fan out matched service-scan plugins —
+but every plugin is written to find the AI-native attack surfaces that
+classic pentest tooling has no idea exist: LLM chat APIs, embedded
+inference servers, MCP tool servers, A2A agent cards, RAG indexes, and
+the model-fingerprint leaks around them. On top of the scan it builds a
+persistent engagement evidence graph with triage, coverage verification,
+and an Obsidian workspace — and every result, native or adapter-driven,
+lands in the same normalized evidence schema. The core is deterministic
+Python and never requires an LLM.
 
-No `nmap`, no `nikto`, no `gobuster` — just asyncio sockets and `httpx`.
-That means one `pip install` and it runs identically on Windows, Linux, and
-macOS. There is nothing to compile, nothing to apt-install, nothing to pay
-for.
+The core needs no `nmap`, no `nikto`, no `gobuster` — just asyncio
+sockets and `httpx`. One `pip install` and it runs identically on
+Windows, Linux, and macOS. Mature external tooling (garak, Promptfoo,
+PyRIT, Schemathesis, MCP Inspector, ModelScan) is supported through
+opt-in subprocess adapters: when the tool is present the adapter drives
+it and normalizes the results; when it is absent the run records an
+honest skipped row and the native floor still works.
 
 ---
 
@@ -68,7 +76,28 @@ fingerprints them, and writes a per-target report mapped to the
 - **Tag-based OPSEC.** Every active probe is tagged `active`; one flag
   (`--exclude-tags active`) keeps the whole run passive.
 - **Framework-mapped findings.** Every finding carries an
-  OWASP / ATLAS / Kill-Chain mapping and a manual-follow-up command.
+  OWASP / ATLAS / Kill-Chain mapping and a manual-follow-up command;
+  prompt-injection findings are additionally classified against the
+  Arcanum Prompt Injection Taxonomy (PITAX).
+- **Persistent engagement evidence graph.** Every target, service,
+  finding, and artifact becomes a graph entity with provenance,
+  timestamps, and an observed-vs-inferred distinction; cross-host
+  relationships link the engagement together.
+- **Evidence triage, coverage verification, and an Obsidian workspace.**
+  Findings are triaged with confidence tracking, coverage is verified
+  against ground truth, and the whole graph exports as an Obsidian vault
+  with wikilinked per-entity notes.
+- **Opt-in tool adapters.** garak, Promptfoo, PyRIT, Schemathesis, MCP
+  Inspector, and ModelScan integrate as subprocess adapters behind
+  explicit tags; one capability, one owning plugin, no duplicate
+  testing.
+- **Authorized-scope and budget enforcement.** An optional scope file
+  pins the engagement's authorized targets; per-target request budgets
+  are core-enforced at the HTTP choke point.
+- **No LLM anywhere in the core.** Every capability is deterministic
+  Python or a local subprocess adapter — proven by an acceptance test
+  that runs the full default profile with every LLM credential
+  scrubbed.
 - **Per-target Markdown reports** with findings, services, and manual
   enumeration commands suggested by the plugins that ran.
 
@@ -87,8 +116,13 @@ cd AIRecon
 pip install -e .
 ```
 
-Python 3.10+ is required. The only runtime dependency is
-[`httpx`](https://www.python-httpx.org/).
+Python 3.10+ is required. The only core runtime dependency is
+[`httpx`](https://www.python-httpx.org/). The optional `graph` extra
+(`pip install "airecon[graph]"`) adds the NetworkX substrate for the
+engagement evidence graph; without it the graph falls back to the native
+in-process model. Adapter tools (garak, Promptfoo, PyRIT, Schemathesis,
+MCP Inspector, ModelScan) are never installed for you — install the ones
+you want and AIRecon will detect and drive them.
 
 ## Quick start
 
@@ -113,11 +147,18 @@ Output layout:
 
 ```
 results/
-└── 10.10.10.10/
-    ├── report.md         # per-target markdown report
-    ├── findings.json     # machine-readable findings + mappings
-    ├── scans/            # raw per-plugin evidence (HTTP bodies, banners, etc.)
-    └── manual.txt        # suggested manual-follow-up commands
+├── 10.10.10.10/
+│   ├── report.md         # per-target markdown report
+│   ├── findings.json     # machine-readable findings + mappings
+│   ├── scans/            # raw per-plugin evidence (HTTP bodies, banners, etc.)
+│   └── manual.txt        # suggested manual-follow-up commands
+└── _engagement/          # engagement-wide evidence index
+    ├── entities.jsonl    # graph entities (hosts, services, findings, artifacts)
+    ├── relationships.jsonl
+    ├── execution.jsonl   # honest per-plugin execution history
+    ├── triage.json       # triaged findings with confidence tracking
+    ├── coverage.json     # coverage vs ground truth
+    └── vault/            # Obsidian workspace: wikilinked per-entity notes
 ```
 
 A trimmed report looks like:
@@ -180,6 +221,11 @@ A trimmed report looks like:
    ATLAS / Kill Chain, and written as Markdown + JSON.
 
 ## Plugins
+
+The table below is a sample of the native AI-surface plugins; the full
+inventory (70 plugins, including the complete AutoRecon-parity
+traditional set) ships in
+[`airecon/default-plugins/`](airecon/default-plugins/).
 
 | Plugin | Mode | What it does |
 |---|---|---|
@@ -321,12 +367,12 @@ Classes declare a `tags` tuple so `--tags` / `--exclude-tags` work.
 |---|---|---|
 | Target exam | OSCP | OSAI |
 | Architecture | Port scan → service scan plugins | Port scan → service scan plugins |
-| External tools | `nmap`, `nikto`, `gobuster`, `enum4linux`, `smbclient`, `whatweb`, ... | None (pure Python + `httpx`) |
+| External tools | `nmap`, `nikto`, `gobuster`, `enum4linux`, `smbclient`, `whatweb`, ... | None required (pure Python + `httpx` core); opt-in adapters for garak, Promptfoo, PyRIT, Schemathesis, MCP Inspector, ModelScan |
 | Platform | Linux (Kali) in practice | Windows, Linux, macOS |
 | Install | apt/package + system tools | `pipx install git+...` |
 | Service surface | SMB, SNMP, FTP, HTTP, SSH, DNS, Kerberos, RDP, etc. | HTTP/HTTPS plus AI-stack identification (Ollama, vLLM, TGI, Triton, Gradio, Jupyter, MCP, A2A, OpenAI-compat) |
 | Finding model | Free-form tool output | Structured `Finding` with OWASP LLM / ATLAS / Kill-Chain mapping |
-| Report | Markdown + raw tool logs | Markdown + `findings.json` + `manual.txt` + raw evidence |
+| Report | Markdown + raw tool logs | Markdown + `findings.json` + `manual.txt` + raw evidence + engagement evidence graph, triage, coverage, Obsidian vault |
 | Default posture | Noisy, scans everything | `safe` by default; one flag (`--exclude-tags active`) kills every active probe |
 
 ## Disclaimer
@@ -335,11 +381,15 @@ AIRecon is for **authorized security assessments only** — your own
 systems, your OSAI lab, or a target where you have explicit, written
 permission.
 
-AIRecon is a **reconnaissance** tool. It fingerprints and enumerates. It
-does **not** jailbreak models, attempt prompt injection, exfiltrate data,
-or run "attack" prompts. Manual follow-up is still the operator's job; the
-`manual.txt` file is a starting point, not a substitute for actually
-reading, thinking, and manually enumerating what AIRecon found.
+The AIRecon core is a **reconnaissance** tool: it fingerprints and
+enumerates, and by default it does **not** jailbreak models, attempt
+prompt injection, exfiltrate data, or run "attack" prompts. The opt-in
+red-team adapters (garak, Promptfoo, PyRIT) change that posture — they
+exist to run attack probes, they are selected explicitly by tag, they
+run only within the authorized scope file, and they are bounded by
+per-target request budgets. Manual follow-up is still the operator's
+job; the `manual.txt` file is a starting point, not a substitute for
+actually reading, thinking, and manually enumerating what AIRecon found.
 
 The OSAI-style surfaces AIRecon finds (MCP tool servers, A2A agent cards,
 exposed inference servers, leaked model configs) are high-impact
