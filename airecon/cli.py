@@ -10,7 +10,7 @@ import sys
 
 from pathlib import Path
 
-from . import __version__
+from . import __version__, workflow
 from .config import load_config
 from .engine import Engine
 from .plugins import PortScan, Report, ServiceScan, parse_tag_groups
@@ -120,6 +120,12 @@ def build_parser():
                         help="Overall per-target timeout; 0 disables (default: disabled)")
     parser.add_argument("--resume", action="store_true",
                         help="Incremental mode: reuse plugin runs that completed OK in a prior run against the same output directory, and rebuild engagement context from existing artifacts")
+    parser.add_argument("--review-followup", default=None, metavar="ID",
+                        help="Record an operator decision against one follow-up queue entry in the output directory's engagement index, then exit (requires --decision)")
+    parser.add_argument("--decision", default=None, metavar="TEXT",
+                        help="Operator decision recorded with --review-followup")
+    parser.add_argument("--note", default="", metavar="TEXT",
+                        help="Optional note recorded with --review-followup")
     parser.add_argument("-v", "--verbose", action="count", default=0,
                         help="Verbosity (-v: info, -vv: debug)")
     parser.add_argument("--version", action="version", version=f"airecon {__version__}")
@@ -198,6 +204,19 @@ def main(argv=None):
 
     if args.list_plugins:
         return _list_plugins(args.plugins_dir)
+    if args.review_followup is not None:
+        if args.decision is None:
+            parser.error("--review-followup requires --decision")
+        engagement_dir = os.path.join(args.output, "_engagement")
+        record = workflow.review_followup(
+            engagement_dir, args.review_followup,
+            args.decision, args.note)
+        if record is None:
+            print(f"no follow-up {args.review_followup!r} in "
+                  f"{engagement_dir}/")
+            return 1
+        print(f"follow-up {record['id']} reviewed: {record['decision']}")
+        return 0
     if not args.targets and not args.target_file:
         parser.error("the following arguments are required: targets "
                      "(or use --target-file)")

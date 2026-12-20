@@ -14,6 +14,8 @@ from pathlib import Path
 INDEX_NOTE = "_engagement-index.md"
 TRIAGE_NOTE = "_engagement-triage.md"
 COVERAGE_NOTE = "_engagement-coverage.md"
+WORKFLOW_NOTE = "_engagement-workflow.md"
+FOLLOWUP_NOTE = "_engagement-followups.md"
 
 
 def _links(index, rec):
@@ -27,6 +29,12 @@ def _links(index, rec):
                 f"{link['type']} ({link['basis']})")
         (out if link["direction"] == "out" else inc).append(line)
     return out, inc
+
+
+def _host_link(index, address):
+    """Wikilink id for a host entity, or the raw address."""
+    rec = index.entities.get(index.entity_id("host", address))
+    return rec["wikilink_id"] if rec else address
 
 
 def _entity_note(index, rec):
@@ -166,13 +174,88 @@ def _coverage_note(index, records):
     return "\n".join(lines)
 
 
-def export_vault(index, out_dir, triage=None, coverage=None):
+def _workflow_note(index, records):
+    """Workflow DAG note: every task node with its derived status and
+    the attempts behind it, wikilinking affected hosts."""
+    lines = [
+        "# AIRecon engagement workflow",
+        "",
+        "Task stages and dependencies of the engagement, with status",
+        "derived from the append-only execution history — never from",
+        "plugin self-reports. Anything not completed is incomplete",
+        "coverage and feeds the follow-up queue.",
+        "",
+    ]
+    incomplete = [n for n in records["nodes"]
+                  if n["status"] != "completed"]
+    if not incomplete:
+        lines.append("No incomplete tasks.")
+        lines.append("")
+        return "\n".join(lines)
+    for node in incomplete:
+        if node["target"] == "engagement":
+            header = "## engagement"
+        else:
+            header = f"## [[{_host_link(index, node['target'])}]]"
+        lines += [header, ""]
+        detail = f" ({node['detail']})" if node["detail"] else ""
+        lines.append(f"- {node['kind']}{detail} — {node['status']}")
+        if node["depends_on"]:
+            lines.append(f"- depends on: {', '.join(node['depends_on'])}")
+        for attempt in node["attempts"]:
+            entry = f"  - [{attempt['status']}] {attempt['plugin']}"
+            if attempt["summary"]:
+                entry += f" — {attempt['summary']}"
+            lines.append(entry)
+        lines.append("")
+    return "\n".join(lines)
+
+
+def _followup_note(index, records):
+    """Operator follow-up queue with persistent review state."""
+    lines = [
+        "# AIRecon engagement follow-ups",
+        "",
+        "Operator review queue: incomplete workflow tasks and triage",
+        "issues below confirmed confidence. Review decisions persist",
+        "across runs; an operator works this queue, not a report.",
+        "",
+    ]
+    if not records:
+        lines.append("Follow-up queue is empty.")
+        lines.append("")
+        return "\n".join(lines)
+    for rec in records:
+        lines += [
+            f"## {rec['id']} — {rec['state']}",
+            "",
+            f"- kind: {rec['kind']}",
+            f"- target: [[{_host_link(index, rec['target'])}]]",
+            f"- detail: {rec['detail']}",
+            f"- rationale: {rec['rationale']}",
+        ]
+        if rec["references"]:
+            lines.append(
+                f"- references: {', '.join(rec['references'])}")
+        if rec["state"] == "reviewed":
+            lines += [
+                f"- decision: {rec['decision']}",
+                f"- note: {rec['note']}",
+            ]
+        lines.append("")
+    return "\n".join(lines)
+
+
+def export_vault(index, out_dir, triage=None, coverage=None,
+                 workflow=None, followups=None):
     """Write one note per entity plus an engagement index note.
 
     ``triage`` (ranked issue records from ``airecon.triage``) adds the
     engagement triage note with wikilinks to every affected entity.
     ``coverage`` (from ``airecon.coverage``) adds the engagement
-    coverage note with the explicit gap list.
+    coverage note with the explicit gap list. ``workflow`` (from
+    ``airecon.workflow``) adds the workflow DAG note and ``followups``
+    the operator review queue note.
 
     Returns the list of written paths.
     """
@@ -196,4 +279,14 @@ def export_vault(index, out_dir, triage=None, coverage=None):
         coverage_path.write_text(
             _coverage_note(index, coverage), encoding="utf-8")
         written.append(coverage_path)
+    if workflow is not None:
+        workflow_path = out / WORKFLOW_NOTE
+        workflow_path.write_text(
+            _workflow_note(index, workflow), encoding="utf-8")
+        written.append(workflow_path)
+    if followups is not None:
+        followup_path = out / FOLLOWUP_NOTE
+        followup_path.write_text(
+            _followup_note(index, followups), encoding="utf-8")
+        written.append(followup_path)
     return written

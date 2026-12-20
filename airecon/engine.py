@@ -19,7 +19,7 @@ from pathlib import Path
 import httpx
 
 from . import __version__
-from . import coverage, evidence, triage
+from . import coverage, evidence, triage, workflow
 from .evidence import INFERRED, OBSERVED, EvidenceIndex
 from .net import grab_banner, tcp_connect_scan, udp_scan
 from .nmap_refine import refine_services
@@ -279,14 +279,29 @@ class Engine:
                     self.targets, self.index)
                 coverage.write_coverage(
                     coverage_records, self.index.dir)
+                workflow_records = workflow.build_workflow(
+                    self.targets, self.index)
+                workflow.write_workflow(
+                    workflow_records, self.index.dir)
+                followup_records = workflow.build_followups(
+                    workflow_records, triage_records,
+                    prior=workflow.load_followups(self.index.dir))
+                workflow.write_followups(
+                    followup_records, self.index.dir)
                 export_vault(
                     self.index, self.index.dir / "vault",
-                    triage=triage_records, coverage=coverage_records)
+                    triage=triage_records, coverage=coverage_records,
+                    workflow=workflow_records,
+                    followups=followup_records)
                 log.info("Engagement evidence index: %s", self.index.summary())
                 log.info("Engagement triage: %s",
                          triage.summarize(triage_records))
                 log.info("Engagement coverage: %s",
                          coverage.summarize(coverage_records))
+                log.info("Engagement workflow: %s",
+                         workflow.summarize(workflow_records))
+                log.info("Engagement follow-ups: %s",
+                         workflow.summarize_followups(followup_records))
             except Exception as e:
                 log.warning("Failed to persist engagement evidence index: %s", e)
             await self.client.aclose()

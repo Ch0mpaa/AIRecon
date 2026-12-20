@@ -386,7 +386,25 @@ _errors.log, _manual_commands.txt, _patterns.log) in P2, keeping AIRecon additio
   engagement index and prior findings, reuses plugin executions that completed OK
   against the same service in an earlier run, and rebuilds triage/coverage from the
   full engagement history.
-- **P4-P6:** recon graph, workflow DAG, harness interoperability (per master spec).
+- **P4:** recon graph + Obsidian vault export (DONE) — engagement entities, relations,
+  and findings export as a vault of Markdown notes with `[[wikilinks]]` (see decision
+  point 5); triage and coverage notes added in P3.
+- **P5:** workflow DAG (DONE) — every run rebuilds a task DAG from targets and the
+  execution history alone (never plugin self-reports): portscan, service-recon,
+  target-recon, and engagement-report nodes with dependencies mirroring the engine's
+  phase order. Node status is derived from recorded attempts only: `completed`
+  (all attempts ok/reused/completed), `incomplete` (mixed good and bad attempts),
+  `failed`, `skipped`, `pending` (never attempted), `blocked` (pending behind a
+  dependency that did not complete), `abandoned` (target timeout). The DAG persists
+  as `_engagement/workflow.json` plus a vault workflow note listing every incomplete
+  node, its dependencies, and per-attempt outcomes. Incomplete nodes and triage
+  issues below `confirmed` confidence feed an operator follow-up queue
+  (`_engagement/followups.json` + vault note) with stable hash ids; operator
+  decisions are recorded via `airecon --review-followup ID --decision TEXT [--note T]`
+  and survive queue rebuilds and `--resume` runs.
+- **P6:** harness interoperability (per master spec) — expose graph/coverage/evidence
+  to S.L.A.B., OMP, Claude Code, DSH; simultaneous manual observations + background
+  ingestion. NOT STARTED.
 
 Parity claims are only made per-section once the corresponding tests pass (master spec,
 Phase 7). This matrix is the ground-truth checklist for those tests.
