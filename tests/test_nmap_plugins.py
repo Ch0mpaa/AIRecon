@@ -44,7 +44,7 @@ def loaded(tmp_path_factory):
     targets = parse_targets(["127.0.0.1"],
                             results_dir=str(root / "results"))
     engine = Engine(targets, config=CONFIG)
-    assert engine.load_plugins() == 62
+    assert engine.load_plugins() == 63
     return engine
 
 
@@ -257,7 +257,7 @@ def test_engine_skips_nmap_plugins_when_binary_missing(
     engine = Engine(targets, config=CONFIG,
                     force_services={("tcp", 8080): "http"},
                     only_plugins=["Nmap HTTP"])
-    assert engine.load_plugins() == 62
+    assert engine.load_plugins() == 63
     asyncio.run(engine.run())
     records = [
         json.loads(line)

@@ -13,7 +13,7 @@ from pathlib import Path
 from . import __version__
 from .config import load_config
 from .engine import Engine
-from .plugins import PortScan, ServiceScan, parse_tag_groups
+from .plugins import PortScan, Report, ServiceScan, parse_tag_groups
 from .targets import parse_targets
 
 # Built-in profiles; config [profiles.<name>] may define more (tags and
@@ -171,9 +171,15 @@ def _list_plugins(extra_dirs=()):
     count = engine.load_plugins(extra_dirs)
     print(f"{count} plugins available:")
     print()
+    def _kind(p):
+        if isinstance(p, PortScan):
+            return "port scan"
+        if isinstance(p, Report):
+            return "report"
+        return "service scan"
+
     rows = sorted(
-        (("port scan" if isinstance(p, PortScan) else "service scan", p)
-         for p in engine.plugins),
+        ((_kind(p), p) for p in engine.plugins),
         key=lambda row: (row[0], row[1].name.lower()),
     )
     for kind, plugin in rows:

@@ -119,7 +119,7 @@ def test_cross_host_index_from_independent_fixture(
     targets = parse_targets(["127.0.0.2", "127.0.0.3"],
                             results_dir=str(results))
     engine = Engine(targets, config=CONFIG)
-    assert engine.load_plugins() == 62
+    assert engine.load_plugins() == 63
     asyncio.run(engine.run())
 
     # reload the persisted index exactly as a later session would
@@ -158,14 +158,19 @@ def test_cross_host_index_from_independent_fixture(
     # status and duration. Default selection runs both portscan plugins
     # (TCP + UDP), all 11 service plugins, the Nmap HTTP plugin (recorded
     # as skipped: nmap is not required for the pure-Python core), and the
-    # target-recon summary per host.
-    assert len(idx.execution) == 30  # (2 portscan + 12 service + 1 target) x 2
+    # target-recon summary per host. The end-of-run Reporting (Markdown)
+    # plugin adds exactly one engagement-level record for the whole run.
+    assert len(idx.execution) == 31  # (2 portscan + 12 service + 1 target) x 2 + 1 report
     assert all(r["status"] in VALID_STATUSES for r in idx.execution)
     by_target = {}
     for r in idx.execution:
         by_target.setdefault(r["target"], []).append(r)
-    assert set(by_target) == {"127.0.0.2", "127.0.0.3"}
+    assert set(by_target) == {"127.0.0.2", "127.0.0.3", "engagement"}
+    assert len(by_target["engagement"]) == 1
+    assert by_target["engagement"][0]["plugin"] == "Reporting (Markdown)"
     for addr, recs in by_target.items():
+        if addr == "engagement":
+            continue
         assert len(recs) == 15
         service_recs = [r for r in recs if r["service"]]
         assert len(service_recs) == 12  # 11 executed + 1 nmap skip

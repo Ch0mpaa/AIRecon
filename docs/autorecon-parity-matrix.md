@@ -84,7 +84,7 @@ below carries an explicit disposition — nothing is silently omitted.
 
 | Capability | Upstream (evidence) | AIRecon v0.1.0 | Disposition / plan |
 |---|---|---|---|
-| Plugin types | PortScan / ServiceScan / Report (`plugins.py:133-186`) | PortScan / ServiceScan only | PARTIAL — Report type PLANNED (P2) |
+| Plugin types | PortScan / ServiceScan / Report (`plugins.py:133-186`) | PortScan / ServiceScan / Report (`plugins.py:189-202`) | PARITY — Report plugins run once over all targets at end of run; per-target reporting stays with the engine's own `report.md` (upstream fires per target too) |
 | Python-class plugin files, slug, tags, priority, disabled | `plugins.py:15-30`, registration checks `plugins.py:301-355` | Python-class plugins, slug, tags; no priority/disabled/description | PARTIAL (P2) |
 | Matcher semantics | A plugin matches a service if ANY of its matcher entries matches (`main.py:655-670`) | ALL matchers must match | **Semantic bug vs baseline** — fix to OR-across-entries with AND inside an entry (P2) |
 | `match_service_name` + negative match | `plugins.py:150-170` | Present (negative too) | PARITY |
@@ -215,7 +215,7 @@ Disposition: PARITY (retained); P2 adds fixture-based validation for every one o
 
 | Plugin | Upstream output | Disposition |
 |---|---|---|
-| reporting-markdown | Aggregated `report.md` per target embedding every command + captured output | PLANNED (P2) — Report plugin type + aggregation |
+| reporting-markdown | Aggregated `report.md` per target embedding every command + captured output | ADAPTED (P2 done) — `Reporting (Markdown)` writes a cross-target engagement report (service inventory, findings by severity, recon-graph relationships, coverage stats) only when >1 target, upstream parity; per-target command/output dumps live in each target's `scans/` tree |
 | reporting-cherrytree | `report.xml.ctd` CherryTree hierarchy | DIFFERENT — not planned; JSON/Markdown/graph exports supersede it (P4 graph) |
 
 ## D. Tool integrations

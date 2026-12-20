@@ -23,7 +23,7 @@ from . import __version__
 from .evidence import INFERRED, OBSERVED, EvidenceIndex
 from .net import grab_banner, tcp_connect_scan, udp_scan
 from .nmap_refine import refine_services
-from .plugins import Plugin, PortScan, ServiceScan
+from .plugins import Plugin, PortScan, Report, ServiceScan
 from .reports import generate_report
 from .targets import Target
 from .vault import export_vault
@@ -184,9 +184,10 @@ class Engine:
                 for obj in vars(mod).values():
                     if (
                         isinstance(obj, type)
-                        and issubclass(obj, (PortScan, ServiceScan))
+                        and issubclass(obj, (PortScan, ServiceScan, Report))
                         and obj is not PortScan
                         and obj is not ServiceScan
+                        and obj is not Report
                         and obj.__module__ == mod.__name__
                     ):
                         self.plugins.append(obj())
@@ -262,6 +263,7 @@ class Engine:
             try:
                 self._extract_cross_references()
                 self._infer_dependencies()
+                await self._run_report_plugins()
                 self.index.persist()
                 export_vault(self.index, self.index.dir / "vault")
                 log.info("Engagement evidence index: %s", self.index.summary())
@@ -269,6 +271,40 @@ class Engine:
                 log.warning("Failed to persist engagement evidence index: %s", e)
             await self.client.aclose()
             await self.probe_client.aclose()
+
+    async def _run_report_plugins(self):
+        """Invoke selected Report plugins once, after all targets are done.
+
+        Upstream AutoRecon parity: the combined end-of-run reporting pass.
+        Upstream also fires report plugins per target at completion;
+        AIRecon's per-target report.md (written by the engine itself)
+        covers that case, so report plugins see the full target list
+        exactly once, after cross-reference extraction and dependency
+        inference. Every invocation is recorded in the execution log.
+        """
+        for plugin in self.selected_plugins(Report):
+            if type(plugin).run is Report.run:
+                continue  # base class: writes nothing
+            ps = time.time()
+            status, summary = "ok", f"{len(self.targets)} targets"
+            try:
+                await asyncio.wait_for(
+                    plugin.run(self.targets),
+                    timeout=self.timeout or None)
+            except asyncio.TimeoutError:
+                status = "timeout"
+                summary = f"timed out after {self.timeout}s"
+            except Exception as e:
+                status = "failed"
+                summary = str(e)
+                log.warning("[Report %s] failed: %s", plugin.name, e)
+            if status != "ok":
+                log.warning("[Report %s] %s", plugin.name, summary)
+            else:
+                log.info("[Report %s] completed (%s)", plugin.name, summary)
+            self.index.record_execution(
+                "engagement", plugin.name, None, status,
+                time.time() - ps, summary)
 
     # ------------------------------------------------------ evidence index
     def _index_service(self, host_id, service):

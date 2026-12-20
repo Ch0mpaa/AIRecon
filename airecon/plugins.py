@@ -187,6 +187,22 @@ class ServiceScan(Plugin):
         """
 
 
+class Report(Plugin):
+    """Runs once after every target has been processed.
+
+    Unlike the other plugin types, ``run(targets)`` receives the full list
+    of targets so a report plugin can aggregate engagement-level results
+    (upstream AutoRecon parity: upstream's reporting-markdown plugin writes
+    a combined report when more than one target was scanned). The engine
+    also writes a per-target ``report.md`` itself, so report plugins only
+    need to cover the cross-target aggregate. The base implementation
+    writes nothing.
+    """
+
+    async def run(self, targets):
+        raise NotImplementedError
+
+
 def parse_tag_groups(spec):
     """Parse an upstream-style tag spec ``"a+b,c"`` into tag groups.
 
