@@ -88,7 +88,7 @@ def test_mid_run_observation_merged_once(tmp_path, monkeypatch):
             only_plugins=["AI Header Fingerprint"],
             force_services={("tcp", server.port): "http"},
         )
-        assert engine.load_plugins() == 66
+        assert engine.load_plugins() == 67
         asyncio.run(engine.run())
 
     try:

@@ -217,7 +217,7 @@ def test_fuzz_engine_end_to_end(tmp_path):
             only_plugins=["Controlled Fuzz (HTTP)"],
             force_services={("tcp", server.port): "http"},
         )
-        assert engine.load_plugins() == 66
+        assert engine.load_plugins() == 67
         asyncio.run(engine.run())
     finally:
         server.stop()

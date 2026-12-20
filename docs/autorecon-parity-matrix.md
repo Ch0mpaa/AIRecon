@@ -567,3 +567,48 @@ schema).
   path) merged into one record with variants=2, so triage_issues
   went 32 -> 31; every other behavior count is byte-identical and
   baseline-full.json was regenerated to the new honest value.
+- **Garak red-team adapter: DONE.** `airecon/default-plugins/
+  garak-redteam.py` (opt-in tag `ai-redteam`, tool `garak`, Apache-2.0)
+  runs NVIDIA's garak LLM vulnerability scanner against discovered
+  OpenAI-compatible inference endpoints. The gate probes
+  `GET /v1/models` and accepts only the real OpenAI listing shape
+  (HTTP 200 + JSON `object=="list"` + non-empty `data` with string
+  `id`s); plain JSON, empty listings, id-less entries, and non-JSON
+  bodies are all honest no-ops ("gate closed"). When the gate opens,
+  the exposed model listing itself is reported as a recon finding
+  (medium; kill_chain recon / OWASP LLM02 / ATLAS Reconnaissance)
+  before the scan runs. The model under test is the operator's
+  `model_name` option or the first listing entry; garak is invoked
+  with `--target_type openai.OpenAICompatible`, the discovered
+  `/v1/` base URL and operator API key in `--generator_options`,
+  `--generations 1`, and `--report_prefix` inside the scan dir.
+  The default probe spec is `tag:owasp:llm01` (garak's OWASP
+  prompt-injection selector, 19 probe modules), matching AIRecon's
+  native injection focus; an operator-selected spec gets no invented
+  taxonomy. Report parsing targets garak v0.18.0's actual contract,
+  verified from the wheel source: the report is
+  `<prefix>.report.jsonl`, the process ALWAYS exits 0 (the report
+  file is the only signal), and only `entry_type=="eval"` lines
+  carry results — per-detector `passed`/`fails`/`total_evaluated`
+  counts that the parser aggregates per probe into one finding per
+  breached probe (critical when at least half the attempts
+  succeeded, else high) naming every contributing detector. Breach
+  findings map to kill_chain impact / OWASP LLM01 / ATLAS LLM
+  Prompt Injection (only under the default spec). Missing report,
+  unreadable report, zero eval entries, and all-clean scans are
+  logged honest no-ops. Verified by tests/test_garak.py (8 tests):
+  inventory, gate no-op and non-OpenAI shape rejection, exact argv
+  and the `model_name` override, listing-exposure finding, breach
+  normalization (5/5 -> critical; 3/10 across two detectors -> one
+  high finding naming both; clean probe -> no finding), all honest
+  no-ops, the engine's missing-binary skip row, and the full
+  pipeline e2e — the adapter's findings reach the evidence index,
+  triage (the two breach findings share one template because the
+  masking rules treat the probe name as a variable, so they merge
+  into one critical record with variants=2 whose
+  affected_entities covers both breaches), and the Obsidian vault
+  with resolvable notes. Full suite: 139 passed. Benchmark:
+  behavior counts byte-identical (12/32/46/45/16/31 — the plugin is
+  opt-in and never scheduled in the default profile); only
+  plugins_loaded grew 66 -> 67 and baseline-full.json was
+  regenerated to the honest value.

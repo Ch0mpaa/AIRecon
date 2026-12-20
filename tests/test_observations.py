@@ -150,7 +150,7 @@ def test_engine_merges_observations_e2e(tmp_path, capsys):
             only_plugins=["AI Header Fingerprint"],
             force_services={("tcp", server.port): "http"},
         )
-        assert engine.load_plugins() == 66
+        assert engine.load_plugins() == 67
         asyncio.run(engine.run())
 
         # the operator records an observation between runs, via the CLI

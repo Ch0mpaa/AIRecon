@@ -42,7 +42,7 @@ def _run_engine(tmp_path, forced=None, config=None):
     engine = Engine(targets, config=config or CONFIG,
                     force_services=forced or FORCED,
                     only_plugins=["nonexistent"])
-    assert engine.load_plugins() == 66
+    assert engine.load_plugins() == 67
     asyncio.run(engine.run())
     return (tmp_path / "results" / "127.0.0.1" / "scans"
             / "_manual_commands.txt").read_text(encoding="utf-8")
