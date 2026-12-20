@@ -22,7 +22,7 @@ def test_benchmark_harness_scaled_down():
     assert len(document["runs"]) == 1
 
     run = document["runs"][0]
-    assert run["plugins_loaded"] == 67
+    assert run["plugins_loaded"] == 68
     assert run["wall_seconds"] > 0
     assert run["service_scan_seconds"] > 0
     # the single selected plugin ran against the mock server's port

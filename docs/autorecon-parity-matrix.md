@@ -612,3 +612,61 @@ schema).
   opt-in and never scheduled in the default profile); only
   plugins_loaded grew 66 -> 67 and baseline-full.json was
   regenerated to the honest value.
+
+### Promptfoo adapter: DONE
+
+`airecon/default-plugins/promptfoo-redteam.py` — opt-in
+(`ai-redteam` tag) external adapter around promptfoo (MIT), the second
+AI red-team adapter after garak. Two-step contract, verified from
+promptfoo's own source (`src/redteam/shared.ts`,
+`src/redteam/commands/generate.ts`, `src/main.ts`): `redteam run`
+feeds one `-o` path to BOTH generation and evaluation, so the adapter
+overrides the single-command base flow and drives `npx --yes
+promptfoo redteam generate` (materializes the test set from the plugin
+ids) and then `redteam eval -c <tests> -o <results.json> --no-cache
+--no-share --no-progress-bar` — `--no-share` keeps results on the
+host, no env-var workaround needed. Each step gets its own wall-clock
+budget; the operator config, generated test set, results file, and
+both raw subprocess logs are archived as per-service artifacts. The
+discovery gate reuses garak's `/v1/models` probe (OpenAI-shaped
+listing only) and adds a second mandatory condition: the operator must
+set `grader_model` to a model the endpoint itself serves — promptfoo
+needs inference to grade, so grading runs self-hosted on the same
+discovered endpoint via `redteam.provider` and nothing is sent to
+Promptfoo's cloud or OpenAI. No listing, no grader model, an unserved
+grader or target model, no plugin ids, or missing PyYAML each close
+the gate with a specific log line and zero findings; a closed gate
+reports nothing (the listing exposure is reported only when the gate
+fully opens, since garak and the native plugins already cover that
+exposure when they run). The default plugin set is the pre-compiled
+static datasets `cyberseceval,pliny` (prompt injection and jailbreaks)
+— dataset plugins materialize locally, unlike promptfoo's
+cloud-generation plugins; delivery is `basic` only (no adaptive
+multi-turn strategies); both are operator options. The parser targets
+the results file as the only reliable signal (promptfoo's exit codes
+are not a verdict) and aggregates per-row grader verdicts by
+`metadata.pluginId`: a row is a breach only when the grader reached an
+explicit failing verdict (`gradingResult.pass == false`); rows where
+grading never completed are logged as ungraded and never reported.
+One finding per breached plugin — critical when at least half the
+graded tests breached, else high. Breaches under the default dataset
+ids map to kill_chain impact / OWASP LLM01 / ATLAS LLM Prompt
+Injection; any other plugin id gets the impact entry only (no invented
+taxonomy). Missing/unparsable results, nothing graded, and all-clean
+scans are logged honest no-ops. Verified by tests/test_promptfoo.py
+(9 tests): inventory, gate no-ops (no listing, no grader model,
+unserved grader, unserved target model), non-OpenAI shape rejection,
+exact generate/eval argv, operator-config content (discovered base URL,
+first listed model as target, static datasets, self-hosted grader,
+target-model override), breach normalization (5/5 -> critical, 2/8 ->
+high, clean plugin -> no finding, ungraded row -> logged not
+reported, operator plugin outside the datasets -> impact-only mapping),
+all honest no-ops, the engine's missing-binary skip row
+("missing binary: npx"), and the full pipeline e2e — the adapter's
+findings reach the evidence index, triage, and the Obsidian vault with
+resolvable notes. Unlike garak's dotted probe names, promptfoo's
+single-word dataset ids do not mask to a shared template, so each
+breach is its own triage record at its own severity — asserted as
+such. Full suite: 148 passed. Benchmark: behavior counts
+byte-identical (12/32/46/45/16/31); only plugins_loaded grew
+67 -> 68 and baseline-full.json was regenerated to the honest value.

@@ -137,7 +137,7 @@ def test_engine_tcp_refinement_wins_over_fallback(tmp_path, monkeypatch):
                                 results_dir=str(results))
         engine = Engine(targets, config=CONFIG,
                         only_plugins=["Port Scan (Top TCP Ports)"])
-        assert engine.load_plugins() == 67
+        assert engine.load_plugins() == 68
         await engine.run()
         return targets[0], identify_calls
 
@@ -191,7 +191,7 @@ def test_engine_udp_refinement_wins_over_fallback(tmp_path, monkeypatch):
             config={**CONFIG, "plugins": {
                 "Port Scan (Top UDP Ports)": {"extra_ports": "9998,9999"}}},
             only_plugins=["Port Scan (Top UDP Ports)"])
-        assert engine.load_plugins() == 67
+        assert engine.load_plugins() == 68
         await engine.run()
         return targets[0], classify_calls
 
@@ -239,7 +239,7 @@ def test_engine_falls_back_when_nmap_run_fails(tmp_path, monkeypatch):
                                 results_dir=str(results))
         engine = Engine(targets, config=CONFIG,
                         only_plugins=["Port Scan (Top TCP Ports)"])
-        assert engine.load_plugins() == 67
+        assert engine.load_plugins() == 68
         await engine.run()
         return targets[0], identify_calls
 
@@ -285,7 +285,7 @@ def test_engine_refinement_disabled_by_config(tmp_path, monkeypatch):
             config={**CONFIG, "engine": {
                 **CONFIG["engine"], "nmap_refine": False}},
             only_plugins=["Port Scan (Top TCP Ports)"])
-        assert engine.load_plugins() == 67
+        assert engine.load_plugins() == 68
         await engine.run()
         return targets[0], identify_calls
 

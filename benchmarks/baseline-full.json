@@ -9,11 +9,11 @@
   },
   "runs": [
     {
-      "wall_seconds": 2.268,
-      "service_scan_seconds": 1.438,
+      "wall_seconds": 2.441,
+      "service_scan_seconds": 1.62,
       "report_seconds": 0.0,
       "plugin_calls": 12,
-      "plugins_loaded": 67,
+      "plugins_loaded": 68,
       "findings": 32,
       "entities": 46,
       "relationships": 45,
@@ -21,11 +21,11 @@
       "triage_issues": 31
     },
     {
-      "wall_seconds": 2.074,
-      "service_scan_seconds": 1.346,
+      "wall_seconds": 2.158,
+      "service_scan_seconds": 1.634,
       "report_seconds": 0.0,
       "plugin_calls": 12,
-      "plugins_loaded": 67,
+      "plugins_loaded": 68,
       "findings": 32,
       "entities": 46,
       "relationships": 45,
@@ -33,11 +33,11 @@
       "triage_issues": 31
     },
     {
-      "wall_seconds": 2.076,
-      "service_scan_seconds": 1.318,
+      "wall_seconds": 2.146,
+      "service_scan_seconds": 1.649,
       "report_seconds": 0.0,
       "plugin_calls": 12,
-      "plugins_loaded": 67,
+      "plugins_loaded": 68,
       "findings": 32,
       "entities": 46,
       "relationships": 45,
@@ -46,8 +46,8 @@
     }
   ],
   "summary": {
-    "wall_seconds_mean": 2.139,
-    "wall_seconds_stdev": 0.111,
+    "wall_seconds_mean": 2.248,
+    "wall_seconds_stdev": 0.167,
     "findings": 32,
     "triage_issues": 31
   }
