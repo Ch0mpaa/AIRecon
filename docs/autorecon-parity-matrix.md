@@ -374,7 +374,18 @@ _errors.log, _manual_commands.txt, _patterns.log) in P2, keeping AIRecon additio
   evidence) — ranked by severity/confidence/corroboration, mapped onto the engagement
   entity graph (affected hosts/services/findings plus inferred dependency-chain blast
   radius), and persisted as `_engagement/triage.json` plus a vault triage note that
-  wikilinks every affected entity. Dedup/coverage/incremental processing remain.
+  wikilinks every affected entity.
+  Duplicate detection, coverage validation, and incremental processing are DONE:
+  triage records list every reporting plugin and a duplicate-report count (same issue
+  re-reported on the same host/service by another plugin is a duplicate; the same
+  issue on a second host is corroboration, not a duplicate); every run persists
+  `_engagement/coverage.json` plus a vault coverage note measuring service
+  identification and honest per-status execution accounting, with explicit gap
+  records (unidentified services, failed/timed-out/skipped plugin runs, abandoned
+  targets) — reused prior work is not a gap; and `--resume` (opt-in) reloads the
+  engagement index and prior findings, reuses plugin executions that completed OK
+  against the same service in an earlier run, and rebuilds triage/coverage from the
+  full engagement history.
 - **P4-P6:** recon graph, workflow DAG, harness interoperability (per master spec).
 
 Parity claims are only made per-section once the corresponding tests pass (master spec,

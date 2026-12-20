@@ -155,6 +155,16 @@ class EvidenceIndex:
             "summary": summary,
         })
 
+    def completed_executions(self):
+        """(target, plugin, service) triples already completed OK.
+
+        Includes rows merged from prior runs by :meth:`load`, so resume
+        mode can skip work whose artifacts already exist.
+        """
+        return {
+            (row["target"], row["plugin"], row["service"])
+            for row in self.execution if row["status"] == "ok"}
+
     # ------------------------------------------------------------ backlinks
     def backlinks(self, entity_id):
         """Relationships touching an entity, in both directions."""

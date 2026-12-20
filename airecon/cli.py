@@ -118,6 +118,8 @@ def build_parser():
                         help="Per-plugin-scan timeout (default: 600; config-overridable)")
     parser.add_argument("--target-timeout", type=float, default=None, metavar="SECONDS",
                         help="Overall per-target timeout; 0 disables (default: disabled)")
+    parser.add_argument("--resume", action="store_true",
+                        help="Incremental mode: reuse plugin runs that completed OK in a prior run against the same output directory, and rebuild engagement context from existing artifacts")
     parser.add_argument("-v", "--verbose", action="count", default=0,
                         help="Verbosity (-v: info, -vv: debug)")
     parser.add_argument("--version", action="version", version=f"airecon {__version__}")
@@ -251,6 +253,7 @@ def main(argv=None):
         force_services=force_services,
         only_plugins=_split(args.only_plugins),
         results_dir=args.output,
+        resume=args.resume,
     )
     count = engine.load_plugins(args.plugins_dir)
     print(f"  Loaded {count} plugins.")

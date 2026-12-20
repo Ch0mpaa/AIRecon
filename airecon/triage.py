@@ -112,12 +112,18 @@ def build_triage(targets, index):
         affected = sorted(set(host_ids) | set(service_ids) | set(finding_ids))
         touching = [chain for chain in chains
                     if any(node in affected for node in chain)]
+        per_source = {}
+        for f, address in group:
+            per_source[(address, f.service)] = (
+                per_source.get((address, f.service), 0) + 1)
         records.append({
             "issue": group[0][0].title,
             "severity": SEVERITY_ORDER[severity],
             "confidence": confidence,
             "corroborating_sources": len(
                 {(address, f.service) for f, address in group}),
+            "plugins": sorted({f.plugin for f, _ in group}),
+            "duplicate_reports": sum(n - 1 for n in per_source.values()),
             "targets": addresses,
             "affected_entities": affected,
             "affected_wikilinks": sorted({

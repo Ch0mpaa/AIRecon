@@ -19,7 +19,7 @@ from pathlib import Path
 import httpx
 
 from . import __version__
-from . import evidence, triage
+from . import coverage, evidence, triage
 from .evidence import INFERRED, OBSERVED, EvidenceIndex
 from .net import grab_banner, tcp_connect_scan, udp_scan
 from .nmap_refine import refine_services
@@ -112,8 +112,12 @@ KNOWN_PORTS = {
 class Engine:
     def __init__(self, targets, config=None, verbosity=0, include_groups=None,
                  exclude_groups=None, only_plugins=None, results_dir="results",
-                 timeout=None, target_timeout=None, force_services=None):
+                 timeout=None, target_timeout=None, force_services=None,
+                 resume=False):
         self.targets = targets
+        # Incremental mode: reuse completed work and prior artifacts from
+        # earlier runs against the same results tree.
+        self.resume = bool(resume)
         self.cfg = config or {}
         self.verbosity = verbosity
         engine_cfg = self.cfg.get("engine", {})
@@ -152,6 +156,8 @@ class Engine:
         # under the constructor default.
         index_root = (
             self.targets[0].results_root if self.targets else Path(results_dir))
+        # EvidenceIndex loads any history earlier runs persisted under
+        # this results tree in its constructor (append-only merge).
         self.index = EvidenceIndex(index_root)
         self.plugins = []
         self.client = None
@@ -269,12 +275,18 @@ class Engine:
                     self.targets, self.index)
                 triage.write_triage(
                     triage_records, self.index.dir)
+                coverage_records = coverage.build_coverage(
+                    self.targets, self.index)
+                coverage.write_coverage(
+                    coverage_records, self.index.dir)
                 export_vault(
                     self.index, self.index.dir / "vault",
-                    triage=triage_records)
+                    triage=triage_records, coverage=coverage_records)
                 log.info("Engagement evidence index: %s", self.index.summary())
                 log.info("Engagement triage: %s",
                          triage.summarize(triage_records))
+                log.info("Engagement coverage: %s",
+                         coverage.summarize(coverage_records))
             except Exception as e:
                 log.warning("Failed to persist engagement evidence index: %s", e)
             await self.client.aclose()
@@ -388,6 +400,42 @@ class Engine:
                           f"on {dst_key}"))
 
     # -------------------------------------------------------------- per target
+    @staticmethod
+    def _load_prior_findings(target: Target):
+        """Rehydrate findings persisted by a prior run (resume mode).
+
+        Skipped-in-resume plugins produce no new findings, so the
+        engagement triage and reports must build on the prior artifacts.
+        """
+        from .plugins import Finding
+        path = target.results_dir / "findings.json"
+        if not path.is_file():
+            return 0
+        try:
+            rows = json.loads(path.read_text(encoding="utf-8"))
+        except ValueError:
+            return 0
+        known = {(f.plugin, f.title, f.service) for f in target.findings}
+        added = 0
+        for row in rows:
+            if not isinstance(row, dict):
+                continue
+            key = (row.get("plugin"), row.get("title"), row.get("service"))
+            if key in known:
+                continue
+            target.findings.append(Finding(
+                row.get("plugin") or "unknown",
+                row.get("title") or "unknown finding",
+                severity=row.get("severity") or "info",
+                evidence=row.get("evidence") or "",
+                mapping=row.get("mapping") or {},
+                recommendation=row.get("recommendation") or "",
+                service=row.get("service") or "",
+            ))
+            known.add(key)
+            added += 1
+        return added
+
     async def _recon_target(self, target: Target):
         started = time.time()
         target.results_dir.mkdir(parents=True, exist_ok=True)
@@ -395,6 +443,11 @@ class Engine:
         log.info("Target: %s", target.address)
         target.setup_dirs()
         target.index = self.index
+        if self.resume:
+            reused = self._load_prior_findings(target)
+            if reused:
+                log.info("Resuming %s: %d prior finding(s) reloaded",
+                         target.address, reused)
         host_id = self.index.observe_entity(
             "host", target.address, source="airecon-engine")
 
@@ -662,6 +715,21 @@ class Engine:
                 self.index.record_execution(
                     service.target.address, plugin.name,
                     f"{service.host}:{service.port}", "skipped", None,
+                    summary)
+                return
+            if (self.resume
+                    and (service.target.address, plugin.name,
+                         f"{service.host}:{service.port}")
+                    in self.index.completed_executions()):
+                summary = "completed in a prior run; reused (resume mode)"
+                log.info("[%s] against %s:%d skipped: %s", plugin.name,
+                         service.host, service.port, summary)
+                service.target.log(
+                    f"[{plugin.name}] reused prior run against "
+                    f"{service.host}:{service.port}")
+                self.index.record_execution(
+                    service.target.address, plugin.name,
+                    f"{service.host}:{service.port}", "reused", None,
                     summary)
                 return
             start = time.time()

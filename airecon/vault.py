@@ -13,6 +13,7 @@ from pathlib import Path
 
 INDEX_NOTE = "_engagement-index.md"
 TRIAGE_NOTE = "_engagement-triage.md"
+COVERAGE_NOTE = "_engagement-coverage.md"
 
 
 def _links(index, rec):
@@ -106,6 +107,9 @@ def _triage_note(index, records):
             "",
             f"- rationale: {r['rationale']}",
             f"- corroborating sources: {r['corroborating_sources']}",
+            f"- reported by: {', '.join(r['plugins'])}"
+            + (f" (duplicate reports: {r['duplicate_reports']})"
+               if r.get("duplicate_reports") else ""),
             "- affected:",
         ]
         lines += [f"  - [[{w}]]" for w in r["affected_wikilinks"]]
@@ -122,11 +126,53 @@ def _triage_note(index, records):
     return "\n".join(lines)
 
 
-def export_vault(index, out_dir, triage=None):
+def _coverage_note(index, records):
+    """Coverage note: per-target stats plus the explicit gap list, with
+    wikilinks back into the affected host entities."""
+    lines = [
+        "# AIRecon engagement coverage",
+        "",
+        "Coverage is measured from the append-only execution history and",
+        "indexed services — never from plugin self-reports. Gaps are",
+        "unidentified services and failed, timed-out, or skipped plugin",
+        "executions. Reused rows completed in a prior run (resume mode).",
+        "",
+    ]
+    if not records["gaps"]:
+        lines.append("No coverage gaps.")
+        lines.append("")
+        return "\n".join(lines)
+    for rec in records["targets"]:
+        if not rec["gaps"]:
+            continue
+        host_wikilink = index.entities.get(
+            index.entity_id("host", rec["address"]), {}
+        ).get("wikilink_id", rec["address"])
+        svc = rec["services"]
+        lines += [
+            f"## [[{host_wikilink}]]",
+            "",
+            (f"- services: {svc['identified']}/{svc['total']} identified"
+             + (f"; unidentified: {', '.join(svc['unidentified'])}"
+                if svc["unidentified"] else "")),
+            "- gaps:",
+        ]
+        for gap in rec["gaps"]:
+            entry = f"  - [{gap['kind']}] {gap['detail']}"
+            if gap.get("summary"):
+                entry += f" — {gap['summary']}"
+            lines.append(entry)
+        lines.append("")
+    return "\n".join(lines)
+
+
+def export_vault(index, out_dir, triage=None, coverage=None):
     """Write one note per entity plus an engagement index note.
 
     ``triage`` (ranked issue records from ``airecon.triage``) adds the
     engagement triage note with wikilinks to every affected entity.
+    ``coverage`` (from ``airecon.coverage``) adds the engagement
+    coverage note with the explicit gap list.
 
     Returns the list of written paths.
     """
@@ -145,4 +191,9 @@ def export_vault(index, out_dir, triage=None):
         triage_path.write_text(
             _triage_note(index, triage), encoding="utf-8")
         written.append(triage_path)
+    if coverage is not None:
+        coverage_path = out / COVERAGE_NOTE
+        coverage_path.write_text(
+            _coverage_note(index, coverage), encoding="utf-8")
+        written.append(coverage_path)
     return written
