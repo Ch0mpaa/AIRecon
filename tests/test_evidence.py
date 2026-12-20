@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import shutil
 
 import pytest
 
@@ -103,6 +104,15 @@ def test_index_semantics_and_roundtrip(tmp_path):
 
 def test_cross_host_index_from_independent_fixture(
         mock_host_pair, tmp_path, monkeypatch):
+    # Hermetic ground truth: the execution accounting below is the
+    # engine's documented nmap-absent baseline (the Nmap HTTP plugin
+    # records as skipped), so nmap is masked inside this test
+    # regardless of whether the host has it (audit D-08: the test used
+    # to fail on any host with nmap installed).
+    real_which = shutil.which
+    monkeypatch.setattr(
+        shutil, "which",
+        lambda b: None if b == "nmap" else real_which(b))
     results = tmp_path / "results"
     portal_port = mock_host_pair.portal_port
     backend_port = mock_host_pair.backend_port

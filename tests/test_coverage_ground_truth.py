@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import shutil
 from collections import Counter
 
 from airecon.engine import Engine
@@ -75,6 +76,14 @@ def test_full_target_recall(mock_ai_server, tmp_path, monkeypatch):
 
 
 def test_restricted_target_specificity(tmp_path, monkeypatch):
+    # Hermetic ground truth: the exact finding set below is the
+    # engine's documented nmap-absent baseline, so nmap is masked
+    # inside this test regardless of whether the host has it (audit
+    # D-08: the test used to fail on any host with nmap installed).
+    real_which = shutil.which
+    monkeypatch.setattr(
+        shutil, "which",
+        lambda b: None if b == "nmap" else real_which(b))
     server = MockAIServer(surfaces={"ai-headers"})
     server.start()
     try:
