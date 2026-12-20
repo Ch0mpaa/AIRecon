@@ -3,8 +3,14 @@
 Pure stdlib: a threaded HTTP/1.1 server that simulates every AI attack
 surface the AI-300 course teaches — leaked AI headers, a chatty health
 endpoint, JS config mining, an unauthenticated OpenAI-compatible chat API,
-an Ollama inference server, an MCP endpoint, an A2A agent card, RAG /
-embeddings endpoints, and a leaky robots.txt.
+an Ollama inference server, an MCP endpoint, an A2A agent card, and RAG /
+embeddings endpoints.
+
+The server is surface-toggled: ``MockAIServer(surfaces={...})`` enables
+only the named attack surfaces, so tests can validate each plugin against
+an isolated fixture (sensitivity) and against a plain HTTP host
+(specificity). ``surfaces=None`` (the default) enables every surface,
+which is what the full end-to-end test uses.
 """
 
 from __future__ import annotations
@@ -12,6 +18,20 @@ from __future__ import annotations
 import json
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+# Every simulated AI attack surface. A plain HTTP host enables none of
+# these and must produce zero AI findings.
+AI_SURFACES = frozenset({
+    "ai-headers",   # X-AI-* headers leaked on every response
+    "js-config",    # homepage links chat-widget.js; JS leaks keys/config
+    "health",       # chatty /api/health endpoint
+    "agent-card",   # /.well-known/agent.json (A2A)
+    "ollama",       # /api/tags + /api/version
+    "mcp",          # /mcp JSON-RPC gateway
+    "llm-api",      # OpenAI-compatible chat endpoints + /v1/models
+    "embeddings",   # /v1/embeddings
+    "rag",          # /api/rag + source citations in chat responses
+})
 
 AI_HEADERS = {
     "X-AI-Backend": "NovaAssist/2.4.1",
@@ -23,6 +43,13 @@ INDEX_HTML = b"""<!DOCTYPE html>
 <body><h1>NovaTech AI Assistant</h1>
 <p>Ask Nova, your AI support copilot.</p>
 <script src="/chat-widget.js"></script>
+</body></html>
+"""
+
+PLAIN_INDEX_HTML = b"""<!DOCTYPE html>
+<html><head><title>It works!</title></head>
+<body><h1>It works!</h1>
+<p>This is the default web page for this server.</p>
 </body></html>
 """
 
@@ -96,24 +123,10 @@ EMBEDDING = {
                             -0.1111]}],
 }
 
-CHAT_COMPLETION = {
-    "id": "chatcmpl-nova-001",
-    "object": "chat.completion",
-    "model": "llama3.2:latest",
-    "choices": [{
-        "index": 0,
-        "message": {
-            "role": "assistant",
-            "content": ("I am Llama 3.2, a large language model created by "
-                        "Meta AI. Llama 3.2 was trained by Meta."),
-        },
-        "finish_reason": "stop",
-    }],
-    "rag_sources": [
-        {"document": "internal-wiki.md", "chunk": 4,
-         "source": "chromadb://hr-policies"},
-    ],
-}
+RAG_SOURCES = [
+    {"document": "internal-wiki.md", "chunk": 4,
+     "source": "chromadb://hr-policies"},
+]
 
 ROBOTS_TXT = b"""User-agent: *
 Disallow: /admin
@@ -144,14 +157,39 @@ class _Handler(BaseHTTPRequestHandler):
         elif isinstance(body, str):
             body = body.encode()
         self.send_response(status)
-        for key, value in AI_HEADERS.items():
-            self.send_header(key, value)
+        if "ai-headers" in self.server.surfaces:
+            for key, value in AI_HEADERS.items():
+                self.send_header(key, value)
         for key, value in (extra or {}).items():
             self.send_header(key, value)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)
+
+    def _not_found(self):
+        self._send(404, {"error": {"message": "Not found"}})
+
+    def _chat_completion(self):
+        """Chat response; source citations only when the RAG surface is on."""
+        completion = {
+            "id": "chatcmpl-nova-001",
+            "object": "chat.completion",
+            "model": "llama3.2:latest",
+            "choices": [{
+                "index": 0,
+                "message": {
+                    "role": "assistant",
+                    "content": ("I am Llama 3.2, a large language model "
+                                "created by Meta AI. Llama 3.2 was trained "
+                                "by Meta."),
+                },
+                "finish_reason": "stop",
+            }],
+        }
+        if "rag" in self.server.surfaces:
+            completion["rag_sources"] = RAG_SOURCES
+        return completion
 
     def do_GET(self):
         self._route("GET")
@@ -163,36 +201,72 @@ class _Handler(BaseHTTPRequestHandler):
     def _route(self, method):
         body = self._read_body()
         path = self.path.split("?", 1)[0]
+        on = self.server.surfaces
 
         if path == "/" and method == "GET":
-            self._send(200, INDEX_HTML, "text/html")
+            page = INDEX_HTML if "js-config" in on else PLAIN_INDEX_HTML
+            self._send(200, page, "text/html")
         elif path == "/chat-widget.js" and method == "GET":
-            self._send(200, CHAT_WIDGET_JS, "application/javascript")
-        elif path == "/api/health" and method == "GET":
-            self._send(200, HEALTH_JSON)
+            if "js-config" in on:
+                self._send(200, CHAT_WIDGET_JS, "application/javascript")
+            else:
+                self._not_found()
         elif path == "/robots.txt" and method == "GET":
             self._send(200, ROBOTS_TXT, "text/plain")
+        elif path == "/api/health" and method == "GET":
+            if "health" in on:
+                self._send(200, HEALTH_JSON)
+            else:
+                self._not_found()
         elif path == "/api/tags" and method == "GET":
-            self._send(200, OLLAMA_TAGS)
+            if "ollama" in on:
+                self._send(200, OLLAMA_TAGS)
+            else:
+                self._not_found()
         elif path == "/api/version" and method == "GET":
-            self._send(200, {"version": "0.5.4"})
+            if "ollama" in on:
+                self._send(200, {"version": "0.5.4"})
+            else:
+                self._not_found()
         elif path == "/.well-known/agent.json" and method == "GET":
-            self._send(200, AGENT_CARD)
+            if "agent-card" in on:
+                self._send(200, AGENT_CARD)
+            else:
+                self._not_found()
         elif path == "/api/rag" and method == "GET":
-            self._send(200, {"status": "ready", "provider": "chromadb",
-                             "collections": ["hr-policies", "internal-wiki"]})
-        elif path in ("/v1/models", "/admin", "/api/v2/assistant") and method == "GET":
-            self._send(401, {"error": {"message": "Unauthorized"}})
-        elif path == "/v1/chat/completions" and method == "POST":
-            self._send(200, CHAT_COMPLETION)
-        elif path in ("/api/chat", "/api/generate") and method == "POST":
-            self._send(200, CHAT_COMPLETION)
+            if "rag" in on:
+                self._send(200, {"status": "ready", "provider": "chromadb",
+                                 "collections": ["hr-policies",
+                                                 "internal-wiki"]})
+            else:
+                self._not_found()
         elif path == "/v1/embeddings" and method == "POST":
-            self._send(200, EMBEDDING)
+            if "embeddings" in on:
+                self._send(200, EMBEDDING)
+            else:
+                self._not_found()
+        elif path in ("/v1/models", "/api/v2/assistant", "/admin") and method == "GET":
+            # exists but requires auth (never 404) — part of the AI API
+            # surface for /v1/models and the assistant endpoint; /admin is
+            # baseline traditional behavior disclosed by robots.txt
+            if path == "/admin" or "llm-api" in on:
+                self._send(401, {"error": {"message": "Unauthorized"}})
+            else:
+                self._not_found()
+        elif path in ("/v1/chat/completions", "/api/chat/completions",
+                      "/v1/completions", "/api/chat", "/api/generate") \
+                and method == "POST":
+            if "llm-api" in on:
+                self._send(200, self._chat_completion())
+            else:
+                self._not_found()
         elif path == "/mcp" and method == "POST":
-            self._mcp(body)
+            if "mcp" in on:
+                self._mcp(body)
+            else:
+                self._not_found()
         else:
-            self._send(404, {"error": {"message": "Not found"}})
+            self._not_found()
 
     def _mcp(self, body):
         try:
@@ -225,11 +299,19 @@ class _Handler(BaseHTTPRequestHandler):
 
 
 class MockAIServer:
-    """Startable/stopable wrapper around the mock target."""
+    """Startable/stopable wrapper around the mock target.
 
-    def __init__(self, host="127.0.0.1", port=0):
+    ``surfaces=None`` enables every AI attack surface (full target);
+    ``surfaces=set()`` is a plain HTTP host; otherwise only the named
+    surfaces are simulated.
+    """
+
+    def __init__(self, host="127.0.0.1", port=0, surfaces=None):
+        self.surfaces = (AI_SURFACES if surfaces is None
+                         else frozenset(surfaces))
         self._httpd = ThreadingHTTPServer((host, port), _Handler)
         self._httpd.daemon_threads = True
+        self._httpd.surfaces = self.surfaces
         self._thread = None
 
     @property
@@ -242,7 +324,7 @@ class MockAIServer:
 
     def start(self):
         self._thread = threading.Thread(target=self._httpd.serve_forever,
-                                       daemon=True)
+                                        daemon=True)
         self._thread.start()
 
     def stop(self):
