@@ -14,6 +14,9 @@ import asyncio
 import shutil
 import xml.etree.ElementTree as ET
 
+from defusedxml import DefusedXmlException
+from defusedxml.ElementTree import fromstring as safe_fromstring
+
 DEFAULT_TIMEOUT = 300.0
 
 # nmap reports "tcpwrapped" when a TCP port accepts connections but
@@ -52,11 +55,16 @@ def parse_version_xml(text):
     Only ports whose state is "open" with a non-empty service name are
     kept; closed/filtered ports and placeholders like "tcpwrapped" are
     ignored. Malformed XML yields {}.
+
+    Parsing is hardened (audit S-2): the document is parsed with
+    defusedxml, which refuses DTD entity declarations — so external
+    entity injection (XXE) and entity-expansion bombs are rejected
+    before any expansion, yielding {} like any other unusable output.
     """
     names = {}
     try:
-        root = ET.fromstring(text)
-    except ET.ParseError:
+        root = safe_fromstring(text)
+    except (ET.ParseError, DefusedXmlException):
         return {}
     for port in root.iter("port"):
         proto = port.get("protocol", "")

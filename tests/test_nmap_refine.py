@@ -58,6 +58,45 @@ def test_parse_version_xml():
     assert parse_version_xml("") == {}
 
 
+def test_parse_version_xml_refuses_entity_expansion():
+    """XXE and entity-expansion bombs are refused, not expanded (audit
+    S-2): the parser rejects DTD entity declarations before any
+    expansion or file/network access, yielding {} like any other
+    unusable output."""
+    # External entity injection: would read a local file into a
+    # service name if entities were expanded.
+    xxe = (
+        '<!DOCTYPE nmaprun [<!ENTITY xxe SYSTEM "file:///etc/passwd">]>'
+        '<nmaprun><host><ports>'
+        '<port protocol="tcp" portid="8080"><state state="open"/>'
+        '<service name="&xxe;"/></port>'
+        '</ports></host></nmaprun>')
+    assert parse_version_xml(xxe) == {}
+
+    # Entity-expansion bomb: nested expansion would exhaust memory if
+    # entities were expanded.
+    bomb = (
+        '<!DOCTYPE nmaprun ['
+        '<!ENTITY a "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa">'
+        '<!ENTITY b "&a;&a;&a;&a;&a;&a;&a;&a;&a;&a;">'
+        '<!ENTITY c "&b;&b;&b;&b;&b;&b;&b;&b;&b;&b;">'
+        '<!ENTITY d "&c;&c;&c;&c;&c;&c;&c;&c;&c;&c;">'
+        '<!ENTITY e "&d;&d;&d;&d;&d;&d;&d;&d;&d;&d;">'
+        ']>'
+        '<nmaprun><host><ports>'
+        '<port protocol="tcp" portid="8080"><state state="open"/>'
+        '<service name="&e;"/></port>'
+        '</ports></host></nmaprun>')
+    assert parse_version_xml(bomb) == {}
+
+    # The hardened parser does not change the legitimate path.
+    assert parse_version_xml(
+        '<nmaprun><host><ports>'
+        '<port protocol="tcp" portid="8080"><state state="open"/>'
+        '<service name="vnc"/></port>'
+        '</ports></host></nmaprun>') == {("tcp", 8080): "vnc"}
+
+
 def test_refine_services_requires_binary(monkeypatch):
     real_which = shutil.which
     monkeypatch.setattr(
