@@ -121,6 +121,15 @@ class Target:
         """The engagement-wide results directory containing all targets."""
         return self._base
 
+    @property
+    def ipversion(self):
+        """Upstream-style address class: "IPv4", "IPv6", or "hostname"."""
+        try:
+            addr = ipaddress.ip_address(self.address)
+        except ValueError:
+            return "hostname"
+        return f"IPv{addr.version}"
+
     def setup_dirs(self):
         """Create the upstream-compatible per-target output tree."""
         base = self.results_dir

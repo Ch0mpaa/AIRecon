@@ -13,6 +13,7 @@ import importlib.util
 import json
 import logging
 import re
+import shutil
 import time
 from pathlib import Path
 
@@ -367,6 +368,15 @@ class Engine:
             requested = {"tcp": set(), "udp": set()}
             for plugin in port_plugins:
                 log.info("[%s] requesting port list", plugin.name)
+                missing = self._missing_binaries(plugin)
+                if missing:
+                    summary = f"missing binary: {', '.join(missing)}"
+                    log.info("[%s] skipped (%s)", plugin.name, summary)
+                    target.log(f"[{plugin.name}] skipped: {summary}")
+                    self.index.record_execution(
+                        target.address, plugin.name, None, "skipped",
+                        None, summary)
+                    continue
                 ps = time.time()
                 status, summary = "ok", "no ports requested"
                 try:
@@ -544,8 +554,27 @@ class Engine:
                     return port, name
         return port, KNOWN_PORTS.get(port)
 
+    @staticmethod
+    def _missing_binaries(plugin):
+        """Required binaries that are not installed, per plugin.requires."""
+        return [b for b in getattr(plugin, "requires", ())
+                if shutil.which(b) is None]
+
     async def _run_service_scan(self, plugin, service):
         async with self._sem:
+            missing = self._missing_binaries(plugin)
+            if missing:
+                summary = f"missing binary: {', '.join(missing)}"
+                log.info("[%s] skipped (%s) against %s:%d", plugin.name,
+                         summary, service.host, service.port)
+                service.target.log(
+                    f"[{plugin.name}] skipped against "
+                    f"{service.host}:{service.port}: {summary}")
+                self.index.record_execution(
+                    service.target.address, plugin.name,
+                    f"{service.host}:{service.port}", "skipped", None,
+                    summary)
+                return
             start = time.time()
             log.info("[%s] against %s:%d (%s)", plugin.name, service.host,
                      service.port, service.service_name)

@@ -54,6 +54,10 @@ class Plugin:
     name = "Plugin"
     tags = ()
     description = ""
+    # Binaries this plugin shells out to; the engine refuses to schedule a
+    # plugin whose required binaries are missing (records a skipped
+    # execution instead) so the pure-Python core always works.
+    requires = ()
 
     def __init__(self):
         self.options = {}

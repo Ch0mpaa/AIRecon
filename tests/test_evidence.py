@@ -26,7 +26,8 @@ CONFIG = {
     "report": {"include_evidence": True},
 }
 
-VALID_STATUSES = {"ok", "timeout", "failed", "completed", "target-timeout"}
+VALID_STATUSES = {"ok", "timeout", "failed", "completed", "target-timeout",
+                  "skipped"}
 
 
 # ---------------------------------------------------------------- unit
@@ -118,7 +119,7 @@ def test_cross_host_index_from_independent_fixture(
     targets = parse_targets(["127.0.0.2", "127.0.0.3"],
                             results_dir=str(results))
     engine = Engine(targets, config=CONFIG)
-    assert engine.load_plugins() == 27
+    assert engine.load_plugins() == 62
     asyncio.run(engine.run())
 
     # reload the persisted index exactly as a later session would
@@ -155,18 +156,21 @@ def test_cross_host_index_from_independent_fixture(
 
     # execution history: every plugin execution on both hosts, with
     # status and duration. Default selection runs both portscan plugins
-    # (TCP + UDP), all 11 service plugins, and the target-recon summary
-    # per host.
-    assert len(idx.execution) == 28  # (2 portscan + 11 service + 1 target) x 2
+    # (TCP + UDP), all 11 service plugins, the Nmap HTTP plugin (recorded
+    # as skipped: nmap is not required for the pure-Python core), and the
+    # target-recon summary per host.
+    assert len(idx.execution) == 30  # (2 portscan + 12 service + 1 target) x 2
     assert all(r["status"] in VALID_STATUSES for r in idx.execution)
     by_target = {}
     for r in idx.execution:
         by_target.setdefault(r["target"], []).append(r)
     assert set(by_target) == {"127.0.0.2", "127.0.0.3"}
     for addr, recs in by_target.items():
-        assert len(recs) == 14
+        assert len(recs) == 15
         service_recs = [r for r in recs if r["service"]]
-        assert len(service_recs) == 11  # all service plugins recorded
+        assert len(service_recs) == 12  # 11 executed + 1 nmap skip
+        assert any(r["plugin"] == "Nmap HTTP"
+                   and r["status"] == "skipped" for r in service_recs)
         assert any(r["plugin"] == "target-recon"
                    and r["status"] == "completed" for r in recs)
         portscans = [r for r in recs if r["service"] is None
