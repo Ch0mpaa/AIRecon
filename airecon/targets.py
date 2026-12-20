@@ -6,6 +6,7 @@ import ipaddress
 import re
 from pathlib import Path
 
+from .evidence import OBSERVED
 from .plugins import Finding
 
 
@@ -75,13 +76,20 @@ class Target:
 
     def __init__(self, address, results_dir="results"):
         self.address = address
-        self.results_dir = Path(results_dir) / address
+        self._base = Path(results_dir)
+        self.results_dir = self._base / address
         self.services = []
         self.findings = []
         self.captured_text = []
         self.log_lines = []
         self.error_lines = []
         self.pattern_hits = []
+        self.index = None  # engagement EvidenceIndex, set by the engine
+
+    @property
+    def results_root(self):
+        """The engagement-wide results directory containing all targets."""
+        return self._base
 
     def setup_dirs(self):
         """Create the upstream-compatible per-target output tree."""
@@ -127,6 +135,20 @@ class Target:
         out_dir.mkdir(parents=True, exist_ok=True)
         path = out_dir / name
         path.write_text(str(content), encoding="utf-8", errors="replace")
+        if self.index is not None:
+            try:
+                rel = path.relative_to(self._base).as_posix()
+            except ValueError:
+                rel = path.name
+            aid = self.index.observe_entity(
+                "artifact", rel, source="plugin-artifact", ref=rel)
+            if service is not None:
+                owner = self.index.entity_id(
+                    "service",
+                    f"{service.host}:{service.protocol}/{service.port}")
+            else:
+                owner = self.index.entity_id("host", self.address)
+            self.index.relate(owner, aid, "generated", OBSERVED, evidence=rel)
         return path
 
     def log(self, line):

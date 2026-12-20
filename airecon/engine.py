@@ -8,6 +8,7 @@ HTTP, so no external tools are required on any OS.
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import importlib.util
 import json
 import logging
@@ -18,6 +19,7 @@ from pathlib import Path
 import httpx
 
 from . import __version__
+from .evidence import INFERRED, OBSERVED, EvidenceIndex
 from .net import grab_banner, tcp_connect_scan
 from .plugins import PortScan, ServiceScan
 from .reports import generate_report
@@ -117,6 +119,12 @@ class Engine:
             if exclude_groups is not None else []
         )
         self.only_plugins = {p.lower() for p in only_plugins} if only_plugins else None
+        # Engagement-wide evidence index (cross-host, persists across runs).
+        # The index lives under the same results root as the targets, not
+        # under the constructor default.
+        index_root = (
+            self.targets[0].results_root if self.targets else Path(results_dir))
+        self.index = EvidenceIndex(index_root)
         self.plugins = []
         self.client = None
         self.probe_client = None
@@ -214,11 +222,94 @@ class Engine:
                         log.warning("Target %s exceeded target-timeout (%ss); "
                                     "abandoning target", target.address,
                                     self.target_timeout)
+                        self.index.record_execution(
+                            target.address, "target-recon", None,
+                            "target-timeout", self.target_timeout)
                 else:
                     await self._recon_target(target)
         finally:
+            try:
+                self._extract_cross_references()
+                self._infer_dependencies()
+                self.index.persist()
+                log.info("Engagement evidence index: %s", self.index.summary())
+            except Exception as e:
+                log.warning("Failed to persist engagement evidence index: %s", e)
             await self.client.aclose()
             await self.probe_client.aclose()
+
+    # ------------------------------------------------------ evidence index
+    def _index_service(self, host_id, service):
+        """Record an identified service and the host that exposes it."""
+        service_id = self.index.observe_entity(
+            "service",
+            f"{service.host}:{service.protocol}/{service.port}",
+            attributes={"service_name": service.service_name},
+            source="airecon-engine",
+            ref=f"{service.target.address}/report/notes.txt",
+        )
+        self.index.relate(
+            host_id, service_id, "exposes", OBSERVED,
+            evidence=(f"{service.protocol}/{service.port} identified as "
+                      f"{service.service_name}"))
+        return service_id
+
+    _URL_RE = re.compile(r"https?://([A-Za-z0-9._-]+)(?::(\d+))?")
+
+    def _extract_cross_references(self):
+        """Observed cross-host references extracted from captured traffic.
+
+        Every referenced host becomes an entity (in-scope hosts reuse their
+        existing entity; anything else is recorded as external-host) with an
+        observed 'references' relationship from the referencing host.
+        """
+        in_scope = {t.address.lower() for t in self.targets}
+        for target in self.targets:
+            if not target.captured_text:
+                continue
+            corpus = "\n".join(target.captured_text)
+            src_id = self.index.entity_id("host", target.address)
+            for m in self._URL_RE.finditer(corpus):
+                ref_host = m.group(1).lower().strip(".")
+                if not ref_host or ref_host == target.address.lower():
+                    continue
+                kind = "host" if ref_host in in_scope else "external-host"
+                dst_id = self.index.observe_entity(
+                    kind, ref_host,
+                    source=f"cross-reference in {target.address} capture")
+                self.index.relate(
+                    src_id, dst_id, "references", OBSERVED,
+                    evidence=m.group(0)[:300])
+
+    _CAPABILITY_MARKERS = ("inference", "model", "rag", "mcp",
+                           "vector", "embedding", "agent")
+
+    def _infer_dependencies(self):
+        """Infer application dependencies from observations.
+
+        Rule: an observed 'references' relationship A -> B where B is an
+        in-scope host whose findings exhibit AI infrastructure capabilities
+        yields an additional, separately labeled inferred 'depends-on'
+        relationship. The observed record is never upgraded or merged.
+        """
+        caps = {}
+        for t in self.targets:
+            corpus = " ".join(f.title.lower() for f in t.findings)
+            markers = [m for m in self._CAPABILITY_MARKERS if m in corpus]
+            if markers:
+                caps[t.address.lower()] = markers
+        for rec in list(self.index.relationships.values()):
+            if rec["type"] != "references" or rec["basis"] != OBSERVED:
+                continue
+            dst_key = (self.index.key_of(rec["target"]) or "").lower()
+            markers = caps.get(dst_key)
+            if not markers:
+                continue
+            self.index.relate(
+                rec["source"], rec["target"], "depends-on", INFERRED,
+                evidence=(f"observed reference plus "
+                          f"{', '.join(sorted(markers))} capability findings "
+                          f"on {dst_key}"))
 
     # -------------------------------------------------------------- per target
     async def _recon_target(self, target: Target):
@@ -227,6 +318,9 @@ class Engine:
         log.info("=" * 60)
         log.info("Target: %s", target.address)
         target.setup_dirs()
+        target.index = self.index
+        host_id = self.index.observe_entity(
+            "host", target.address, source="airecon-engine")
 
         if self.force_services:
             # --force-services: skip discovery, scan the given services only.
@@ -234,6 +328,7 @@ class Engine:
             for port, name in sorted(self.force_services.items()):
                 service = target.add_service("tcp", port, name)
                 service.client = self.client
+                self._index_service(host_id, service)
                 target.log(f"forced_service: {port}/tcp -> {name}")
                 log.info("  %d/tcp forced -> %s", port, name)
         else:
@@ -242,19 +337,29 @@ class Engine:
             wanted = set()
             for plugin in port_plugins:
                 log.info("[%s] requesting port list", plugin.name)
+                ps = time.time()
+                status, summary = "ok", "no ports requested"
                 try:
                     ports = await asyncio.wait_for(
                         plugin.run(target), timeout=self.timeout or None)
                     if ports:
                         wanted.update(int(p) for p in ports)
+                        summary = f"requested {len(ports)} ports"
                 except asyncio.TimeoutError:
+                    status = "timeout"
+                    summary = f"timed out after {self.timeout}s"
                     log.warning("[%s] timed out after %ss",
                                 plugin.name, self.timeout)
                     target.log_error(f"[{plugin.name}] timed out after "
                                      f"{self.timeout}s")
                 except Exception as e:
+                    status = "failed"
+                    summary = str(e)
                     log.warning("[%s] failed: %s", plugin.name, e)
                     target.log_error(f"[{plugin.name}] failed: {e}")
+                self.index.record_execution(
+                    target.address, plugin.name, None, status,
+                    time.time() - ps, summary)
             wanted.update(int(p) for p in self.cfg.get("portscan", {}).get("top_tcp_extra", []))
             if not wanted:
                 log.warning("No ports to scan for %s (no portscan plugins selected?)", target.address)
@@ -281,6 +386,7 @@ class Engine:
                 if name:
                     service = target.add_service("tcp", port, name)
                     service.client = self.client
+                    self._index_service(host_id, service)
                     log.info("  %d/tcp -> %s", port, name)
                 else:
                     log.info("  %d/tcp -> unknown", port)
@@ -330,10 +436,12 @@ class Engine:
             log.info("[%s] against %s:%d (%s)", plugin.name, service.host,
                      service.port, service.service_name)
             findings_before = len(service.target.findings)
+            status = "ok"
             try:
                 await asyncio.wait_for(
                     plugin.run(service), timeout=self.timeout or None)
             except asyncio.TimeoutError:
+                status = "timeout"
                 log.warning("[%s] timed out after %ss against %s:%d",
                             plugin.name, self.timeout, service.host,
                             service.port)
@@ -341,10 +449,15 @@ class Engine:
                     f"[{plugin.name}] timed out after {self.timeout}s "
                     f"against {service.host}:{service.port}")
             except Exception as e:
+                status = "failed"
                 log.warning("[%s] failed: %s", plugin.name, e)
                 service.target.log_error(
                     f"[{plugin.name}] failed against "
                     f"{service.host}:{service.port}: {e}")
+            self.index.record_execution(
+                service.target.address, plugin.name,
+                f"{service.host}:{service.port}", status,
+                time.time() - start, summary=f"{status} against service")
             new = service.target.findings[findings_before:]
             target_log = f"{plugin.name} {service.host}:{service.port} -> {len(new)} findings ({time.time() - start:.1f}s)"
             service.target.log(target_log)
@@ -387,6 +500,26 @@ class Engine:
     # ---------------------------------------------------------------- report
     def _finish_target(self, target, started):
         elapsed = time.time() - started
+        # target-level execution history record
+        self.index.record_execution(
+            target.address, "target-recon", None, "completed", elapsed,
+            summary=(f"{len(target.services)} services, "
+                     f"{len(target.findings)} findings"))
+        # index every finding as an entity linked to its host
+        host_id = self.index.entity_id("host", target.address)
+        findings_rel = f"{target.address}/findings.json"
+        for f in target.findings:
+            fkey = hashlib.sha1(
+                f"{target.address}|{f.plugin}|{f.title}|{f.service}"
+                .encode("utf-8")).hexdigest()[:12]
+            fid = self.index.observe_entity(
+                "finding", fkey,
+                attributes={"title": f.title, "severity": f.severity,
+                            "service": f.service},
+                source=f.plugin, ref=findings_rel)
+            self.index.relate(
+                host_id, fid, "produced", OBSERVED,
+                evidence=f"{f.severity}: {f.title}")
         scans = target.results_dir / "scans"
         scans.mkdir(parents=True, exist_ok=True)
         # activity log (upstream parity: scans/_commands.log)

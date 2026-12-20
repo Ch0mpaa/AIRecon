@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import pytest
 
+from .mock_pair import MockHostPair
 from .mock_server import MockAIServer
 
 
@@ -14,3 +15,12 @@ def mock_ai_server():
     server.start()
     yield server
     server.stop()
+
+
+@pytest.fixture
+def mock_host_pair():
+    """A running portal+backend host pair on distinct loopback IPs."""
+    pair = MockHostPair()
+    pair.start()
+    yield pair
+    pair.stop()
