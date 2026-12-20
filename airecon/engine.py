@@ -24,6 +24,7 @@ from .net import grab_banner, tcp_connect_scan
 from .plugins import PortScan, ServiceScan
 from .reports import generate_report
 from .targets import Target
+from .vault import export_vault
 
 log = logging.getLogger("airecon")
 
@@ -232,6 +233,7 @@ class Engine:
                 self._extract_cross_references()
                 self._infer_dependencies()
                 self.index.persist()
+                export_vault(self.index, self.index.dir / "vault")
                 log.info("Engagement evidence index: %s", self.index.summary())
             except Exception as e:
                 log.warning("Failed to persist engagement evidence index: %s", e)

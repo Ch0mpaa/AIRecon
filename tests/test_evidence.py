@@ -182,6 +182,16 @@ def test_cross_host_index_from_independent_fixture(
     assert (portal_wikilink, "references", OBSERVED, "in") in back
     assert (portal_wikilink, "depends-on", INFERRED, "in") in back
 
+    # the vault export renders the same edges as wikilinks, both directions
+    vault = results / "_engagement" / "vault"
+    portal_note = (vault / f"{portal_wikilink}.md").read_text(encoding="utf-8")
+    backend_wikilink = ent_recs[backend]["wikilink_id"]
+    backend_note = (vault / f"{backend_wikilink}.md").read_text(encoding="utf-8")
+    assert f"[[{backend_wikilink}]] — references (observed)" in portal_note
+    assert f"[[{backend_wikilink}]] — depends-on (inferred)" in portal_note
+    assert f"[[{portal_wikilink}]] — references (observed)" in backend_note
+    assert f"[[{portal_wikilink}]] — depends-on (inferred)" in backend_note
+
     # per-target output tree preserved for both hosts
     for addr in ("127.0.0.2", "127.0.0.3"):
         tdir = results / addr
