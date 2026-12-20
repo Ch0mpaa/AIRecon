@@ -21,7 +21,7 @@ CONFIG = {
 
 def _load():
     engine = Engine([], config={})
-    assert engine.load_plugins() == 63
+    assert engine.load_plugins() == 64
     plugin = next(
         p for p in engine.plugins if isinstance(p, Report))
     return engine, plugin
@@ -119,7 +119,7 @@ def test_engine_runs_report_plugin_for_multiple_targets(tmp_path):
         targets, config=CONFIG,
         force_services={("tcp", 80): "http"},
         only_plugins=["Reporting (Markdown)"])
-    assert engine.load_plugins() == 63
+    assert engine.load_plugins() == 64
     asyncio.run(engine.run())
 
     # the aggregated report covers every target and its services
@@ -146,7 +146,7 @@ def test_engine_single_target_gets_no_combined_report(tmp_path):
         targets, config=CONFIG,
         force_services={("tcp", 80): "http"},
         only_plugins=["Reporting (Markdown)"])
-    assert engine.load_plugins() == 63
+    assert engine.load_plugins() == 64
     asyncio.run(engine.run())
 
     # upstream parity: no combined report for a single-target engagement
@@ -169,7 +169,7 @@ def test_unselected_report_plugin_never_runs(tmp_path):
         targets, config=CONFIG,
         force_services={("tcp", 80): "http"},
         only_plugins=["Port Scan (Top TCP Ports)"])
-    assert engine.load_plugins() == 63
+    assert engine.load_plugins() == 64
     asyncio.run(engine.run())
 
     assert not (results / "report.md").exists()

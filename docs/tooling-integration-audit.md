@@ -180,9 +180,11 @@ in its plugin metadata and in the generated evidence records.
   Four phases (Examples, Coverage, Fuzzing, Stateful) with feedback loops; catches
   5xx crashes, auth bypasses, data-validation flaws; chains operations into
   realistic workflows. Mature, actively maintained (v4.36.4).
-- **Overlap with AIRecon.** AIRecon discovers API surfaces (`openapi.json`, docs,
-  GraphQL endpoints) but performs no schema-driven fuzzing. This is the P3
-  controlled-fuzz-testing engine for traditional API assessment.
+- **Overlap with AIRecon.** AIRecon now ships a built-in bounded corpus fuzzer
+  (opt-in `fuzz`-tag plugin: fixed adversarial payloads, response triage), which
+  covers canary/reflection/crash testing on approved lab interfaces. It performs
+  no schema-driven fuzzing; Schemathesis remains the adapter for that (feeding it
+  discovered in-scope `openapi.json` schemas).
 - **License/attribution.** MIT. Subprocess; credit in metadata/evidence.
 - **Dependencies/platform.** Python (`pip install schemathesis`), cross-platform,
   optional.

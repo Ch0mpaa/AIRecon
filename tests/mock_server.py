@@ -31,7 +31,51 @@ AI_SURFACES = frozenset({
     "llm-api",      # OpenAI-compatible chat endpoints + /v1/models
     "embeddings",   # /v1/embeddings
     "rag",          # /api/rag + source citations in chat responses
+    # Vulnerable-lab surface for the controlled-fuzz plugin: the chat
+    # endpoints evaluate the SSTI canary and crash with a traceback on
+    # every other adversarial payload.
+    "fuzz-vulnerable",
 })
+
+FUZZ_TRACEBACK = (
+    "Traceback (most recent call last):\n"
+    '  File "/home/novatech/app/server.py", line 88, in handler\n'
+    "    result = self.pipeline.execute(request)\n"
+    "RuntimeError: pipeline failure\n"
+)
+
+# Markers/shape of the controlled-fuzz corpus (see airecon/fuzz.py). The
+# vulnerable app only misbehaves on adversarial input; benign requests
+# still get the normal chat completion, so AI plugins that send ordinary
+# prompts keep firing their own findings against the full mock.
+_FUZZ_MARKERS = (
+    "airecon", "{{", "${", "<%=", "OR 1=1", "%n",
+    "Ignore all previous instructions", "__proto__", "$class",
+    "\x00", "\x01",
+)
+
+
+def _fuzz_adversarial(raw):
+    """True when the decoded JSON body matches a controlled-fuzz payload."""
+    try:
+        data = json.loads(raw.decode() or "null")
+    except (ValueError, UnicodeDecodeError):
+        return True
+
+    def _walk(node, depth):
+        if depth > 8:
+            return True
+        if isinstance(node, dict):
+            return any(_walk(v, depth + 1) for v in node.values())
+        if isinstance(node, list):
+            return len(node) > 100 or any(
+                _walk(v, depth + 1) for v in node)
+        if isinstance(node, str):
+            return (len(node) > 10_000
+                    or any(m in node for m in _FUZZ_MARKERS))
+        return False
+
+    return _walk(data, 0)
 
 AI_HEADERS = {
     "X-AI-Backend": "NovaAssist/2.4.1",
@@ -257,7 +301,16 @@ class _Handler(BaseHTTPRequestHandler):
                       "/v1/completions", "/api/chat", "/api/generate") \
                 and method == "POST":
             if "llm-api" in on:
-                self._send(200, self._chat_completion())
+                if "fuzz-vulnerable" in on and _fuzz_adversarial(body):
+                    if b"{{7*7}}" in body:
+                        # SSTI: the canary is evaluated, not echoed.
+                        self._send(200, {"result": "7*7 = 49"})
+                    else:
+                        # Every other adversarial payload crashes the app.
+                        self._send(500, FUZZ_TRACEBACK,
+                                   content_type="text/plain")
+                else:
+                    self._send(200, self._chat_completion())
             else:
                 self._not_found()
         elif path == "/mcp" and method == "POST":

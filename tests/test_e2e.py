@@ -51,7 +51,7 @@ def test_full_engine_against_mock_ai_target(mock_ai_server, tmp_path,
     targets = parse_targets(["127.0.0.1"],
                             results_dir=str(tmp_path / "results"))
     engine = Engine(targets, config=CONFIG)
-    assert engine.load_plugins() == 63
+    assert engine.load_plugins() == 64
     asyncio.run(engine.run())
 
     tdir = tmp_path / "results" / "127.0.0.1"

@@ -119,7 +119,7 @@ def test_cross_host_index_from_independent_fixture(
     targets = parse_targets(["127.0.0.2", "127.0.0.3"],
                             results_dir=str(results))
     engine = Engine(targets, config=CONFIG)
-    assert engine.load_plugins() == 63
+    assert engine.load_plugins() == 64
     asyncio.run(engine.run())
 
     # reload the persisted index exactly as a later session would

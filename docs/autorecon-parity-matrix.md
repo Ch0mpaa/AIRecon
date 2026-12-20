@@ -364,6 +364,9 @@ _errors.log, _manual_commands.txt, _patterns.log) in P2, keeping AIRecon additio
 - **P3 (extended assessment):** remaining tool adapters, heartbeat/keyboard/status UI,
   instance caps, accessible mode, proxychains, scope manifest enforcement, pattern-config
   parity, IPv6, fuzz testing, evidence triage/confidence/dedup/coverage.
+  Built-in controlled fuzzing is DONE (opt-in `fuzz`-tag plugin over a fixed,
+  deterministic adversarial corpus with response triage; schema-driven fuzzing stays
+  with the Schemathesis adapter in the tooling phase).
 - **P4-P6:** recon graph, workflow DAG, harness interoperability (per master spec).
 
 Parity claims are only made per-section once the corresponding tests pass (master spec,
