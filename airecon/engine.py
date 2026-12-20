@@ -8,7 +8,6 @@ HTTP, so no external tools are required on any OS.
 from __future__ import annotations
 
 import asyncio
-import hashlib
 import importlib.util
 import json
 import logging
@@ -20,6 +19,7 @@ from pathlib import Path
 import httpx
 
 from . import __version__
+from . import evidence, triage
 from .evidence import INFERRED, OBSERVED, EvidenceIndex
 from .net import grab_banner, tcp_connect_scan, udp_scan
 from .nmap_refine import refine_services
@@ -265,8 +265,16 @@ class Engine:
                 self._infer_dependencies()
                 await self._run_report_plugins()
                 self.index.persist()
-                export_vault(self.index, self.index.dir / "vault")
+                triage_records = triage.build_triage(
+                    self.targets, self.index)
+                triage.write_triage(
+                    triage_records, self.index.dir)
+                export_vault(
+                    self.index, self.index.dir / "vault",
+                    triage=triage_records)
                 log.info("Engagement evidence index: %s", self.index.summary())
+                log.info("Engagement triage: %s",
+                         triage.summarize(triage_records))
             except Exception as e:
                 log.warning("Failed to persist engagement evidence index: %s", e)
             await self.client.aclose()
@@ -733,11 +741,10 @@ class Engine:
         host_id = self.index.entity_id("host", target.address)
         findings_rel = f"{target.address}/findings.json"
         for f in target.findings:
-            fkey = hashlib.sha1(
-                f"{target.address}|{f.plugin}|{f.title}|{f.service}"
-                .encode("utf-8")).hexdigest()[:12]
             fid = self.index.observe_entity(
-                "finding", fkey,
+                "finding",
+                evidence.finding_key(
+                    target.address, f.plugin, f.title, f.service),
                 attributes={"title": f.title, "severity": f.severity,
                             "service": f.service},
                 source=f.plugin, ref=findings_rel)

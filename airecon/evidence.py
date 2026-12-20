@@ -41,6 +41,14 @@ def _slug(text):
     return _SLUG_RE.sub("-", str(text).lower()).strip("-") or "x"
 
 
+def finding_key(address, plugin, title, service):
+    """Stable entity key for one finding (same hash the engine indexes)."""
+    import hashlib
+    return hashlib.sha1(
+        f"{address}|{plugin}|{title}|{service}".encode("utf-8")
+    ).hexdigest()[:12]
+
+
 class EvidenceIndex:
     """Cross-host entity/relationship/execution store for one engagement."""
 

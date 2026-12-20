@@ -367,6 +367,14 @@ _errors.log, _manual_commands.txt, _patterns.log) in P2, keeping AIRecon additio
   Built-in controlled fuzzing is DONE (opt-in `fuzz`-tag plugin over a fixed,
   deterministic adversarial corpus with response triage; schema-driven fuzzing stays
   with the Schemathesis adapter in the tooling phase).
+  Evidence triage/confidence tracking/context mapping is DONE: engagement findings are
+  grouped by issue and labeled from environment evidence only — `confirmed` (same issue
+  observed on 2+ distinct host/service sources), `probable` (single direct observation
+  with captured evidence), `speculative` (pattern match or claim without captured
+  evidence) — ranked by severity/confidence/corroboration, mapped onto the engagement
+  entity graph (affected hosts/services/findings plus inferred dependency-chain blast
+  radius), and persisted as `_engagement/triage.json` plus a vault triage note that
+  wikilinks every affected entity. Dedup/coverage/incremental processing remain.
 - **P4-P6:** recon graph, workflow DAG, harness interoperability (per master spec).
 
 Parity claims are only made per-section once the corresponding tests pass (master spec,
