@@ -2,7 +2,10 @@
 
 Every finding recorded during the engagement is grouped into issues,
 scored for confidence, mapped onto the evidence-index entities it
-affects, and ranked. Confidence is derived only from what the
+affects, and ranked. Grouping is by template identity (see
+:mod:`airecon.templating`): findings that differ only in variable
+parts — hosts, file names, operator names, counts — collapse into
+one issue record whose blast radius covers every variant. Confidence is derived only from what the
 environment actually shows — never from the reporting plugin's own
 opinion:
 
@@ -27,6 +30,7 @@ from pathlib import Path
 
 from .evidence import finding_key
 from .reports import SEVERITY_ORDER
+from .templating import template_key
 
 CONFIRMED = "confirmed"
 PROBABLE = "probable"
@@ -73,7 +77,8 @@ def _confidence(group):
         return CONFIRMED, (
             f"corroborated by {len(sources)} distinct host/service "
             f"sources")
-    if group[0][0].title.lower().startswith(_PATTERN_PREFIX):
+    if all(f.title.lower().startswith(_PATTERN_PREFIX)
+           for f, _ in group):
         return SPECULATIVE, "pattern match without direct evidence"
     if not any(f.evidence for f, _ in group):
         return SPECULATIVE, "no captured evidence for the claim"
@@ -85,20 +90,33 @@ def build_triage(targets, index):
     services = _service_map(index)
     chains = _dependency_chains(index)
 
-    groups = {}  # issue title (casefold) -> [(finding, address), ...]
+    groups = {}  # masked template -> [(finding, address), ...]
     for target in targets:
         for f in target.findings:
-            groups.setdefault(f.title.casefold(), []).append(
+            groups.setdefault(template_key(f.title), []).append(
                 (f, target.address))
     if not groups:
         return []
 
     records = []
-    for title, group in groups.items():
+    for template, group in groups.items():
         severity = min(
             (SEVERITY_ORDER.index(f.severity)
              for f, _ in group),
             default=SEVERITY_ORDER.index("info"))
+        # One record per template: the representative issue text is the
+        # most severe concrete title (deterministic tie-break), every
+        # other variant stays reachable through the affected finding
+        # entities below.
+        title_severity = {}
+        for f, _ in group:
+            rank = SEVERITY_ORDER.index(f.severity)
+            best = title_severity.get(f.title)
+            if best is None or rank < best:
+                title_severity[f.title] = rank
+        representative = min(
+            title_severity,
+            key=lambda t: (title_severity[t], t.casefold()))
         confidence, rationale = _confidence(group)
         addresses = sorted({address for _, address in group})
         host_ids = [index.entity_id("host", a) for a in addresses]
@@ -117,8 +135,9 @@ def build_triage(targets, index):
             per_source[(address, f.service)] = (
                 per_source.get((address, f.service), 0) + 1)
         records.append({
-            "issue": group[0][0].title,
+            "issue": representative,
             "severity": SEVERITY_ORDER[severity],
+            "variants": len({f.title for f, _ in group}),
             "confidence": confidence,
             "corroborating_sources": len(
                 {(address, f.service) for f, address in group}),

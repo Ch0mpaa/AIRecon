@@ -333,12 +333,19 @@ def test_engine_e2e_adapter_finding_reaches_the_pipeline(
                         if e.get("kind") == "finding"}
     assert expected_ids <= set(finding_entities)
 
-    # 4. They reached triage.
+    # 4. They reached triage: both variants collapse into ONE record
+    # for the template (the critical title is the representative) and
+    # that record carries both findings' blast radius.
     triage = json.loads(
         (engagement / "triage.json").read_text(encoding="utf-8"))
-    triaged = {t["issue"] for t in triage}
-    assert any("evil.pkl" in issue for issue in triaged)
-    assert any("model.pt" in issue for issue in triaged)
+    merged = [t for t in triage
+              if "Unsafe serialization operator" in t["issue"]]
+    assert len(merged) == 1
+    assert "evil.pkl" in merged[0]["issue"]
+    assert "model.pt" not in merged[0]["issue"]
+    assert merged[0]["severity"] == "critical"
+    assert merged[0]["variants"] == 2
+    assert expected_ids <= set(merged[0]["affected_entities"])
 
     # 5. They reached the Obsidian vault as resolvable notes.
     vault = engagement / "vault"

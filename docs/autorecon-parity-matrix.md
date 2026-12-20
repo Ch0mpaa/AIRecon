@@ -531,3 +531,39 @@ schema).
   notes. Benchmark behavior counts are byte-identical (the plugin is
   opt-in and never scheduled in the default profile); only the loaded
   plugin inventory count grew.
+- **Triage template mining (Drain3 optional, native fallback): DONE.**
+  Engagement triage now groups findings by template identity instead
+  of exact title: `airecon/templating.py` masks every variable part
+  of a finding title (URLs, IP literals, hex/base64 blobs, e-mail
+  addresses, quoted strings, paths, dotted file/host/package tokens,
+  numbers) into placeholder tokens, and near-duplicate findings that
+  differ only in those variables collapse into one issue record. The
+  miner backend is drain3 (optional, Apache-2.0) when importable —
+  its masked+clustered template is the grouping key — with the
+  deterministic native regex mask as the always-available fallback
+  when drain3 is absent, the miner fails, or it returns no template;
+  `template_key` never raises. Masking is for grouping only: the
+  merged record keeps the most severe concrete title as the
+  representative issue text (deterministic tie-break), a `variants`
+  count of the distinct concrete titles merged, and every variant's
+  finding entity in `affected_entities`/`affected_wikilinks`, so the
+  blast radius is the union and nothing is hidden — the vault triage
+  note states the variant count for every merged issue. Distinct
+  issue classes never merge: model families (Llama vs GPT-4),
+  distinct headers (x-ai-backend vs x-rag-provider), and
+  differently-worded failures stay separate records. Verified by
+  tests/test_templating.py: the native masking contract (variable
+  parts collapse, distinct issues stay distinct), drain3 routing and
+  both fallback paths (stubbed miner), and the merge semantics end
+  to end — same-host variants (the ModelScan 'system'/evil.pkl +
+  'eval'/model.pt pair) collapse into one critical record carrying
+  both finding entities, cross-host variants collapse into one
+  corroborated record covering both hosts, the control issue stays
+  its own record, and the vault note reports the variant counts.
+  tests/test_modelscan.py's e2e now asserts the merged-record
+  contract. Full suite: 131 passed. Benchmark: this is a real,
+  audited behavior change — the two "Exposed AI configuration at
+  <path>" records in the lab scenario (differing only in the exposed
+  path) merged into one record with variants=2, so triage_issues
+  went 32 -> 31; every other behavior count is byte-identical and
+  baseline-full.json was regenerated to the new honest value.

@@ -118,6 +118,13 @@ def _triage_note(index, records):
             f"- reported by: {', '.join(r['plugins'])}"
             + (f" (duplicate reports: {r['duplicate_reports']})"
                if r.get("duplicate_reports") else ""),
+        ]
+        if r.get("variants", 1) > 1:
+            lines.append(
+                f"- distinct variant titles merged into this issue: "
+                f"{r['variants']} (each variant is an affected finding "
+                "below)")
+        lines += [
             "- affected:",
         ]
         lines += [f"  - [[{w}]]" for w in r["affected_wikilinks"]]

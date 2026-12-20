@@ -9,8 +9,8 @@
   },
   "runs": [
     {
-      "wall_seconds": 2.325,
-      "service_scan_seconds": 1.445,
+      "wall_seconds": 2.27,
+      "service_scan_seconds": 1.385,
       "report_seconds": 0.0,
       "plugin_calls": 12,
       "plugins_loaded": 66,
@@ -18,11 +18,11 @@
       "entities": 46,
       "relationships": 45,
       "execution_rows": 16,
-      "triage_issues": 32
+      "triage_issues": 31
     },
     {
-      "wall_seconds": 2.078,
-      "service_scan_seconds": 1.451,
+      "wall_seconds": 2.087,
+      "service_scan_seconds": 1.275,
       "report_seconds": 0.0,
       "plugin_calls": 12,
       "plugins_loaded": 66,
@@ -30,11 +30,11 @@
       "entities": 46,
       "relationships": 45,
       "execution_rows": 16,
-      "triage_issues": 32
+      "triage_issues": 31
     },
     {
-      "wall_seconds": 2.098,
-      "service_scan_seconds": 1.51,
+      "wall_seconds": 2.077,
+      "service_scan_seconds": 1.395,
       "report_seconds": 0.0,
       "plugin_calls": 12,
       "plugins_loaded": 66,
@@ -42,13 +42,13 @@
       "entities": 46,
       "relationships": 45,
       "execution_rows": 16,
-      "triage_issues": 32
+      "triage_issues": 31
     }
   ],
   "summary": {
-    "wall_seconds_mean": 2.167,
-    "wall_seconds_stdev": 0.137,
+    "wall_seconds_mean": 2.145,
+    "wall_seconds_stdev": 0.109,
     "findings": 32,
-    "triage_issues": 32
+    "triage_issues": 31
   }
 }
