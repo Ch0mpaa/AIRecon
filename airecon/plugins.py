@@ -179,9 +179,7 @@ class ServiceScan(Plugin):
             return False
         if service.port in self.blocked_ports:
             return False
-        if self.ssl_required and service.service_name != "https":
-            return False
-        return True
+        return not (self.ssl_required and service.service_name != "https")
 
     def manual(self, service, plugin_was_run):
         """Generate manual command suggestions for a matching service.

@@ -58,3 +58,24 @@ include = ["airecon*"]
 
 [tool.setuptools.package-data]
 airecon = ["wordlists/*", "default-plugins/*.py"]
+
+[tool.ruff.lint]
+# Triaged policy (audit follow-up Q-1). Every ignored rule below was
+# individually reviewed; these are deliberate design contracts, not
+# blind suppressions:
+ignore = [
+    # Recon adapters and plugin runners are deliberately fail-open:
+    # a probe that cannot reach one path, save one artifact, or parse
+    # one response must not abort the engagement — the finding is
+    # reported from what was observed regardless, and the loop moves
+    # on to the next target/path. Broad excepts implement that
+    # contract (BLE001) alongside best-effort save/continue blocks
+    # (S110 try-except-pass, S112 try-except-continue).
+    "BLE001",
+    "S110",
+    "S112",
+    # Untrusted-input validation in airecon/observations.py raises
+    # ValueError uniformly so callers have one catchable contract;
+    # switching to TypeError per-site would change the public API.
+    "TRY004",
+]

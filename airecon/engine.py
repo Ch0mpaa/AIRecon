@@ -274,9 +274,7 @@ class Engine:
         tags = set(plugin.tags)
         if not any(g <= tags for g in self.include_groups):
             return False
-        if any(g <= tags for g in self.exclude_groups):
-            return False
-        return True
+        return not any(g <= tags for g in self.exclude_groups)
 
     def selected_plugins(self, cls=None):
         return [p for p in self.plugins if self._selected(p) and (cls is None or isinstance(p, cls))]
@@ -299,8 +297,8 @@ class Engine:
                 owners.setdefault(cap, []).append(plugin.name)
         conflicts = {cap: names for cap, names in owners.items() if len(names) > 1}
         if conflicts:
-            lines = ["capability ownership conflict: a profile may schedule at "
-                     "most one owner per capability"]
+            lines = [("capability ownership conflict: a profile may "
+                      "schedule at most one owner per capability")]
             for cap in sorted(conflicts):
                 lines.append(
                     f"  {cap}: {' vs '.join(sorted(conflicts[cap]))} — select one")

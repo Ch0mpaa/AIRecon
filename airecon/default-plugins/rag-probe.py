@@ -93,11 +93,9 @@ def _looks_like_embedding_vector(data):
                 return True
     # Flat {"embedding":[...]} shape
     emb = data.get("embedding")
-    if isinstance(emb, list) and len(emb) >= 8 and all(
+    return isinstance(emb, list) and len(emb) >= 8 and all(
         isinstance(x, (int, float)) for x in emb[:8]
-    ):
-        return True
-    return False
+    )
 
 
 class RAGProbe(ServiceScan):

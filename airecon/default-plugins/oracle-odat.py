@@ -17,7 +17,7 @@ class OracleODAT(ServiceScan):
             "python odat.py tnscmd -s {address} -p {port} --version",
             "python odat.py tnscmd -s {address} -p {port} --status",
             "python odat.py sidguesser -s {address} -p {port}",
-            "python odat.py passwordguesser -s {address} -p {port} -d <sid>"
-            " --accounts-file accounts/accounts_multiple.txt",
+            ("python odat.py passwordguesser -s {address} -p {port} -d <sid>"
+             " --accounts-file accounts/accounts_multiple.txt"),
             "python odat.py tnspoison -s {address} -p {port} -d <sid> --test-module",
         ])

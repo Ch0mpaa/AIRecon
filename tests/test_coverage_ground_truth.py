@@ -103,8 +103,8 @@ def test_restricted_target_specificity(tmp_path, monkeypatch):
             "HTTP header leak: x-rag-provider (RAG provider disclosed)",
             "Page title: It works!",
             "Server banner: nginx/1.24.0",
-            "Missing security headers (Content-Security-Policy, "
-            "X-Frame-Options, Strict-Transport-Security)",
+            ("Missing security headers (Content-Security-Policy, "
+             "X-Frame-Options, Strict-Transport-Security)"),
             "robots.txt reveals 3 sensitive path(s)",
         ]), titles
         # disabled surfaces are never claimed

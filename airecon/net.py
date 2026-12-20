@@ -13,7 +13,7 @@ async def tcp_connect_scan(host, ports, concurrency=500, timeout=2.0):
     async def probe(port):
         async with sem:
             try:
-                reader, writer = await asyncio.wait_for(
+                _, writer = await asyncio.wait_for(
                     asyncio.open_connection(host, port), timeout
                 )
             except Exception:

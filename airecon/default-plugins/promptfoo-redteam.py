@@ -254,7 +254,6 @@ class PromptfooRedTeam(ToolAdapter):
         generate_argv, eval_argv = plan
         timeout = float(self.get_option("timeout") or self.default_timeout)
         tests_path = service.scan_dir / _TESTS_NAME
-        results_path = service.scan_dir / _RESULTS_NAME
         service.target.log(f"{self.name} {' '.join(generate_argv)}")
         returncode, out = await self._execute(service, generate_argv, timeout)
         if returncode is None:

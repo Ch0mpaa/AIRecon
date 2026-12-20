@@ -116,7 +116,7 @@ def build_workflow(targets, index):
         # ---- per-service recon stage ------------------------------------
         service_ids = []
         for port_key, name in _services_for(index, address):
-            proto, port = port_key.split("/", 1)
+            _, port = port_key.split("/", 1)
             service_address = f"{address}:{port}"
             label = (f"{service_address} ({name})"
                      if name not in (None, "", "unknown")

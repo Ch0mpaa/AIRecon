@@ -58,7 +58,7 @@ def test_graph_structure_and_persistence_roundtrip(tmp_path):
     assert (a, b, ("depends-on", INFERRED)) in keys
 
     # edge payloads carry basis and evidence
-    u, v, d = inferred_edges(graph)[0]
+    _, _, d = inferred_edges(graph)[0]
     assert d["basis"] == INFERRED
     assert d["type"] == "depends-on"
 

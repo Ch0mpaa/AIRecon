@@ -33,10 +33,10 @@ def test_native_template_masks_variable_parts():
         # count varies
         ("17 path(s) exposed", "2 path(s) exposed"),
         # quoted operator and file name vary (modelscan shape)
-        ("Unsafe serialization operator 'system' in looted model file "
-         "evil.pkl",
-         "Unsafe serialization operator 'eval' in looted model file "
-         "model.pt"),
+        (("Unsafe serialization operator 'system' in looted model file "
+          "evil.pkl"),
+         ("Unsafe serialization operator 'eval' in looted model file "
+          "model.pt")),
         # full URL varies
         ("Credential leak at http://10.0.0.1/backup",
          "Credential leak at https://example.com/secret"),
@@ -57,12 +57,12 @@ def test_native_template_keeps_distinct_issues_distinct():
         ("SQL injection in /app", "XSS in /app"),
         ("AI model family identified: Llama",
          "AI model family identified: GPT-4"),
-        ("HTTP header leak: x-ai-backend (AI backend identity "
-         "disclosed)",
+        (("HTTP header leak: x-ai-backend (AI backend identity "
+          "disclosed)"),
          "HTTP header leak: x-rag-provider (RAG provider disclosed)"),
         ("Unsafe deserialization of model files",
-         "Unsafe serialization operator 'system' in looted model file "
-         "evil.pkl"),
+         ("Unsafe serialization operator 'system' in looted model file "
+          "evil.pkl")),
     ]
     for a, b in pairs:
         assert native_template(a) != native_template(b)
@@ -141,11 +141,11 @@ def _merge_fixture(tmp_path):
     variants = [
         # (plugin, title, severity, host, service port)
         ("ModelScan",
-         "Unsafe serialization operator 'system' in looted model file "
-         "evil.pkl", "critical", H1),
+         ("Unsafe serialization operator 'system' in looted model file "
+          "evil.pkl"), "critical", H1),
         ("ModelScan",
-         "Unsafe serialization operator 'eval' in looted model file "
-         "model.pt", "medium", H1),
+         ("Unsafe serialization operator 'eval' in looted model file "
+          "model.pt"), "medium", H1),
         ("SecretsScan", f"Credential leak at http://{H1}/backup",
          "high", H1),
         ("SecretsScan", f"Credential leak at http://{H2}/backup",

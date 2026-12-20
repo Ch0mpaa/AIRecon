@@ -118,8 +118,8 @@ def _index_note(index):
         "# AIRecon engagement index",
         "",
         f"- entities: {s['entities']}",
-        f"- relationships: {s['relationships']} "
-        f"({s['inferred_relationships']} inferred)",
+        (f"- relationships: {s['relationships']} "
+         f"({s['inferred_relationships']} inferred)"),
         f"- execution records: {s['execution_records']}",
         "",
         "## Entities",
@@ -156,8 +156,8 @@ def _triage_note(index, records):
         return "\n".join(lines)
     for r in records:
         lines += [
-            f"## {r['rank']}. [{r['severity']}/{r['confidence']}] "
-            f"{r['issue']}",
+            (f"## {r['rank']}. [{r['severity']}/{r['confidence']}] "
+             f"{r['issue']}"),
             "",
             f"- rationale: {r['rationale']}",
             f"- corroborating sources: {r['corroborating_sources']}",

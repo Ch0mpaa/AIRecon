@@ -108,8 +108,8 @@ def summarize(records):
     """One-line engagement coverage summary for the operator log."""
     services = records["totals"]["services"]
     parts = [
-        f"coverage: {services['identified']}/{services['total']} "
-        f"services identified"]
+        (f"coverage: {services['identified']}/{services['total']} "
+         f"services identified")]
     counts = records["totals"]["executions"]
     for status in _STATUS_ORDER:
         if counts.get(status):

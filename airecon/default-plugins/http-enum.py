@@ -201,7 +201,7 @@ class HttpEnum(ServiceScan):
                 pass
 
         # ---- missing security headers ----------------------------------
-        header_names_lower = {k.lower() for k in headers.keys()}
+        header_names_lower = {k.lower() for k in headers}
         missing = []
         for hdr, note in _MISSING_HEADER_CHECKS:
             if hdr.lower() not in header_names_lower:
@@ -271,7 +271,7 @@ class HttpEnum(ServiceScan):
                     if not line or line.startswith("#"):
                         continue
                     low = line.lower()
-                    if low.startswith("disallow:") or low.startswith("allow:"):
+                    if low.startswith(("disallow:", "allow:")):
                         _, _, path = line.partition(":")
                         path = path.strip()
                         if path and path not in ("/", "*"):

@@ -54,7 +54,7 @@ class ApiSurfaceScan(ServiceScan):
         if "json" in ct:
             return True
         stripped = (body or "").lstrip()
-        return stripped.startswith("{") or stripped.startswith("[")
+        return stripped.startswith(("{", "["))
 
     @staticmethod
     def _has_ai_config(body):

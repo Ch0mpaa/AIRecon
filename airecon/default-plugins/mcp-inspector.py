@@ -126,7 +126,7 @@ def _parse_sse_endpoint(text):
                 v = obj.get(k) if isinstance(obj, dict) else None
                 if isinstance(v, str) and v:
                     return v
-        elif value.startswith("/") or value.startswith("http"):
+        elif value.startswith(("/", "http")):
             return value
     return None
 
@@ -156,7 +156,7 @@ def _parse_jsonrpc_body(body_text):
         line = line.strip()
         if line.startswith("data:"):
             chunk = line[5:].strip()
-            if chunk.startswith("{") or chunk.startswith("["):
+            if chunk.startswith(("{", "[")):
                 try:
                     last = json.loads(chunk)
                 except Exception:
@@ -204,18 +204,17 @@ def _extract_json_objects(text):
             if depth == 0:
                 start = i
             depth += 1
-        elif ch == "}":
-            if depth > 0:
-                depth -= 1
-                if depth == 0 and start is not None:
-                    chunk = text[start:i + 1]
-                    try:
-                        doc = json.loads(chunk)
-                    except ValueError:
-                        doc = None
-                    if isinstance(doc, dict):
-                        objects.append(doc)
-                    start = None
+        elif ch == "}" and depth > 0:
+            depth -= 1
+            if depth == 0 and start is not None:
+                chunk = text[start:i + 1]
+                try:
+                    doc = json.loads(chunk)
+                except ValueError:
+                    doc = None
+                if isinstance(doc, dict):
+                    objects.append(doc)
+                start = None
     return objects
 
 
@@ -504,7 +503,7 @@ class MCPInspectorValidation(ToolAdapter):
             protocol_version = str(init_result.get("protocolVersion") or "")
             caps = init_result.get("capabilities")
             if isinstance(caps, dict):
-                capabilities = sorted(str(k) for k in caps.keys())
+                capabilities = sorted(str(k) for k in caps)
 
         tools = lists.get("tools/list", {}).get("tools") or []
         resources = lists.get("resources/list", {}).get("resources") or []

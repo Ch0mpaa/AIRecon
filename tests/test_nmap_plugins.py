@@ -104,8 +104,8 @@ def test_standard_command_shape(tmp_path, loaded):
     assert argv[:4] == ["nmap", "-sV", "-p", "21"]
     assert argv[4:6] == [
         "--script",
-        "banner,(ftp* or ssl*) and not (brute or broadcast or dos or "
-        "external or fuzzer)",
+        ("banner,(ftp* or ssl*) and not (brute or broadcast or dos or "
+         "external or fuzzer)"),
     ]
     assert argv[argv.index("-oN") + 1] == \
         str(svc.scan_dir / "tcp_21_ftp_nmap.txt")

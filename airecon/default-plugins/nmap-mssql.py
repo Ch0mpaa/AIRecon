@@ -21,5 +21,5 @@ class NmapMSSQL(NmapScriptScan):
     manual_ipv4_only = True
 
     def _script_args(self, service):
-        return ("mssql.instance-port={port},mssql.username=sa,"
-                "mssql.password=sa",)
+        return (("mssql.instance-port={port},mssql.username=sa,"
+                 "mssql.password=sa"),)

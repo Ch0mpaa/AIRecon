@@ -133,13 +133,14 @@ class InferenceServerDetect(ServiceScan):
         )
         service.add_manual_command(
             "Manually confirm the Ollama API endpoints:",
-            "curl -sk %s" % service.url("/api/tags")
+            f"curl -sk {service.url('/api/tags')}"
         )
         service.add_manual_command(
             "Manually confirm the Ollama API endpoints:",
-            "curl -sk -X POST -H 'Content-Type: application/json' "
-            "-d '{\"model\":\"%s\",\"prompt\":\"Hello\",\"stream\":false}' %s"
-            % (models[0] if models else "llama3", service.url("/api/generate"))
+            f"curl -sk -X POST -H 'Content-Type: application/json' "
+            f"-d '{{\"model\":\"{models[0] if models else 'llama3'}\","
+            f"\"prompt\":\"Hello\",\"stream\":false}}' "
+            f"{service.url('/api/generate')}"
         )
 
     async def _detect_vllm_like(self, service, timeout):
@@ -218,7 +219,7 @@ class InferenceServerDetect(ServiceScan):
         )
         service.add_manual_command(
             "Manually confirm the inference server API endpoints:",
-            "curl -sk %s" % service.url("/v1/models")
+            f"curl -sk {service.url('/v1/models')}"
         )
 
     async def _detect_koboldcpp(self, service, timeout):
@@ -260,7 +261,7 @@ class InferenceServerDetect(ServiceScan):
         )
         service.add_manual_command(
             "Manually confirm the inference server API endpoints:",
-            "curl -sk %s" % service.url("/api/v1/model")
+            f"curl -sk {service.url('/api/v1/model')}"
         )
 
     async def _detect_ray_serve(self, service, timeout):
@@ -300,7 +301,7 @@ class InferenceServerDetect(ServiceScan):
         )
         service.add_manual_command(
             "Manually confirm the inference server API endpoints:",
-            "curl -sk %s" % service.url("/api/version")
+            f"curl -sk {service.url('/api/version')}"
         )
 
     # ------------------------------------------------------------------

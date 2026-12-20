@@ -40,9 +40,7 @@ def _looks_openai_chat(obj):
         return False
     if "choices" in obj and isinstance(obj["choices"], list):
         return True
-    if "model" in obj and ("usage" in obj or "object" in obj):
-        return True
-    return False
+    return "model" in obj and ("usage" in obj or "object" in obj)
 
 
 class OpenAIApiDetect(ServiceScan):
@@ -104,9 +102,10 @@ class OpenAIApiDetect(ServiceScan):
         )
         service.add_manual_command(
             "Manually re-check OpenAI-compatible endpoint paths:",
-            "python -c \"import httpx;"
-            "[print(p,httpx.get('%s'+p,verify=False,timeout=10).status_code) "
-            "for p in %r]\"" % (service.url("/").rstrip("/"), list(_ENUM_PATHS))
+            f"python -c \"import httpx;"
+            f"[print(p,httpx.get('{service.url('/').rstrip('/')}'"
+            f"+p,verify=False,timeout=10).status_code) "
+            f"for p in {list(_ENUM_PATHS)!r}]\""
         )
 
     async def _probe_chat(self, service, timeout):
@@ -191,9 +190,9 @@ class OpenAIApiDetect(ServiceScan):
         )
         service.add_manual_command(
             "Manually probe the chat completions endpoint:",
-            "curl -sk -X POST -H 'Content-Type: application/json' -d "
-            "'{\"messages\":[{\"role\":\"user\",\"content\":\"Hello\"}]}' "
-            "%s" % service.url("/v1/chat/completions")
+            f"curl -sk -X POST -H 'Content-Type: application/json' -d "
+            f"'{{\"messages\":[{{\"role\":\"user\",\"content\":\"Hello\"}}]}}' "
+            f"{service.url('/v1/chat/completions')}"
         )
 
     async def run(self, service):

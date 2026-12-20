@@ -159,8 +159,8 @@ def test_engine_merges_observations_e2e(tmp_path, capsys):
         rc = cli_main(
             ["--observe-file", str(payload_file), "-o", str(results)])
         assert rc == 0
-        obs_id = re.search(r"observation (obs-[0-9a-f]{12}) recorded",
-                           capsys.readouterr().out).group(1)
+        assert re.search(r"observation obs-[0-9a-f]{12} recorded",
+                         capsys.readouterr().out)
 
         # garbage input is refused
         garbage = tmp_path / "garbage.json"

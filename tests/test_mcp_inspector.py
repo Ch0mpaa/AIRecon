@@ -306,7 +306,6 @@ def test_inspector_failures_logged_never_reported(tmp_path, loaded,
     server.start()
 
     async def fake_execute(service, argv, timeout):
-        method = argv[argv.index("--method") + 1]
         envelope = json.dumps({"error": {
             "code": "MCP_UNAUTHORIZED",
             "message": "server requires authentication",

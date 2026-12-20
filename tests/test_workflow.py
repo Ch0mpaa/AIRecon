@@ -67,7 +67,6 @@ def test_workflow_dag_statuses_and_dependencies(tmp_path):
     idx = _index(tmp_path)
     records = build_workflow(_targets(tmp_path), idx)
 
-    nodes = {n["id"]: n for n in records["nodes"]}
     by_kind = {}
     for node in records["nodes"]:
         by_kind.setdefault(node["kind"], []).append(node)

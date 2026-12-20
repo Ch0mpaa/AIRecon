@@ -87,7 +87,7 @@ def _parse_sse_endpoint(text):
                 v = obj.get(k) if isinstance(obj, dict) else None
                 if isinstance(v, str) and v:
                     return v
-        elif value.startswith("/") or value.startswith("http"):
+        elif value.startswith(("/", "http")):
             return value
     return None
 
@@ -116,7 +116,7 @@ def _parse_jsonrpc_body(body_text):
         line = line.strip()
         if line.startswith("data:"):
             chunk = line[5:].strip()
-            if chunk.startswith("{") or chunk.startswith("["):
+            if chunk.startswith(("{", "[")):
                 try:
                     last = json.loads(chunk)
                 except Exception:

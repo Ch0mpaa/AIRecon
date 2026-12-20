@@ -99,7 +99,7 @@ def build_triage(targets, index):
         return []
 
     records = []
-    for template, group in groups.items():
+    for group in groups.values():
         severity = min(
             (SEVERITY_ORDER.index(f.severity)
              for f, _ in group),

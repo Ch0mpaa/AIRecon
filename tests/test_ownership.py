@@ -52,8 +52,8 @@ def _optional_dep_imports():
     deps = SUBPROCESS_ONLY + tuple(
         d for counts in SANCTIONED_LAZY.values() for d in counts)
     pattern = re.compile(
-        r"^(?P<indent>\s*)(?:import|from)\s+(?P<dep>%s)\b"
-        % "|".join(sorted(deps)), re.MULTILINE)
+        rf"^(?P<indent>\s*)(?:import|from)\s+(?P<dep>{'|'.join(sorted(deps))})\b",
+        re.MULTILINE)
     for path in files:
         text = path.read_text(encoding="utf-8")
         for match in pattern.finditer(text):

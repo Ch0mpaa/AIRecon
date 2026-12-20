@@ -315,7 +315,7 @@ def test_engagement_graph_consistency(mock_ai_server, tmp_path, monkeypatch):
     for row in execution:
         assert row["target"] in addresses
         if row["service"] is not None:
-            host, _, svc_port = row["service"].rpartition(":")
+            _, _, svc_port = row["service"].rpartition(":")
             assert any(
                 e["kind"] == "service"
                 and e["key"].startswith(f"{row['target']}:")

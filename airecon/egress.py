@@ -25,6 +25,7 @@ from __future__ import annotations
 import asyncio
 import os
 import urllib.parse
+from typing import ClassVar
 
 # Every proxy variable a tool may honor, forced at the guard; NO_PROXY
 # is cleared so no inherited exception can bypass the boundary.
@@ -50,7 +51,7 @@ class EgressGuard:
 
     # Live guards, so test/engagement teardown can close every listener
     # even when the owning object was lost.
-    _LIVE = set()
+    _LIVE: ClassVar[set[EgressGuard]] = set()
 
     def __init__(self, scope):
         self.scope = scope

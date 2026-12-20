@@ -16,8 +16,8 @@ class NmapOracle(NmapScriptScan):
 
     manual_entries = (
         ("Brute-force SIDs using Nmap:",
-         'nmap {nmap_extra} -sV -p {port} --script="banner,oracle-sid-brute" '
-         '-oN "{scandir}/{protocol}_{port}_oracle_sid-brute_nmap.txt" '
-         '-oX "{scandir}/xml/{protocol}_{port}_oracle_sid-brute_nmap.xml" '
-         "{address}"),
+         ('nmap {nmap_extra} -sV -p {port} --script="banner,oracle-sid-brute" '
+          '-oN "{scandir}/{protocol}_{port}_oracle_sid-brute_nmap.txt" '
+          '-oX "{scandir}/xml/{protocol}_{port}_oracle_sid-brute_nmap.xml" '
+          "{address}")),
     )

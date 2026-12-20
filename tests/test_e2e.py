@@ -85,9 +85,9 @@ def test_full_engine_against_mock_ai_target(mock_ai_server, tmp_path,
     assert findings, "engine produced no findings"
     titles = [f["title"] for f in findings]
     with capsys.disabled():
-        print("\n=== FINDING TITLES (%d) ===" % len(titles))
+        print(f"\n=== FINDING TITLES ({len(titles)}) ===")
         for f in sorted(findings, key=lambda f: f["title"]):
-            print("  [%s] %s" % (f["severity"], f["title"]))
+            print(f"  [{f['severity']}] {f['title']}")
     missing = [required for required in REQUIRED_FINDINGS
                if not any(required in t for t in titles)]
     assert not missing, f"missed findings: {missing}"

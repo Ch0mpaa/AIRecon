@@ -292,7 +292,7 @@ def test_adapter_runs_in_scope_services(tmp_path, monkeypatch):
     try:
         assert adapter.executed is True
         assert len(spawns) == 1
-        argv, kwargs = spawns[0]
+        _, kwargs = spawns[0]
         guard = target._egress_guard
         assert guard is not None
         assert kwargs["env"]["HTTP_PROXY"] == guard.url

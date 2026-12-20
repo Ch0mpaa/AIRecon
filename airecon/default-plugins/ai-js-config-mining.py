@@ -133,7 +133,7 @@ class AIJSConfigMining(ServiceScan):
         for match in _SCRIPT_SRC_RE.finditer(html):
             src = match.group(1) or match.group(2) or match.group(3) or ""
             src = src.strip()
-            if not src or src.startswith("data:") or src.startswith("javascript:"):
+            if not src or src.startswith(("data:", "javascript:")):
                 continue
             try:
                 absolute = urljoin(base_url, src)
@@ -236,8 +236,7 @@ class AIJSConfigMining(ServiceScan):
 
         service.add_manual_command(
             "List script sources referenced by the page for config mining:",
-            "python -c \"import re,httpx;r=httpx.get('%s',verify=False,"
-            "follow_redirects=True,timeout=10);"
-            "print(re.findall(r'<script[^>]*src=\\\"([^\\\"]+)\\\"',r.text))\""
-            % base_url
+            f"python -c \"import re,httpx;r=httpx.get('{base_url}',"
+            f"verify=False,follow_redirects=True,timeout=10);"
+            f"print(re.findall(r'<script[^>]*src=\\\"([^\\\"]+)\\\"',r.text))\""
         )

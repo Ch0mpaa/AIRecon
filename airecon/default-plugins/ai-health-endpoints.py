@@ -255,7 +255,8 @@ class AIHealthEndpoints(ServiceScan):
 
             service.add_manual_command(
                 "Re-request the flagged health endpoint and inspect the JSON response:",
-                "python -c \"import httpx,json;r=httpx.get('%s',verify=False,"
-                "follow_redirects=True,timeout=10);print(r.status_code);"
-                "print(json.dumps(r.json(),indent=2))\"" % service.url(path)
+                f"python -c \"import httpx,json;r=httpx.get('{service.url(path)}',"
+                f"verify=False,follow_redirects=True,timeout=10);"
+                f"print(r.status_code);"
+                f"print(json.dumps(r.json(),indent=2))\""
             )

@@ -129,7 +129,7 @@ class A2ADiscover(ServiceScan):
         safe = re.sub(r"[^A-Za-z0-9_.-]+", "_", f"{service.host}_{service.port}")
 
         for path in DISCOVERY_PATHS:
-            status, data = await self._get_json(service, path)
+            _, data = await self._get_json(service, path)
             if data is None:
                 continue
             url = service.url(path)
