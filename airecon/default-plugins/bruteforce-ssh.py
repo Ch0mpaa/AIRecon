@@ -10,7 +10,7 @@ class BruteforceSSH(ServiceScan):
     def __init__(self):
         super().__init__()
         self.name = "Bruteforce SSH"
-        self.tags = ["default", "ssh"]
+        self.tags = ("default", "ssh")
         self.match_service_name("ssh")
 
     def manual(self, service, plugin_was_run):

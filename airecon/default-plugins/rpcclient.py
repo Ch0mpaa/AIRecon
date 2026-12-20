@@ -7,7 +7,7 @@ class RPCClient(ServiceScan):
     def __init__(self):
         super().__init__()
         self.name = "rpcclient"
-        self.tags = ["default", "safe", "rpc"]
+        self.tags = ("default", "safe", "rpc")
         self.match_service_name("^msrpc")
         self.match_service_name("^rpcbind")
         self.match_service_name("^erpc")

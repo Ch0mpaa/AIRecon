@@ -10,7 +10,7 @@ class BruteforceFTP(ServiceScan):
     def __init__(self):
         super().__init__()
         self.name = "Bruteforce FTP"
-        self.tags = ["default", "ftp"]
+        self.tags = ("default", "ftp")
         self.match_service_name("^ftp")
         self.match_service_name("^ftp\\-data")
 

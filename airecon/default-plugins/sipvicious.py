@@ -7,7 +7,7 @@ class SIPVicious(ServiceScan):
     def __init__(self):
         super().__init__()
         self.name = "SIPVicious"
-        self.tags = ["default", "safe", "sip"]
+        self.tags = ("default", "safe", "sip")
         self.match_service_name("^asterisk")
         self.match_service_name("^sip")
 

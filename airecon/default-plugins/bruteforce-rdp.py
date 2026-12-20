@@ -10,7 +10,7 @@ class BruteforceRDP(ServiceScan):
     def __init__(self):
         super().__init__()
         self.name = "Bruteforce RDP"
-        self.tags = ["default", "rdp"]
+        self.tags = ("default", "rdp")
         self.match_service_name("^rdp")
         self.match_service_name("^ms\\-wbt\\-server")
         self.match_service_name("^ms\\-term\\-serv")

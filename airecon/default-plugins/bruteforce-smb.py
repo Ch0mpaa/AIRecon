@@ -15,7 +15,7 @@ class BruteforceSMB(ServiceScan):
     def __init__(self):
         super().__init__()
         self.name = "Bruteforce SMB"
-        self.tags = ["default", "safe", "active-directory"]
+        self.tags = ("default", "safe", "active-directory")
         self.match_service_name("^microsoft\\-ds")
         self.match_service_name("^netbios")
         self.match_port(445, 139)

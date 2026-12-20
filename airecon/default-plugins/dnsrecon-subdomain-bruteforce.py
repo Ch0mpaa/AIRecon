@@ -8,7 +8,7 @@ class DnsReconSubdomainBruteforce(ServiceScan):
     def __init__(self):
         super().__init__()
         self.name = "DnsRecon Bruteforce Subdomains"
-        self.tags = ["default", "safe", "long", "dns"]
+        self.tags = ("default", "safe", "long", "dns")
         self.match_service_name("^domain")
 
     def manual(self, service, plugin_was_run):

@@ -7,7 +7,7 @@ class LookupSID(ServiceScan):
     def __init__(self):
         super().__init__()
         self.name = "lookupsid"
-        self.tags = ["default", "safe", "active-directory"]
+        self.tags = ("default", "safe", "active-directory")
         self.match_service_name("^microsoft\\-ds")
         self.match_port(445)
 

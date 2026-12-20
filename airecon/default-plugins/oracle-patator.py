@@ -7,7 +7,7 @@ class OraclePatator(ServiceScan):
     def __init__(self):
         super().__init__()
         self.name = "Oracle Patator"
-        self.tags = ["default", "databases"]
+        self.tags = ("default", "databases")
         self.match_service_name("^oracle")
 
     def manual(self, service, plugin_was_run):

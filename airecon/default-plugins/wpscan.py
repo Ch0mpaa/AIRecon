@@ -7,7 +7,7 @@ class WPScan(ServiceScan):
     def __init__(self):
         super().__init__()
         self.name = "WPScan"
-        self.tags = ["default", "safe", "http"]
+        self.tags = ("default", "safe", "http")
         self.add_option(
             "api-token",
             help="An API Token from wpvulndb.com to help search for more vulnerabilities.")

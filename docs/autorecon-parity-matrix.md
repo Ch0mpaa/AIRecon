@@ -424,3 +424,26 @@ _errors.log, _manual_commands.txt, _patterns.log) in P2, keeping AIRecon additio
 
 Parity claims are only made per-section once the corresponding tests pass (master spec,
 Phase 7). This matrix is the ground-truth checklist for those tests.
+
+## Phase 7 acceptance status
+
+- **Parity verification vs matrix, plugin fixture tests, graph consistency:
+  DONE.** tests/test_acceptance.py holds the frozen 83-entry upstream
+  AutoRecon default-plugin inventory from the P1 audit and proves every
+  entry is accounted for — implemented here (directly or under the
+  documented renamed set), or explicitly dispositioned in this matrix; the
+  renamed parity plugins exist and the dropped one (CherryTree) does not.
+  Inventory invariants: unique names, well-formed tags/requires, no
+  highlight pattern or service matcher that fires on empty input, and no
+  matcher that fires on an unrelated service name. Post-run consistency
+  (full engine against the mock AI target): entity ids/wikilinks match
+  their records, relationship endpoints exist with honest counts, the
+  interop snapshot mirrors the persisted graph and section files exactly,
+  every vault wikilink resolves to an existing note, triage affected
+  entities/workflow DAG edges/follow-up references/coverage accounting all
+  reference only real graph objects, and the execution history contains
+  only real targets and identified services. (Fix shipped with this
+  milestone: 13 plugins declared `tags` as mutable lists; normalized to
+  tuples to match the base-class contract.)
+- **Concurrent ingestion, coverage vs ground truth, benchmarks: NOT
+  STARTED.**

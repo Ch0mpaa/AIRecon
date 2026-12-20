@@ -7,7 +7,7 @@ class OracleODAT(ServiceScan):
     def __init__(self):
         super().__init__()
         self.name = "Oracle ODAT"
-        self.tags = ["default", "safe", "databases"]
+        self.tags = ("default", "safe", "databases")
         self.match_service_name("^oracle")
 
     def manual(self, service, plugin_was_run):

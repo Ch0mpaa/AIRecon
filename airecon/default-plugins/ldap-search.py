@@ -7,7 +7,7 @@ class LDAPSearch(ServiceScan):
     def __init__(self):
         super().__init__()
         self.name = "LDAP Search"
-        self.tags = ["default", "safe", "ldap", "active-directory"]
+        self.tags = ("default", "safe", "ldap", "active-directory")
         self.match_service_name("^ldap")
 
     def manual(self, service, plugin_was_run):

@@ -10,7 +10,7 @@ class BruteforceHTTP(ServiceScan):
     def __init__(self):
         super().__init__()
         self.name = "Bruteforce HTTP"
-        self.tags = ["default", "http"]
+        self.tags = ("default", "http")
         self.match_service_name("^http")
         self.match_service_name("^nacn_http$", negative_match=True)
 
