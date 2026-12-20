@@ -122,6 +122,9 @@ def build_parser():
                         help="File containing additional targets, one per line (# comments)")
     parser.add_argument("--timeout", type=float, default=None, metavar="SECONDS",
                         help="Per-plugin-scan timeout (default: 600; config-overridable)")
+    parser.add_argument("--request-budget", type=int, default=None, metavar="N",
+                        help="Per-target cap on core-issued HTTP requests "
+                             "(0 disables; default from config)")
     parser.add_argument("--target-timeout", type=float, default=None, metavar="SECONDS",
                         help="Overall per-target timeout; 0 disables (default: disabled)")
     parser.add_argument("--resume", action="store_true",
@@ -313,6 +316,7 @@ def main(argv=None):
                         if exclude_spec is not None else None),
         timeout=args.timeout,
         target_timeout=args.target_timeout,
+        request_budget=args.request_budget,
         force_services=force_services,
         only_plugins=_split(args.only_plugins),
         results_dir=args.output,

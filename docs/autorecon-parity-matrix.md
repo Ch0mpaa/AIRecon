@@ -888,3 +888,33 @@ without execution, in-scope and no-scope pass-through, and both CLI
 error paths. Full suite: 184 passed. Benchmark: every behavior count
 byte-identical including plugins_loaded 70; baseline-full.json
 unchanged.
+
+### Core-enforced request budgets — done
+
+Tooling-integration item 4, milestone F3, completing the audit's
+"request/time budgets are core-enforced, not tool-enforced" rule.
+Time budgets already existed (per-plugin and per-target timeouts,
+subprocess wall-clock kills in the adapter base); this milestone adds
+the request budget. One per-target cap on core-issued HTTP requests,
+default 1000 (a runaway-loop safety net that never bites a legitimate
+scan), configurable via the config file's engine section or
+`--request-budget N` (0 disables), an explicit value winning over the
+config file. The engine binds the budget on every target before any
+plugin runs; enforcement lives at the single Service HTTP choke point
+(`Service.get`/`Service.post`): every request counts against the
+target's budget across all its services, and past the budget the
+request is refused with the target and budget named — it is never
+issued. Adapter subprocesses cannot be counted request-by-request, so
+their bound is the wall-clock execution budget (subprocess killed),
+and every request an adapter issues through the Service helpers during
+discovery counts against the same per-target budget. Verified by
+tests/test_budgets.py (6 tests): counting and refusal at the choke
+point (the refused request never reaches the client), 0-disables
+semantics, per-target-not-per-service accounting across two services,
+engine binding (configured value, explicit override, documented
+default), the full-pipeline cap (a 2-request budget holds a fuzz
+plugin's probe loop at exactly 2 issued requests in a real engine
+run), and the CLI flag reaching the engine (None when absent). Full
+suite: 190 passed. Benchmark: every behavior count byte-identical
+including plugins_loaded 70 — the default budget never alters the
+pipeline; baseline-full.json unchanged.

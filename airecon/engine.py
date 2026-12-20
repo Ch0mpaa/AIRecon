@@ -118,7 +118,7 @@ class Engine:
     def __init__(self, targets, config=None, verbosity=0, include_groups=None,
                  exclude_groups=None, only_plugins=None, results_dir="results",
                  timeout=None, target_timeout=None, force_services=None,
-                 resume=False, scope=None):
+                 resume=False, scope=None, request_budget=None):
         self.targets = targets
         # Authorized engagement scope: a Scope from --scope-file, or None
         # (the invocation itself authorizes exactly these targets).
@@ -136,6 +136,8 @@ class Engine:
         self.target_timeout = (
             float(target_timeout) if target_timeout is not None
             else float(engine_cfg.get("target_timeout", 0.0)))
+        # Per-target HTTP request cap: None = use the configured value.
+        self.request_budget = request_budget
         # Forced services skip port scanning entirely:
         # {(protocol, port): service_name}; protocol defaults to "tcp" for
         # plain {port: name} mappings (back-compat for library callers).
@@ -289,11 +291,25 @@ class Engine:
         for t in self.targets:
             t.authorized_scope = self.scope
 
+    def _bind_request_budgets(self, engine_cfg):
+        """Core-enforced request budget: bound on every target before any
+        plugin runs. The cap covers every request issued through the
+        Service HTTP helpers; adapter subprocesses are bounded by the
+        wall-clock execution budget instead."""
+        budget = self.request_budget
+        if budget is None:
+            budget = int(engine_cfg.get("request_budget", 1000))
+        for t in self.targets:
+            t.request_budget = budget
+        log.info("Request budget: %s", f"{budget} request(s) per target"
+                 if budget else "unlimited")
+
     # ------------------------------------------------------------------- run
     async def run(self):
         self.check_ownership()
         self._authorize_scope()
         engine_cfg = self.cfg.get("engine", {})
+        self._bind_request_budgets(engine_cfg)
         self._sem = asyncio.Semaphore(int(engine_cfg.get("concurrency", 40)))
         self.client = httpx.AsyncClient(
             verify=False,

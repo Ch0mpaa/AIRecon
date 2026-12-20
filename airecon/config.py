@@ -15,6 +15,8 @@ DEFAULTS = {
         "http_timeout": 15.0,       # plugin HTTP timeout (seconds)
         "timeout": 600.0,           # per-plugin-scan timeout (seconds)
         "target_timeout": 0.0,      # per-target cap; 0 disables the cap
+        "request_budget": 1000,     # per-target cap on core-issued HTTP
+                                    # requests; 0 disables the cap
     },
     "portscan": {
         "top_tcp_extra": [],        # extra ports appended to the top-ports list

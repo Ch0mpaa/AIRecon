@@ -10,6 +10,10 @@ from .evidence import OBSERVED
 from .plugins import Finding
 
 
+class RequestBudgetExceeded(RuntimeError):
+    """A target's core-enforced HTTP request budget is exhausted."""
+
+
 class Service:
     """An identified service on a target."""
 
@@ -47,9 +51,13 @@ class Service:
 
     # ---- HTTP helpers (pure Python, no external tools) -------------------
     async def get(self, path, **kwargs):
+        # Core-enforced request budget: every outbound request through
+        # this helper counts against the target's cap.
+        self.target._count_request(self)
         return await self.client.get(self.url(path), **kwargs)
 
     async def post(self, path, **kwargs):
+        self.target._count_request(self)
         return await self.client.post(self.url(path), **kwargs)
 
     # ---- reporting helpers ------------------------------------------------
@@ -115,6 +123,10 @@ class Target:
         self.error_lines = []
         self.pattern_hits = []
         self.index = None  # engagement EvidenceIndex, set by the engine
+        # Core-enforced request budget: 0 = unlimited until the engine
+        # binds the configured cap.
+        self.request_count = 0
+        self.request_budget = 0
 
     @property
     def results_root(self):
@@ -189,6 +201,15 @@ class Target:
                 owner = self.index.entity_id("host", self.address)
             self.index.relate(owner, aid, "generated", OBSERVED, evidence=rel)
         return path
+
+    def _count_request(self, service):
+        """Count one outbound HTTP request; refuse past the budget."""
+        if self.request_budget and self.request_count >= self.request_budget:
+            raise RequestBudgetExceeded(
+                f"[{service}] request budget exhausted: "
+                f"{self.request_budget} request(s) already issued against "
+                f"{self.address}; refusing further requests")
+        self.request_count += 1
 
     def log(self, line):
         self.log_lines.append(line)
