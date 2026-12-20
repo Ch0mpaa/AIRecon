@@ -86,7 +86,7 @@ def test_parse_tag_groups():
 
 def test_plugin_selection_tag_groups_and_only_plugins():
     engine = Engine([], config={})
-    assert engine.load_plugins() == 26
+    assert engine.load_plugins() == 27
 
     # default include group {'default'}: active-tagged plugins are included
     # until excluded; the aggressive port scan is not.
@@ -161,7 +161,7 @@ def test_plugin_option_overrides_from_config():
             "No Such Plugin": {"whatever": 1},
         },
     })
-    assert engine.load_plugins() == 26
+    assert engine.load_plugins() == 27
     by_name = {p.name: p for p in engine.plugins}
     assert by_name["Port Scan (Top TCP Ports)"].get_option("extra_ports") == [
         12345, 54321]
@@ -205,16 +205,25 @@ def test_profile_resolution_and_selection():
 def test_force_services_parsing_and_wiring():
     from airecon.cli import _parse_force_services
 
+    # plain entries default to tcp; explicit protocol prefixes supported
     assert _parse_force_services("80:http,443:https") == {
-        80: "http", 443: "https"}
+        ("tcp", 80): "http", ("tcp", 443): "https"}
+    assert _parse_force_services("udp/53:domain,tcp/8010:http") == {
+        ("udp", 53): "domain", ("tcp", 8010): "http"}
     assert _parse_force_services(None) == {}
     assert _parse_force_services("") == {}
-    for bad in ("80http", "abc:http", ":http", "80:", "http"):
+    for bad in ("80http", "abc:http", ":http", "80:", "http",
+                "sctp/53:domain", "udp/abc:domain"):
         with pytest.raises(ValueError):
             _parse_force_services(bad)
 
+    # engine normalizes plain {port: name} to tcp and rejects bad protocols
+    engine = Engine([], config={}, force_services={("tcp", 80): "http"})
+    assert engine.force_services == {("tcp", 80): "http"}
     engine = Engine([], config={}, force_services={80: "http"})
-    assert engine.force_services == {80: "http"}
+    assert engine.force_services == {("tcp", 80): "http"}
+    with pytest.raises(ValueError):
+        Engine([], config={}, force_services={("sctp", 80): "http"})
 
 
 # ---------------------------------------------------------- target file

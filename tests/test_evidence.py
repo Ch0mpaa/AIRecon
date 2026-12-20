@@ -118,7 +118,7 @@ def test_cross_host_index_from_independent_fixture(
     targets = parse_targets(["127.0.0.2", "127.0.0.3"],
                             results_dir=str(results))
     engine = Engine(targets, config=CONFIG)
-    assert engine.load_plugins() == 26
+    assert engine.load_plugins() == 27
     asyncio.run(engine.run())
 
     # reload the persisted index exactly as a later session would
@@ -154,22 +154,24 @@ def test_cross_host_index_from_independent_fixture(
     assert idx.summary()["inferred_relationships"] >= 1
 
     # execution history: every plugin execution on both hosts, with
-    # status and duration. Default selection runs 1 portscan plugin, all
-    # 11 service plugins, and the target-recon summary per host.
-    assert len(idx.execution) == 26  # (1 portscan + 11 service + 1 target) x 2
+    # status and duration. Default selection runs both portscan plugins
+    # (TCP + UDP), all 11 service plugins, and the target-recon summary
+    # per host.
+    assert len(idx.execution) == 28  # (2 portscan + 11 service + 1 target) x 2
     assert all(r["status"] in VALID_STATUSES for r in idx.execution)
     by_target = {}
     for r in idx.execution:
         by_target.setdefault(r["target"], []).append(r)
     assert set(by_target) == {"127.0.0.2", "127.0.0.3"}
     for addr, recs in by_target.items():
-        assert len(recs) == 13
+        assert len(recs) == 14
         service_recs = [r for r in recs if r["service"]]
         assert len(service_recs) == 11  # all service plugins recorded
         assert any(r["plugin"] == "target-recon"
                    and r["status"] == "completed" for r in recs)
-        assert any(r["service"] is None and r["plugin"] != "target-recon"
-                   for r in recs)  # the portscan plugin recorded too
+        portscans = [r for r in recs if r["service"] is None
+                     and r["plugin"] != "target-recon"]
+        assert len(portscans) == 2  # TCP + UDP portscan plugins recorded
 
     # backlinks: the backend's persisted record points back at the portal
     # under both bases, so a vault export can emit wikilinks both ways

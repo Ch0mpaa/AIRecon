@@ -65,9 +65,9 @@ def _run_engine(server, tmp_path, only_plugins):
     engine = Engine(
         targets, config=CONFIG,
         only_plugins=only_plugins,
-        force_services={server.port: "http"},
+        force_services={("tcp", server.port): "http"},
     )
-    assert engine.load_plugins() == 26
+    assert engine.load_plugins() == 27
     asyncio.run(engine.run())
     findings_path = tmp_path / "results" / "127.0.0.1" / "findings.json"
     return json.loads(findings_path.read_text(encoding="utf-8"))

@@ -95,9 +95,13 @@ class Plugin:
 class PortScan(Plugin):
     """Runs once per target before service scanning.
 
-    ``run(target)`` must return an iterable of TCP ports to scan. The engine
-    performs the actual connect scan and service identification.
+    ``run(target)`` must return an iterable of ports to scan; ``protocol``
+    selects the scan primitive: "tcp" (connect scan) or "udp" (probe scan;
+    only responding ports are reported as open). The engine performs the
+    actual scan and service identification.
     """
+
+    protocol = "tcp"
 
     async def run(self, target):
         raise NotImplementedError

@@ -17,19 +17,19 @@ CONFIG = {
 # Service names mirror upstream nmap service identifiers so the ported
 # matchers fire exactly as they would against a real nmap result.
 FORCED = {
-    2121: "ftp",
-    2122: "ssh",
-    2123: "http",
-    445: "microsoft-ds",
-    139: "netbios",
-    2125: "oracle",
-    2126: "domain",
-    2127: "ldap",
-    2128: "msrpc",
-    2129: "sip",
-    2130: "ms-wbt-server",
-    2131: "nacn_http",
-    2132: "unknown-service",
+    ("tcp", 2121): "ftp",
+    ("tcp", 2122): "ssh",
+    ("tcp", 2123): "http",
+    ("tcp", 445): "microsoft-ds",
+    ("tcp", 139): "netbios",
+    ("tcp", 2125): "oracle",
+    ("tcp", 2126): "domain",
+    ("tcp", 2127): "ldap",
+    ("tcp", 2128): "msrpc",
+    ("tcp", 2129): "sip",
+    ("tcp", 2130): "ms-wbt-server",
+    ("tcp", 2131): "nacn_http",
+    ("tcp", 2132): "unknown-service",
 }
 
 
@@ -42,7 +42,7 @@ def _run_engine(tmp_path, forced=None, config=None):
     engine = Engine(targets, config=config or CONFIG,
                     force_services=forced or FORCED,
                     only_plugins=["nonexistent"])
-    assert engine.load_plugins() == 26
+    assert engine.load_plugins() == 27
     asyncio.run(engine.run())
     return (tmp_path / "results" / "127.0.0.1" / "scans"
             / "_manual_commands.txt").read_text(encoding="utf-8")

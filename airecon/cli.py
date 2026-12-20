@@ -110,7 +110,8 @@ def build_parser():
                         help="Plugin selection profile (built-ins: default, aggressive; "
                              "more may be defined in the config file). Replaces --tags/--exclude-tags")
     parser.add_argument("--force-services", default=None, metavar="SPEC",
-                        help='Skip port scanning and scan these services instead, e.g. "80:http,443:https"')
+                        help='Skip port scanning and scan these services instead, e.g. '
+                             '"80:http,443:https,udp/53:domain" (protocol prefix defaults to tcp)')
     parser.add_argument("--target-file", default=None, metavar="FILE",
                         help="File containing additional targets, one per line (# comments)")
     parser.add_argument("--timeout", type=float, default=None, metavar="SECONDS",
@@ -135,17 +136,26 @@ def _resolve_profile(name, config):
 
 
 def _parse_force_services(spec):
-    """Parse "PORT:SERVICE,..." into {port: service_name}."""
+    """Parse "[PROTO/]PORT:SERVICE,..." into {(protocol, port): name}.
+
+    The protocol prefix defaults to tcp, matching upstream AutoRecon's
+    force-services syntax.
+    """
     services = {}
     for part in (spec or "").split(","):
         part = part.strip()
         if not part:
             continue
+        proto = "tcp"
+        if "/" in part.split(":", 1)[0]:
+            proto, _, rest = part.partition("/")
+            part = rest
         port, sep, name = part.partition(":")
-        if not sep or not name.strip() or not port.isdigit():
+        if (not sep or not name.strip() or not port.isdigit()
+                or proto not in ("tcp", "udp")):
             raise ValueError(f"invalid force-services entry {part!r} "
-                             "(expected PORT:SERVICE)")
-        services[int(port)] = name.strip()
+                             "(expected [tcp|udp/]PORT:SERVICE)")
+        services[(proto, int(port))] = name.strip()
     return services
 
 

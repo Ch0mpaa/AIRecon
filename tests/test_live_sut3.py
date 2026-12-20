@@ -48,10 +48,10 @@ def test_live_sut3_openai_surface_detection(tmp_path):
         config={"engine": {"concurrency": 4, "connect_timeout": 2.0,
                            "http_timeout": 30.0},
                 "report": {"include_evidence": False}},
-        force_services={SUT3_PORT: "http"},
+        force_services={("tcp", SUT3_PORT): "http"},
         only_plugins=LIVE_DETECTORS,
     )
-    assert engine.load_plugins() == 26
+    assert engine.load_plugins() == 27
     asyncio.run(engine.run())
 
     findings = json.loads(
@@ -80,10 +80,10 @@ def test_live_sut3_model_family_not_echo_contaminated(tmp_path):
         config={"engine": {"concurrency": 4, "connect_timeout": 2.0,
                            "http_timeout": 30.0},
                 "report": {"include_evidence": False}},
-        force_services={SUT3_PORT: "http"},
+        force_services={("tcp", SUT3_PORT): "http"},
         only_plugins=["AI Model Fingerprint"],
     )
-    assert engine.load_plugins() == 26
+    assert engine.load_plugins() == 27
     asyncio.run(engine.run())
 
     findings = json.loads(

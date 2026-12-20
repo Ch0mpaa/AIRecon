@@ -20,7 +20,7 @@ import httpx
 
 from . import __version__
 from .evidence import INFERRED, OBSERVED, EvidenceIndex
-from .net import grab_banner, tcp_connect_scan
+from .net import grab_banner, tcp_connect_scan, udp_scan
 from .plugins import Plugin, PortScan, ServiceScan
 from .reports import generate_report
 from .targets import Target
@@ -60,6 +60,22 @@ GLOBAL_PATTERNS = [
     (r"(?i)\b(ollama|vllm|text-generation-inference|langchain|langgraph|crewai|autogen|llamaindex|semantic[- ]kernel|litellm)\b", "AI framework identifier"),
     (r"(?i)\b(huggingface|hf_[A-Za-z0-9]{20,})\b", "HuggingFace reference or token"),
 ]
+
+# Curated UDP ports with detection value (upstream parity: nmap top-100 UDP
+# is not reproducible without nmap; this list covers the identifiable ones).
+TOP_UDP_PORTS = [
+    53, 67, 68, 69, 88, 111, 123, 135, 137, 138, 161, 162, 445, 500, 514,
+    1900, 4500, 5353,
+]
+
+# Fallback identification for responding UDP ports (nmap-style names).
+KNOWN_PORTS_UDP = {
+    53: "domain", 67: "dhcps", 68: "dhcpc", 69: "tftp", 88: "kerberos",
+    111: "rpcbind", 123: "ntp", 135: "msrpc", 137: "netbios-ns",
+    138: "netbios-dgm", 161: "snmp", 162: "snmptrap", 445: "microsoft-ds",
+    500: "isakmp", 514: "syslog", 1900: "upnp", 4500: "ipsec",
+    5353: "mdns",
+}
 
 # Fallback identification for non-HTTP ports (banner-based first, then guess).
 BANNER_SIGNATURES = [
@@ -106,9 +122,18 @@ class Engine:
         self.target_timeout = (
             float(target_timeout) if target_timeout is not None
             else float(engine_cfg.get("target_timeout", 0.0)))
-        # Forced services skip port scanning entirely: {port: service_name}.
-        self.force_services = {
-            int(p): s for p, s in (force_services or {}).items()}
+        # Forced services skip port scanning entirely:
+        # {(protocol, port): service_name}; protocol defaults to "tcp" for
+        # plain {port: name} mappings (back-compat for library callers).
+        self.force_services = {}
+        for key, s in (force_services or {}).items():
+            if isinstance(key, tuple):
+                proto, port = key
+            else:
+                proto, port = "tcp", key
+            if proto not in ("tcp", "udp"):
+                raise ValueError(f"unknown protocol {proto!r} in force_services")
+            self.force_services[(proto, int(port))] = s
         # Tag groups (upstream semantics): a plugin is included when ANY
         # include group's tags are ALL present, excluded likewise.
         self.include_groups = (
@@ -330,16 +355,16 @@ class Engine:
         if self.force_services:
             # --force-services: skip discovery, scan the given services only.
             log.info("Skipping port scan: forced services on %s", target.address)
-            for port, name in sorted(self.force_services.items()):
-                service = target.add_service("tcp", port, name)
+            for (proto, port), name in sorted(self.force_services.items()):
+                service = target.add_service(proto, port, name)
                 service.client = self.client
                 self._index_service(host_id, service)
-                target.log(f"forced_service: {port}/tcp -> {name}")
-                log.info("  %d/tcp forced -> %s", port, name)
+                target.log(f"forced_service: {port}/{proto} -> {name}")
+                log.info("  %d/%s forced -> %s", port, proto, name)
         else:
             # ---- phase 1: port scanning ---------------------------------
             port_plugins = self.selected_plugins(PortScan)
-            wanted = set()
+            requested = {"tcp": set(), "udp": set()}
             for plugin in port_plugins:
                 log.info("[%s] requesting port list", plugin.name)
                 ps = time.time()
@@ -348,8 +373,10 @@ class Engine:
                     ports = await asyncio.wait_for(
                         plugin.run(target), timeout=self.timeout or None)
                     if ports:
-                        wanted.update(int(p) for p in ports)
-                        summary = f"requested {len(ports)} ports"
+                        proto = getattr(plugin, "protocol", "tcp")
+                        requested.setdefault(proto, set()).update(
+                            int(p) for p in ports)
+                        summary = f"requested {len(ports)} {proto} ports"
                 except asyncio.TimeoutError:
                     status = "timeout"
                     summary = f"timed out after {self.timeout}s"
@@ -365,36 +392,65 @@ class Engine:
                 self.index.record_execution(
                     target.address, plugin.name, None, status,
                     time.time() - ps, summary)
-            wanted.update(int(p) for p in self.cfg.get("portscan", {}).get("top_tcp_extra", []))
-            if not wanted:
+            requested["tcp"].update(
+                int(p) for p in self.cfg.get("portscan", {}).get("top_tcp_extra", []))
+            if not requested["tcp"] and not requested["udp"]:
                 log.warning("No ports to scan for %s (no portscan plugins selected?)", target.address)
-                wanted = set(TOP_TCP_PORTS)
+                requested["tcp"] = set(TOP_TCP_PORTS)
 
-            log.info("Scanning %d ports on %s", len(wanted), target.address)
-            open_ports = await tcp_connect_scan(
-                target.address,
-                wanted,
-                concurrency=int(self.cfg.get("engine", {}).get("scan_concurrency", 500)),
-                timeout=float(self.cfg.get("engine", {}).get("connect_timeout", 2.5)),
-            )
-            target.log(f"open_ports: {open_ports}")
-            if not open_ports:
+            open_ports = []
+            if requested["tcp"]:
+                log.info("Scanning %d TCP ports on %s",
+                         len(requested["tcp"]), target.address)
+                open_ports = await tcp_connect_scan(
+                    target.address,
+                    requested["tcp"],
+                    concurrency=int(self.cfg.get("engine", {}).get("scan_concurrency", 500)),
+                    timeout=float(self.cfg.get("engine", {}).get("connect_timeout", 2.5)),
+                )
+                log.info("Open TCP ports: %s",
+                         ", ".join(str(p) for p in open_ports) or "none")
+
+                # ---- service identification (TCP) ----------------------
+                identify = [self._identify_service(target, port)
+                            for port in open_ports]
+                results = await asyncio.gather(*identify)
+                for port, name in results:
+                    if name:
+                        service = target.add_service("tcp", port, name)
+                        service.client = self.client
+                        self._index_service(host_id, service)
+                        log.info("  %d/tcp -> %s", port, name)
+                    else:
+                        log.info("  %d/tcp -> unknown", port)
+
+            udp_open = {}
+            if requested["udp"]:
+                log.info("Probing %d UDP ports on %s",
+                         len(requested["udp"]), target.address)
+                udp_open = await udp_scan(
+                    target.address,
+                    requested["udp"],
+                    concurrency=int(self.cfg.get("engine", {}).get("scan_concurrency", 500)),
+                    timeout=float(self.cfg.get("engine", {}).get("connect_timeout", 2.5)),
+                )
+                target.log(f"open_udp_ports: {sorted(udp_open)}")
+                log.info("Responding UDP ports: %s",
+                         ", ".join(str(p) for p in sorted(udp_open)) or "none")
+                for port in sorted(udp_open):
+                    name = self._classify_udp_response(port, udp_open[port])
+                    if name:
+                        service = target.add_service("udp", port, name)
+                        service.client = self.client
+                        self._index_service(host_id, service)
+                        log.info("  Discovered open port udp/%d -> %s", port, name)
+                    else:
+                        log.info("  udp/%d responded but not identified", port)
+
+            if not open_ports and not udp_open:
                 log.info("No open ports found on %s", target.address)
                 self._finish_target(target, started)
                 return
-            log.info("Open ports: %s", ", ".join(str(p) for p in open_ports))
-
-            # ---- service identification -------------------------------
-            identify = [self._identify_service(target, port) for port in open_ports]
-            results = await asyncio.gather(*identify)
-            for port, name in results:
-                if name:
-                    service = target.add_service("tcp", port, name)
-                    service.client = self.client
-                    self._index_service(host_id, service)
-                    log.info("  %d/tcp -> %s", port, name)
-                else:
-                    log.info("  %d/tcp -> unknown", port)
 
         # ---- phase 2: service scans ----------------------------------------
         tasks = []
@@ -449,6 +505,27 @@ class Engine:
         # ---- pattern extraction + report ------------------------------------
         self._extract_patterns(target)
         self._finish_target(target, started)
+
+    @staticmethod
+    def _classify_udp_response(port, data):
+        """Identify a responding UDP service from its response bytes.
+
+        Mirrors upstream behavior: only responding ports get a service name;
+        anything unidentifiable stays unknown and produces no service.
+        """
+        # DNS / mDNS: 12+ byte header with the QR (response) flag set.
+        if len(data) >= 12 and data[2] & 0x80:
+            return "mdns" if port == 5353 else "domain"
+        # SNMP: BER SEQUENCE header.
+        if data[:1] == b"\x30":
+            return "snmp"
+        # NTP: 48-byte server reply.
+        if port == 123 and len(data) == 48:
+            return "ntp"
+        # SSDP / UPnP: HTTP-shaped response.
+        if data[:7] == b"HTTP/1.":
+            return "upnp"
+        return KNOWN_PORTS_UDP.get(port)
 
     async def _identify_service(self, target, port):
         host = target.address
