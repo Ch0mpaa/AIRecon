@@ -101,6 +101,10 @@ snapshot pick them up:
   graph, vault, and interop snapshot.
 - Records carry a stable content-hash id (`obs-…`) and a timestamp;
   tampered or malformed lines are skipped on load, not merged.
+- **Concurrent appends are serialized** by a cross-process lock file
+  (`observations.jsonl.lock`, O_CREAT|O_EXCL with stale-lock breaking):
+  simultaneous writers — threads, processes, or separate harnesses —
+  never overwrite or lose each other's records.
 
 ## Ground rules
 

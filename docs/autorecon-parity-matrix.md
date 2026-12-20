@@ -445,5 +445,22 @@ Phase 7). This matrix is the ground-truth checklist for those tests.
   only real targets and identified services. (Fix shipped with this
   milestone: 13 plugins declared `tags` as mutable lists; normalized to
   tuples to match the base-class contract.)
-- **Concurrent ingestion, coverage vs ground truth, benchmarks: NOT
-  STARTED.**
+- **Concurrent ingestion, coverage vs ground truth, benchmarks: DONE.**
+  Concurrent ingestion: 8 simultaneous writers appending 200 observation
+  records lose nothing (this acceptance item caught a real bug — Windows
+  `O_APPEND` is not atomic across independent handles, so racing writers
+  silently overwrote each other's lines; fixed with a cross-process
+  O_CREAT|O_EXCL lock-file protocol with stale-lock breaking), and a
+  record appended while a run is in flight is merged at that run's own
+  persist and never applied a second time by later runs. Coverage vs
+  ground truth: against the full mock AI target the engine detects every
+  ground-truth attack surface (the complete REQUIRED_FINDINGS set), and
+  against a single-surface target it reports exactly that surface's
+  honest findings and nothing about disabled surfaces, while
+  execution/coverage accounting stays exact. Benchmarks:
+  `benchmarks/benchmark.py` measures the engine pipeline against the mock
+  target with per-phase timings and deterministic count metrics;
+  `benchmarks/README.md` records the baseline and interpretation rules
+  (counts are behavior, wall time is noise). Verified by
+  tests/test_concurrent_ingestion.py, tests/test_coverage_ground_truth.py,
+  and tests/test_benchmark.py.

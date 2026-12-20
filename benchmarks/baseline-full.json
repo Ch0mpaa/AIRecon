@@ -1,0 +1,54 @@
+{
+  "schema": "airecon-benchmark",
+  "version": 1,
+  "environment": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "cpu_count": 32,
+    "only_plugins": null
+  },
+  "runs": [
+    {
+      "wall_seconds": 2.31,
+      "service_scan_seconds": 1.531,
+      "report_seconds": 0.0,
+      "plugin_calls": 12,
+      "plugins_loaded": 64,
+      "findings": 32,
+      "entities": 46,
+      "relationships": 45,
+      "execution_rows": 16,
+      "triage_issues": 32
+    },
+    {
+      "wall_seconds": 2.108,
+      "service_scan_seconds": 1.459,
+      "report_seconds": 0.0,
+      "plugin_calls": 12,
+      "plugins_loaded": 64,
+      "findings": 32,
+      "entities": 46,
+      "relationships": 45,
+      "execution_rows": 16,
+      "triage_issues": 32
+    },
+    {
+      "wall_seconds": 2.153,
+      "service_scan_seconds": 1.428,
+      "report_seconds": 0.0,
+      "plugin_calls": 12,
+      "plugins_loaded": 64,
+      "findings": 32,
+      "entities": 46,
+      "relationships": 45,
+      "execution_rows": 16,
+      "triage_issues": 32
+    }
+  ],
+  "summary": {
+    "wall_seconds_mean": 2.19,
+    "wall_seconds_stdev": 0.106,
+    "findings": 32,
+    "triage_issues": 32
+  }
+}

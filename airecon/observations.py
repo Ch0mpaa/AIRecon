@@ -27,8 +27,10 @@ vault, and interop snapshot. See docs/harness-interop.md.
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import json
+import os
 import time
 from pathlib import Path
 
@@ -41,6 +43,47 @@ _BASES = (OBSERVED, INFERRED)
 
 def _now():
     return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+
+
+_LOCK_TIMEOUT = 10.0  # seconds before a crashed writer's lock is broken
+
+
+@contextlib.contextmanager
+def _append_lock(index_dir):
+    """Cross-process append lock for the sidecar.
+
+    Windows O_APPEND is not atomic across independent handles (a racing
+    writer can overwrite another's line), and POSIX append atomicity is
+    only guaranteed per write() with no portable guarantee across
+    buffered IO. A lock file created with O_CREAT|O_EXCL serializes
+    writers on both platforms; a lock older than _LOCK_TIMEOUT belongs
+    to a crashed writer and is broken.
+    """
+    lock_path = Path(index_dir) / (OBSERVATIONS_FILE + ".lock")
+    lock_path.parent.mkdir(parents=True, exist_ok=True)
+    deadline = time.monotonic() + _LOCK_TIMEOUT
+    while True:
+        try:
+            fd = os.open(str(lock_path),
+                         os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+            os.close(fd)
+            break
+        except FileExistsError:
+            if time.monotonic() > deadline:
+                try:
+                    lock_path.unlink()
+                except OSError:
+                    pass
+                deadline = time.monotonic() + _LOCK_TIMEOUT
+            else:
+                time.sleep(0.01)
+    try:
+        yield
+    finally:
+        try:
+            lock_path.unlink()
+        except OSError:
+            pass
 
 
 def _entity_spec(spec):
@@ -114,8 +157,10 @@ def record_observation(index_dir, source, entity, relations=None, note=None):
     }
     out_dir = Path(index_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
-    with open(out_dir / OBSERVATIONS_FILE, "a", encoding="utf-8") as fh:
-        fh.write(json.dumps(record, sort_keys=True) + "\n")
+    with _append_lock(out_dir):
+        with open(out_dir / OBSERVATIONS_FILE, "a",
+                  encoding="utf-8") as fh:
+            fh.write(json.dumps(record, sort_keys=True) + "\n")
     return record
 
 
