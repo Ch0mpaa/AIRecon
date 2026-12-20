@@ -42,10 +42,16 @@ def _slug(text):
 
 
 def finding_key(address, plugin, title, service):
-    """Stable entity key for one finding (same hash the engine indexes)."""
+    """Stable entity key for one finding (same hash the engine indexes).
+
+    Not a security primitive (audit S-1): SHA-1 here is only a short
+    stable content-addressing digest for de-duplicating entities, so it
+    is constructed with usedforsecurity=False.
+    """
     import hashlib
     return hashlib.sha1(
-        f"{address}|{plugin}|{title}|{service}".encode("utf-8")
+        f"{address}|{plugin}|{title}|{service}".encode("utf-8"),
+        usedforsecurity=False,
     ).hexdigest()[:12]
 
 

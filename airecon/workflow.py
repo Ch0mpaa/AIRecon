@@ -39,8 +39,14 @@ _ENGAGEMENT_REPORT = "engagement-report"
 
 
 def _stable_id(prefix, *parts):
+    """Stable content-addressing id for workflow nodes.
+
+    Not a security primitive (audit S-1): SHA-1 here is only a short
+    stable digest, so it is constructed with usedforsecurity=False.
+    """
     digest = hashlib.sha1(
-        "|".join(str(p) for p in parts).encode("utf-8")).hexdigest()
+        "|".join(str(p) for p in parts).encode("utf-8"),
+        usedforsecurity=False).hexdigest()
     return f"{prefix}-{digest[:12]}"
 
 

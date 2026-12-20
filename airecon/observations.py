@@ -121,12 +121,18 @@ def _relation_spec(spec):
 
 
 def observation_id(source, entity, relations, note):
-    """Stable id for one observation (same content, same id)."""
+    """Stable id for one observation (same content, same id).
+
+    Not a security primitive (audit S-1): SHA-1 here is only a short
+    stable content-addressing digest for de-duplicating observations,
+    so it is constructed with usedforsecurity=False.
+    """
     canonical = json.dumps(
         {"source": source, "entity": entity,
          "relations": relations, "note": note},
         sort_keys=True, separators=(",", ":"))
-    return "obs-" + hashlib.sha1(canonical.encode("utf-8")).hexdigest()[:12]
+    return "obs-" + hashlib.sha1(
+        canonical.encode("utf-8"), usedforsecurity=False).hexdigest()[:12]
 
 
 def _validated(source, entity, relations, note):
