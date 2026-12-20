@@ -122,12 +122,14 @@ class AIHeaderFingerprint(ServiceScan):
 
         base = service.url("/")
         service.add_manual_command(
+            "Dump full response headers for manual fingerprint review:",
             "python -c \"import httpx,sys;r=httpx.get('%s',verify=False,"
             "follow_redirects=True,timeout=10);"
             "[print(f'{k}: {v}') for k,v in r.headers.items()]\"" % base
         )
         if any_ai:
             service.add_manual_command(
+                "Dump response headers as JSON for record keeping:",
                 "python -c \"import httpx;r=httpx.get('%s',verify=False,"
                 "timeout=10);print(dict(r.headers))\"" % base
             )

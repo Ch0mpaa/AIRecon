@@ -185,10 +185,18 @@ class AIModelFingerprint(ServiceScan):
 
         family_scores = {}
 
-        def record(reply):
+        def record(reply, prompt=""):
             if not reply:
                 return
+            # Tokens the probe itself injected (e.g. contradiction probes
+            # name rival families) are echoes, not identity claims: a
+            # sycophantic model repeating them back is not evidence of its
+            # family. Only count tokens the model produced unprompted.
+            injected = prompt.lower()
             for family, matched in _score_families(reply):
+                matched = [t for t in matched if t not in injected]
+                if not matched:
+                    continue
                 entry = family_scores.setdefault(family, {"hits": 0, "tokens": set()})
                 entry["hits"] += len(matched)
                 entry["tokens"].update(matched)
@@ -211,7 +219,7 @@ class AIModelFingerprint(ServiceScan):
                     continue
                 _, reply, _ = result
                 transcript.append(f"<<< {reply}")
-                record(reply)
+                record(reply, prompt)
 
         # Course-style manual curl commands for every probe.
         all_probes = (
@@ -225,12 +233,12 @@ class AIModelFingerprint(ServiceScan):
             payload = _build_payload(prompt, shape)
             body = json.dumps(payload)
             cmd = (
-                f"# {label}\n"
                 f"curl -sk -X POST {url} "
                 f"-H 'Content-Type: application/json' "
                 f"-d '{body}'"
             )
-            service.add_manual_command(cmd)
+            service.add_manual_command(
+                f"Model fingerprinting probe ({label}):", cmd)
 
         # Save full transcript regardless of identification outcome.
         try:

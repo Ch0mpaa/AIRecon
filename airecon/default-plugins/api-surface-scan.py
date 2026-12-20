@@ -205,6 +205,7 @@ class ApiSurfaceScan(ServiceScan):
             ordered_live = sorted(live, key=_priority)
             for path, status, ctype, _, _ in ordered_live[:6]:
                 service.add_manual_command(
+                    "Manually confirm live endpoints found by the scan:",
                     f"curl -sSik {service.url(path)}  # status={status} "
                     f"ct={ctype or 'n/a'}"
                 )

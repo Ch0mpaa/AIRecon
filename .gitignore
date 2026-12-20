@@ -36,6 +36,7 @@ venv.bak/
 
 # AIRecon scan output
 results/
+results-*/
 *.airecon/
 
 # Testing / coverage

@@ -59,6 +59,7 @@ class Plugin:
         self.options = {}
         self._option_values = {}
         self.patterns = []
+        self._globals = {}
 
     # ---- options -------------------------------------------------------
     def add_option(self, name, default=None, help=""):
@@ -73,6 +74,10 @@ class Plugin:
         if name not in self.options:
             self.add_option(name, default=value)
         self._option_values[name] = value
+
+    def get_global(self, name, default=None):
+        """Read an engagement-wide global (e.g. wordlist paths, domain)."""
+        return self._globals.get(name, default)
 
     # ---- pattern extraction ---------------------------------------------
     def add_pattern(self, pattern):
@@ -139,14 +144,17 @@ class ServiceScan(Plugin):
         self.once_per_target = True
 
     def matches(self, service_name):
-        """True when any matcher entry is satisfied."""
+        """Upstream semantics: any positive matcher must match the service
+        name and no negative (exclusion) matcher may match it."""
         if not self._matchers:
             return False
         for pattern, negative in self._matchers:
-            found = pattern.search(service_name) is not None
-            if found != negative:
-                return True
-        return False
+            if negative and pattern.search(service_name):
+                return False
+        return any(
+            not negative and pattern.search(service_name)
+            for pattern, negative in self._matchers
+        )
 
     def applies_to(self, service):
         """Full scheduling gate: matcher semantics plus port/SSL gating."""
@@ -159,6 +167,16 @@ class ServiceScan(Plugin):
         if self.ssl_required and service.service_name != "https":
             return False
         return True
+
+    def manual(self, service, plugin_was_run):
+        """Generate manual command suggestions for a matching service.
+
+        Upstream AutoRecon parity: invoked for every plugin that defines this
+        method and whose service matcher matches, regardless of tag selection.
+        ``plugin_was_run`` reports whether the plugin was also scheduled to
+        run automatically against the service. The base implementation adds
+        nothing.
+        """
 
 
 def parse_tag_groups(spec):

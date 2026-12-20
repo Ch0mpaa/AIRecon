@@ -132,9 +132,11 @@ class InferenceServerDetect(ServiceScan):
             plugin=self.name,
         )
         service.add_manual_command(
+            "Manually confirm the Ollama API endpoints:",
             "curl -sk %s" % service.url("/api/tags")
         )
         service.add_manual_command(
+            "Manually confirm the Ollama API endpoints:",
             "curl -sk -X POST -H 'Content-Type: application/json' "
             "-d '{\"model\":\"%s\",\"prompt\":\"Hello\",\"stream\":false}' %s"
             % (models[0] if models else "llama3", service.url("/api/generate"))
@@ -215,6 +217,7 @@ class InferenceServerDetect(ServiceScan):
             plugin=self.name,
         )
         service.add_manual_command(
+            "Manually confirm the inference server API endpoints:",
             "curl -sk %s" % service.url("/v1/models")
         )
 
@@ -256,6 +259,7 @@ class InferenceServerDetect(ServiceScan):
             plugin=self.name,
         )
         service.add_manual_command(
+            "Manually confirm the inference server API endpoints:",
             "curl -sk %s" % service.url("/api/v1/model")
         )
 
@@ -295,6 +299,7 @@ class InferenceServerDetect(ServiceScan):
             plugin=self.name,
         )
         service.add_manual_command(
+            "Manually confirm the inference server API endpoints:",
             "curl -sk %s" % service.url("/api/version")
         )
 

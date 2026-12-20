@@ -229,11 +229,13 @@ class AIJSConfigMining(ServiceScan):
 
                 if severity == "high":
                     service.add_manual_command(
-                        "# Validate the leaked credential against its API "
+                        "Leaked credential remediation:",
+                        "Validate the leaked credential against its API "
                         "and rotate it immediately."
                     )
 
         service.add_manual_command(
+            "List script sources referenced by the page for config mining:",
             "python -c \"import re,httpx;r=httpx.get('%s',verify=False,"
             "follow_redirects=True,timeout=10);"
             "print(re.findall(r'<script[^>]*src=\\\"([^\\\"]+)\\\"',r.text))\""

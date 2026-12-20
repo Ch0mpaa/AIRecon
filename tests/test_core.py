@@ -48,7 +48,7 @@ def test_tcp_connect_scan_finds_only_open_port(mock_ai_server):
 
 # ------------------------------------------------------- matcher semantics
 
-def test_matchers_or_semantics_with_negatives():
+def test_matchers_upstream_exclusion_semantics():
     class Probe(ServiceScan):
         name = "Probe"
         tags = ("default",)
@@ -56,16 +56,17 @@ def test_matchers_or_semantics_with_negatives():
     probe = Probe()
     probe.match_service_name("^http")
     probe.match_service_name("legacy", negative_match=True)
-    # upstream semantics: ANY satisfied entry selects the service
-    assert probe.matches("http") is True       # positive entry satisfied
-    assert probe.matches("https") is True      # ^http prefix-matches https
-    assert probe.matches("ssh") is True        # negative entry satisfied
-    assert probe.matches("legacy-http") is False  # no entry satisfied
+    # upstream semantics: a positive matcher must match and no negative
+    # (exclusion) matcher may match
+    assert probe.matches("http") is True          # positive matcher matches
+    assert probe.matches("https") is True         # ^http prefix-matches https
+    assert probe.matches("ssh") is False          # no positive match
+    assert probe.matches("legacy-http") is False  # excluded by negative
 
     blocker = Probe()
     blocker.match_service_name("http", negative_match=True)
-    assert blocker.matches("http") is False    # negative entry not satisfied
-    assert blocker.matches("ssh") is True      # negative entry satisfied
+    assert blocker.matches("http") is False    # excluded
+    assert blocker.matches("ssh") is False     # no positive matchers -> never
 
     bare = Probe()
     assert bare.matches("http") is False       # no matchers -> never runs
@@ -85,7 +86,7 @@ def test_parse_tag_groups():
 
 def test_plugin_selection_tag_groups_and_only_plugins():
     engine = Engine([], config={})
-    assert engine.load_plugins() == 13
+    assert engine.load_plugins() == 26
 
     # default include group {'default'}: active-tagged plugins are included
     # until excluded; the aggressive port scan is not.
@@ -160,7 +161,7 @@ def test_plugin_option_overrides_from_config():
             "No Such Plugin": {"whatever": 1},
         },
     })
-    assert engine.load_plugins() == 13
+    assert engine.load_plugins() == 26
     by_name = {p.name: p for p in engine.plugins}
     assert by_name["Port Scan (Top TCP Ports)"].get_option("extra_ports") == [
         12345, 54321]

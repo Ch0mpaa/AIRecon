@@ -286,6 +286,7 @@ class MCPEnumerate(ServiceScan):
         init_body = json.dumps(_initialize_payload())
         list_body = json.dumps(_rpc("tools/list", rpc_id=2))
         service.add_manual_command(
+            "MCP JSON-RPC initialize and tools/list probes (course Module 4.2.6+):",
             "curl -sk -X POST "
             + url
             + " -H 'Content-Type: application/json' "
@@ -293,6 +294,7 @@ class MCPEnumerate(ServiceScan):
             + f"-d '{init_body}'"
         )
         service.add_manual_command(
+            "MCP JSON-RPC initialize and tools/list probes (course Module 4.2.6+):",
             "curl -sk -X POST "
             + url
             + " -H 'Content-Type: application/json' "

@@ -18,7 +18,8 @@ class Service:
         self.protocol = protocol
         self.port = int(port)
         self.service_name = service_name
-        self.manual_commands = []
+        # Description -> list of manual command suggestions (upstream parity).
+        self.manual_commands = {}
         self.client = None  # shared httpx.AsyncClient, set by the engine
 
     @property
@@ -52,9 +53,38 @@ class Service:
         return await self.client.post(self.url(path), **kwargs)
 
     # ---- reporting helpers ------------------------------------------------
-    def add_manual_command(self, command):
-        if command not in self.manual_commands:
-            self.manual_commands.append(command)
+    def add_manual_commands(self, description, commands):
+        """Register manual command suggestions under a description.
+
+        Upstream AutoRecon parity: commands are stored per description and
+        written to ``scans/_manual_commands.txt`` in upstream format.
+        Placeholders (``{address}``, ``{addressv6}``, ``{port}``,
+        ``{protocol}``, ``{scandir}``, ``{http_scheme}``) are resolved
+        against this service at registration time.
+        """
+        if description not in self.manual_commands:
+            self.manual_commands[description] = []
+        for command in commands:
+            command = self._resolve_manual_placeholders(command)
+            if command not in self.manual_commands[description]:
+                self.manual_commands[description].append(command)
+
+    def add_manual_command(self, description, command):
+        self.add_manual_commands(description, [command])
+
+    def _resolve_manual_placeholders(self, text):
+        host = self.host
+        addressv6 = f"[{host}]" if ":" in host else host
+        for key, value in {
+            "{address}": host,
+            "{addressv6}": addressv6,
+            "{port}": str(self.port),
+            "{protocol}": self.protocol,
+            "{scandir}": str(self.scan_dir),
+            "{http_scheme}": self.scheme(),
+        }.items():
+            text = text.replace(key, value)
+        return text
 
     def report(self, title, severity="info", evidence="", mapping=None,
                recommendation="", plugin=None):

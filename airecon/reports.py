@@ -121,15 +121,17 @@ def generate_report(target, include_evidence=True):
 
     manual = []
     for s in target.services:
-        for cmd in s.manual_commands:
-            manual.append((s, cmd))
+        for description, commands in s.manual_commands.items():
+            for cmd in commands:
+                manual.append((s, description, cmd))
     if manual:
         add("## Suggested manual follow-up commands")
         add("")
         add("AIRecon performs reconnaissance only. The following commands come from")
         add("AI red teaming methodology (AI-300) and should be run manually, in scope:")
         add("")
-        for s, cmd in manual:
+        for s, description, cmd in manual:
+            add(f"**{description}**  ")
             add(f"`{cmd}`  ")
             add(f"<!-- against {s.url('/')} -->")
             add("")

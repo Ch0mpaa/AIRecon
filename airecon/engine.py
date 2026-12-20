@@ -21,7 +21,7 @@ import httpx
 from . import __version__
 from .evidence import INFERRED, OBSERVED, EvidenceIndex
 from .net import grab_banner, tcp_connect_scan
-from .plugins import PortScan, ServiceScan
+from .plugins import Plugin, PortScan, ServiceScan
 from .reports import generate_report
 from .targets import Target
 from .vault import export_vault
@@ -169,6 +169,9 @@ class Engine:
 
     def _apply_plugin_options(self):
         """Apply ``[plugins."Name"]`` option overrides from the config."""
+        globals_cfg = dict(self.cfg.get("globals", {}))
+        for plugin in self.plugins:
+            plugin._globals = globals_cfg
         overrides = self.cfg.get("plugins", {})
         by_name = {p.name.lower(): p for p in self.plugins}
         for name, options in overrides.items():
@@ -396,20 +399,52 @@ class Engine:
         # ---- phase 2: service scans ----------------------------------------
         tasks = []
         once_done = set()
+        scheduled = set()  # (plugin id, service id) pairs actually queued
         for service in target.services:
             for plugin in self.selected_plugins(ServiceScan):
+                if type(plugin).run is Plugin.run:
+                    continue  # manual-only plugin: no run() implementation
                 if not plugin.applies_to(service):
                     continue
                 if plugin.once_per_target:
                     if id(plugin) in once_done:
                         continue
                     once_done.add(id(plugin))
+                scheduled.add((id(plugin), id(service)))
                 tasks.append(self._run_service_scan(plugin, service))
         if tasks:
             log.info("Running %d service scans on %s", len(tasks), target.address)
             await asyncio.gather(*tasks)
         else:
             log.info("No matching service scans for %s", target.address)
+
+        # ---- manual command suggestions (upstream parity) -------------------
+        # Upstream runs every plugin's manual() hook whose service matcher
+        # matches, regardless of tag selection; plugin_was_run reports whether
+        # the plugin was also scheduled to run automatically.
+        manual_done = set()
+        for service in target.services:
+            for plugin in self.plugins:
+                if not isinstance(plugin, ServiceScan):
+                    continue
+                if type(plugin).manual is ServiceScan.manual:
+                    continue
+                if not plugin.applies_to(service):
+                    continue
+                if plugin.once_per_target:
+                    if id(plugin) in manual_done:
+                        continue
+                    manual_done.add(id(plugin))
+                plugin_was_run = (id(plugin), id(service)) in scheduled
+                try:
+                    plugin.manual(service, plugin_was_run)
+                except Exception as e:
+                    log.warning(
+                        "[%s] manual command generation failed: %s",
+                        plugin.name, e)
+                    target.log_error(
+                        f"[{plugin.name}] manual command generation failed "
+                        f"against {service.host}:{service.port}: {e}")
 
         # ---- pattern extraction + report ------------------------------------
         self._extract_patterns(target)
@@ -534,9 +569,15 @@ class Engine:
         manual = []
         for s in target.services:
             if s.manual_commands:
-                manual.append(f"# {s.protocol}{s.port} ({s.service_name})")
-                manual.extend(s.manual_commands)
+                manual.append(
+                    f"[*] {s.service_name} on {s.protocol}/{s.port}")
                 manual.append("")
+                for description, commands in s.manual_commands.items():
+                    manual.append(f"\t[-] {description}")
+                    manual.append("")
+                    for command in commands:
+                        manual.append(f"\t\t{command}")
+                        manual.append("")
         (scans / "_manual_commands.txt").write_text(
             "\n".join(manual), encoding="utf-8")
         # pattern hit log (upstream parity: scans/_patterns.log)

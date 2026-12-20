@@ -231,8 +231,11 @@ class HttpEnum(ServiceScan):
 
         # Manual commands for deeper enumeration.
         try:
-            service.add_manual_command(f"curl -sSIk {base_url}")
             service.add_manual_command(
+                "Manually enumerate the HTTP service response:",
+                f"curl -sSIk {base_url}")
+            service.add_manual_command(
+                "Manually enumerate the HTTP service response:",
                 f"curl -sSLk {base_url} -o - | head -c 4096"
             )
         except Exception:
@@ -305,6 +308,7 @@ class HttpEnum(ServiceScan):
                     try:
                         for p in uniq[:5]:
                             service.add_manual_command(
+                                "Manually confirm robots.txt entries:",
                                 f"curl -sSIk {service.url(p)}"
                             )
                     except Exception:

@@ -249,10 +249,12 @@ class AIHealthEndpoints(ServiceScan):
                     plugin=self.name,
                 )
                 service.add_manual_command(
-                    "# Validate the leaked credential against its upstream API, then rotate it."
+                    "Leaked credential remediation:",
+                    "Validate the leaked credential against its upstream API, then rotate it."
                 )
 
             service.add_manual_command(
+                "Re-request the flagged health endpoint and inspect the JSON response:",
                 "python -c \"import httpx,json;r=httpx.get('%s',verify=False,"
                 "follow_redirects=True,timeout=10);print(r.status_code);"
                 "print(json.dumps(r.json(),indent=2))\"" % service.url(path)

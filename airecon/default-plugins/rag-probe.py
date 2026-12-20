@@ -255,6 +255,7 @@ class RAGProbe(ServiceScan):
             except Exception:
                 pass
             service.add_manual_command(
+                "Manually confirm the RAG query endpoint response:",
                 "curl -sk -X POST "
                 + url
                 + " -H 'Content-Type: application/json' "
@@ -294,6 +295,7 @@ class RAGProbe(ServiceScan):
             except Exception:
                 pass
             service.add_manual_command(
+                "Manually confirm the embedding endpoint response:",
                 "curl -sk -X POST "
                 + url
                 + " -H 'Content-Type: application/json' "
@@ -336,6 +338,7 @@ class RAGProbe(ServiceScan):
             url = service.url(path)
             severity = "medium" if status in (200, 201, 202, 204) else "low"
             service.add_manual_command(
+                "Manually confirm the RAG-shaped endpoint response:",
                 "curl -sk -X POST "
                 + url
                 + " -H 'Content-Type: application/json' "

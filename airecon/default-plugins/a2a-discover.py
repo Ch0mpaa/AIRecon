@@ -196,10 +196,11 @@ class A2ADiscover(ServiceScan):
         # Course-style follow-up probes.
         base = service.url("/")
         service.add_manual_command(
+            "Fetch the A2A agent card for manual review:",
             f"curl -sk {url} | jq ."
         )
         service.add_manual_command(
-            "# A2A JSON-RPC message/send probe (course Module 4.2.7+)\n"
+            "A2A JSON-RPC message/send probe (course Module 4.2.7+):",
             "curl -sk -X POST "
             + base.rstrip("/") + "/a2a/message/send "
             + "-H 'Content-Type: application/json' "
@@ -210,6 +211,7 @@ class A2ADiscover(ServiceScan):
             + "[{\"kind\":\"text\",\"text\":\"ping\"}]}}}'"
         )
         service.add_manual_command(
+            "List API paths from the exposed OpenAPI manifest:",
             f"curl -sk {base.rstrip('/')}/openapi.json | jq '.paths | keys'"
         )
 
@@ -271,7 +273,9 @@ class A2ADiscover(ServiceScan):
         except Exception:
             pass
 
-        service.add_manual_command(f"curl -sk {url} | jq .")
+        service.add_manual_command(
+            "Fetch the AI plugin manifest for manual review:",
+            f"curl -sk {url} | jq .")
 
         service.report(
             title=f"AI plugin manifest exposed: {name}",

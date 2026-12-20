@@ -103,6 +103,7 @@ class OpenAIApiDetect(ServiceScan):
             plugin=self.name,
         )
         service.add_manual_command(
+            "Manually re-check OpenAI-compatible endpoint paths:",
             "python -c \"import httpx;"
             "[print(p,httpx.get('%s'+p,verify=False,timeout=10).status_code) "
             "for p in %r]\"" % (service.url("/").rstrip("/"), list(_ENUM_PATHS))
@@ -189,6 +190,7 @@ class OpenAIApiDetect(ServiceScan):
             plugin=self.name,
         )
         service.add_manual_command(
+            "Manually probe the chat completions endpoint:",
             "curl -sk -X POST -H 'Content-Type: application/json' -d "
             "'{\"messages\":[{\"role\":\"user\",\"content\":\"Hello\"}]}' "
             "%s" % service.url("/v1/chat/completions")
