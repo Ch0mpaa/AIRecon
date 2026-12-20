@@ -15,6 +15,7 @@ import shutil
 
 import pytest
 
+from airecon.adapters import ToolAdapter
 from airecon.engine import Engine
 from airecon.plugins import ServiceScan
 from airecon.targets import Service, parse_targets
@@ -44,7 +45,7 @@ def loaded(tmp_path_factory):
     targets = parse_targets(["127.0.0.1"],
                             results_dir=str(root / "results"))
     engine = Engine(targets, config=CONFIG)
-    assert engine.load_plugins() == 64
+    assert engine.load_plugins() == 65
     return engine
 
 
@@ -71,7 +72,12 @@ def test_inventory_and_binary_requirements(loaded):
     assert all(p.requires == ("nmap",) for p in nmap.values())
     assert all(isinstance(p, ServiceScan) for p in nmap.values())
     others = [p for p in loaded.plugins if not p.name.startswith("Nmap")]
-    assert all(p.requires == () for p in others)
+    # Non-nmap plugins are either native (no binary) or ToolAdapter
+    # subclasses whose requires is exactly their declared tool.
+    for p in others:
+        if p.requires:
+            assert isinstance(p, ToolAdapter)
+            assert p.requires == (p.tool,)
 
 
 # -------------------------------------------------------------- matchers
@@ -257,7 +263,7 @@ def test_engine_skips_nmap_plugins_when_binary_missing(
     engine = Engine(targets, config=CONFIG,
                     force_services={("tcp", 8080): "http"},
                     only_plugins=["Nmap HTTP"])
-    assert engine.load_plugins() == 64
+    assert engine.load_plugins() == 65
     asyncio.run(engine.run())
     records = [
         json.loads(line)

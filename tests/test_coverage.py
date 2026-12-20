@@ -165,7 +165,7 @@ def test_resume_reuses_completed_work(tmp_path):
                 force_services={("tcp", server.port): "http"},
                 resume=resume,
             )
-            assert engine.load_plugins() == 64
+            assert engine.load_plugins() == 65
             asyncio.run(engine.run())
     finally:
         server.stop()

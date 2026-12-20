@@ -464,3 +464,40 @@ Phase 7). This matrix is the ground-truth checklist for those tests.
   (counts are behavior, wall time is noise). Verified by
   tests/test_concurrent_ingestion.py, tests/test_coverage_ground_truth.py,
   and tests/test_benchmark.py.
+
+## Tooling-integration phase status
+
+Governing audit: docs/tooling-integration-audit.md (capability ownership
+matrix, lab fixtures, no-LLM invariant). One adapter milestone per commit,
+each proven against its lab fixture with the tool absent (honest engine
+skip) and present (fake-subprocess normalization into the shared evidence
+schema).
+
+- **Adapter framework + Schemathesis adapter: DONE.**
+  `airecon/adapters.py` adds the `ToolAdapter` base: a plugin subclass
+  declares its `tool` (which becomes its `requires` binary, so the
+  engine's proven missing-binary gate records an honest skipped
+  execution row when the tool is absent), an async `build_command`
+  gate that returns `None` for an honest no-op when there is nothing to
+  do, and a `parse_results` hook whose finding dicts flow through
+  `service.report()` — the same pipeline as native findings, so the
+  evidence index, triage, coverage, Obsidian vault, and interop
+  snapshot pick them up with zero adapter-specific plumbing. The base
+  enforces the execution budget (subprocess killed at the configurable
+  timeout), always logs the executed command to the per-target command
+  log, and always archives raw subprocess output as a per-service
+  artifact. The Schemathesis plugin (`API Schema Fuzz (Schemathesis)`,
+  opt-in `fuzz` tag like the native controlled fuzzer) probes the
+  standard OpenAPI/Swagger locations and only invokes the tool when the
+  service serves a real JSON schema; the schema exposure itself is
+  reported as a recon finding, and every entry of the tool's documented
+  `--report json` failure list is normalized with the severity the tool
+  assigned. Clean runs, nothing-tested runs (exit code 2 / 0 tested
+  operations), and unparsable reports are logged, never reported.
+  Verified by tests/test_schemathesis.py: inventory/ownership, the
+  discovery gate (no spec / non-schema JSON / non-JSON body are all
+  honest no-ops), command shape, report normalization (failures ->
+  findings with tool severities; honest no-ops), the engine's
+  missing-binary skip row, and a full pipeline e2e proving a scheduled
+  adapter run lands in execution accounting, the evidence index,
+  triage, and the vault with resolvable notes.
