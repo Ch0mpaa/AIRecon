@@ -5,8 +5,8 @@ directory (and any user-supplied plugin directories). Two base classes exist:
 
 * :class:`PortScan`  -- runs once per target *before* service scanning and
   returns an iterable of TCP ports to scan.
-* :class:`ServiceScan` -- runs once per identified service whose service name
-  matches every registered matcher.
+* :class:`ServiceScan` -- runs against identified services whose service name
+  satisfies any registered matcher (upstream AutoRecon semantics).
 
 Plugins never shell out to external tools; everything is pure Python so the
 tool works identically on Windows, Linux, and macOS.
@@ -99,27 +99,79 @@ class PortScan(Plugin):
 
 
 class ServiceScan(Plugin):
-    """Runs once per identified service that matches all registered matchers."""
+    """Runs against identified services whose service name satisfies any
+    registered matcher (upstream AutoRecon semantics: OR across entries).
+
+    A positive matcher entry is satisfied when its regex matches the service
+    name; a negative entry when it does not. The plugin matches a service as
+    soon as ANY entry is satisfied. Additional gates mirror upstream:
+    ``match_port``/``ignore_ports`` restrict ports, ``require_ssl`` restricts
+    to TLS services, and ``run_once`` limits execution to the first matching
+    service per target.
+    """
 
     def __init__(self):
         super().__init__()
         self._matchers = []
+        self.allowed_ports = set()
+        self.blocked_ports = set()
+        self.ssl_required = False
+        self.once_per_target = False
 
     def match_service_name(self, regex, negative_match=False):
-        """Register a service-name matcher.
-
-        Every registered matcher must match: positive matchers must match the
-        service name, negative matchers must not.
-        """
+        """Register a service-name matcher (OR semantics across entries)."""
         self._matchers.append((re.compile(regex), bool(negative_match)))
 
+    def match_port(self, *ports):
+        """Restrict the plugin to services listening on these ports."""
+        self.allowed_ports.update(int(p) for p in ports)
+
+    def ignore_ports(self, *ports):
+        """Never run the plugin against services on these ports."""
+        self.blocked_ports.update(int(p) for p in ports)
+
+    def require_ssl(self):
+        """Only run the plugin against TLS (https) services."""
+        self.ssl_required = True
+
+    def run_once(self):
+        """Run against at most one matching service per target."""
+        self.once_per_target = True
+
     def matches(self, service_name):
+        """True when any matcher entry is satisfied."""
         if not self._matchers:
             return False
         for pattern, negative in self._matchers:
             found = pattern.search(service_name) is not None
-            if negative and found:
-                return False
-            if not negative and not found:
-                return False
+            if found != negative:
+                return True
+        return False
+
+    def applies_to(self, service):
+        """Full scheduling gate: matcher semantics plus port/SSL gating."""
+        if not self.matches(service.service_name):
+            return False
+        if self.allowed_ports and service.port not in self.allowed_ports:
+            return False
+        if service.port in self.blocked_ports:
+            return False
+        if self.ssl_required and service.service_name != "https":
+            return False
         return True
+
+
+def parse_tag_groups(spec):
+    """Parse an upstream-style tag spec ``"a+b,c"`` into tag groups.
+
+    Groups are comma-separated alternatives; every tag inside a ``+``-joined
+    group must be present for that group to select a plugin. Returns a list
+    of frozensets (empty when nothing parseable is given).
+    """
+    groups = []
+    for group in (spec or "").split(","):
+        tags = frozenset(
+            t.strip().lower() for t in group.split("+") if t.strip())
+        if tags:
+            groups.append(tags)
+    return groups

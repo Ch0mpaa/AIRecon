@@ -48,7 +48,7 @@ def test_tcp_connect_scan_finds_only_open_port(mock_ai_server):
 
 # ------------------------------------------------------- matcher semantics
 
-def test_matchers_require_all_and_respect_negatives():
+def test_matchers_or_semantics_with_negatives():
     class Probe(ServiceScan):
         name = "Probe"
         tags = ("default",)
@@ -56,34 +56,98 @@ def test_matchers_require_all_and_respect_negatives():
     probe = Probe()
     probe.match_service_name("^http")
     probe.match_service_name("legacy", negative_match=True)
-    assert probe.matches("http") is True      # positive matches, negative clear
-    assert probe.matches("https") is True     # ^http prefix-matches https
-    assert probe.matches("ssh") is False      # positive matcher fails
+    # upstream semantics: ANY satisfied entry selects the service
+    assert probe.matches("http") is True       # positive entry satisfied
+    assert probe.matches("https") is True      # ^http prefix-matches https
+    assert probe.matches("ssh") is True        # negative entry satisfied
+    assert probe.matches("legacy-http") is False  # no entry satisfied
 
     blocker = Probe()
     blocker.match_service_name("http", negative_match=True)
-    assert blocker.matches("http") is False   # negative matcher excludes
+    assert blocker.matches("http") is False    # negative entry not satisfied
+    assert blocker.matches("ssh") is True      # negative entry satisfied
+
+    bare = Probe()
+    assert bare.matches("http") is False       # no matchers -> never runs
 
 
 # --------------------------------------------------------- plugin selection
 
-def test_plugin_selection_tags_and_only_plugins():
+def test_parse_tag_groups():
+    from airecon.plugins import parse_tag_groups
+    assert parse_tag_groups("a+b,c") == [
+        frozenset({"a", "b"}), frozenset({"c"})]
+    assert parse_tag_groups(" A + B ") == [frozenset({"a", "b"})]
+    assert parse_tag_groups(None) == []
+    assert parse_tag_groups("") == []
+    assert parse_tag_groups(",,+") == []
+
+
+def test_plugin_selection_tag_groups_and_only_plugins():
     engine = Engine([], config={})
     assert engine.load_plugins() == 13
 
-    engine.include_tags = {"default"}
-    engine.exclude_tags = {"active"}
+    # default include group {'default'}: active-tagged plugins are included
+    # until excluded; the aggressive port scan is not.
     selected = {p.name for p in engine.plugins if engine._selected(p)}
     assert "AI Header Fingerprint" in selected
-    assert "RAG Probe" not in selected
-    assert "MCP Enumerate" not in selected
-    assert "AI Model Fingerprint" not in selected
-    assert "A2A Agent Card Discovery" not in selected
+    assert "RAG Probe" in selected
+    assert "Port Scan (All TCP Ports)" not in selected
 
-    engine.exclude_tags = set()
+    # grouped exclude "active+http": only plugins with BOTH tags are dropped
+    engine.exclude_groups = [frozenset({"active", "http"})]
+    selected = {p.name for p in engine.plugins if engine._selected(p)}
+    assert "RAG Probe" not in selected
+    assert "AI Header Fingerprint" in selected  # safe+http, not active
+
+    # include group "default+portscan" admits the aggressive port scan
+    engine.exclude_groups = []
+    engine.include_groups = [frozenset({"default", "portscan"})]
+    selected = {p.name for p in engine.plugins if engine._selected(p)}
+    assert "Port Scan (Top TCP Ports)" in selected
+    assert "Port Scan (All TCP Ports)" not in selected  # no 'default' tag
+
+    engine.include_groups = [frozenset({"default"})]
     engine.only_plugins = {"mcp enumerate"}
     assert {p.name for p in engine.plugins if engine._selected(p)} == {
         "MCP Enumerate"}
+
+
+# ------------------------------------------------------------- scan gating
+
+def test_service_scan_gating_ports_ssl_run_once():
+    class Gated(ServiceScan):
+        name = "Gated"
+        tags = ("default",)
+
+    class FakeService:
+        def __init__(self, service_name, port):
+            self.service_name = service_name
+            self.port = port
+
+    gated = Gated()
+    gated.match_service_name("^http")
+    gated.match_port(8080)
+    gated.ignore_ports(8081)
+    gated.require_ssl()
+    gated.run_once()
+
+    assert gated.applies_to(FakeService("https", 8080)) is True
+    assert gated.applies_to(FakeService("http", 8080)) is False    # require_ssl
+    assert gated.applies_to(FakeService("https", 8443)) is False   # match_port
+    assert gated.applies_to(FakeService("https", 8081)) is False   # ignore_ports
+    assert gated.applies_to(FakeService("ssh", 8080)) is False     # matcher
+    assert gated.once_per_target is True
+
+
+def test_list_plugins_and_missing_targets():
+    from airecon.cli import main
+    # listing works without targets and names every plugin
+    assert main(["--list-plugins"]) == 0
+    # no targets and no listing flag is a usage error
+    with pytest.raises(SystemExit) as exc:
+        main([])
+    assert exc.value.code == 2
 
 
 # ------------------------------------------------------ pattern extraction

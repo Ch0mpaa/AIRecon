@@ -11,6 +11,7 @@ import sys
 from . import __version__
 from .config import load_config
 from .engine import Engine
+from .plugins import PortScan, ServiceScan, parse_tag_groups
 from .targets import parse_targets
 
 BANNER_LINES = (
@@ -68,6 +69,7 @@ def banner():
 EPILOG = """examples:
   airecon 10.10.10.10
   airecon 192.168.50.0/24 --exclude-tags active
+  airecon 10.10.10.10 --tags "default+portscan"
   airecon chat01.megacorpai.com --only-plugins "AI Health Endpoints,MCP Enumerate"
 """
 
@@ -80,15 +82,19 @@ def build_parser():
         epilog=EPILOG,
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
-    parser.add_argument("targets", nargs="+", help="Target(s): IP, CIDR, IP range (a-b), or hostname")
+    parser.add_argument("targets", nargs="*", help="Target(s): IP, CIDR, IP range (a-b), or hostname")
     parser.add_argument("-o", "--output", default="results", help="Output directory (default: %(default)s)")
     parser.add_argument("-c", "--config", default=None, help="Path to a config TOML overriding defaults")
     parser.add_argument("--plugins-dir", action="append", default=[], metavar="DIR",
                         help="Additional directory to load plugins from (repeatable)")
     parser.add_argument("--tags", default=None, metavar="TAGS",
-                        help="Comma-separated tags of plugins to include (default: default)")
+                        help="Tag groups selecting plugins to include: '+'-joined tags in a group "
+                             "must all be present, comma-separated groups are alternatives "
+                             "(default: default)")
     parser.add_argument("--exclude-tags", default=None, metavar="TAGS",
-                        help="Comma-separated tags of plugins to exclude (e.g. active)")
+                        help="Tag groups selecting plugins to exclude (same grouping syntax)")
+    parser.add_argument("-l", "--list-plugins", action="store_true",
+                        help="List all available plugins with their tags and exit")
     parser.add_argument("--only-plugins", default=None, metavar="NAMES",
                         help="Run only these plugins (comma-separated names)")
     parser.add_argument("-v", "--verbose", action="count", default=0,
@@ -101,9 +107,33 @@ def _split(value):
     return [v.strip() for v in value.split(",") if v.strip()] if value else None
 
 
+def _list_plugins(extra_dirs=()):
+    """Print every loadable plugin with its type, tags, and description."""
+    engine = Engine([], config={})
+    count = engine.load_plugins(extra_dirs)
+    print(f"{count} plugins available:")
+    print()
+    rows = sorted(
+        (("port scan" if isinstance(p, PortScan) else "service scan", p)
+         for p in engine.plugins),
+        key=lambda row: (row[0], row[1].name.lower()),
+    )
+    for kind, plugin in rows:
+        tags = ",".join(plugin.tags) if plugin.tags else "-"
+        print(f"[{kind}] {plugin.name}  (tags: {tags})")
+        if plugin.description:
+            print(f"    {plugin.description}")
+    return 0
+
+
 def main(argv=None):
     parser = build_parser()
     args = parser.parse_args(argv)
+
+    if args.list_plugins:
+        return _list_plugins(args.plugins_dir)
+    if not args.targets:
+        parser.error("the following arguments are required: targets")
 
     level = logging.INFO if args.verbose == 1 else logging.DEBUG if args.verbose >= 2 else logging.WARNING
     logging.basicConfig(
@@ -123,8 +153,10 @@ def main(argv=None):
         targets,
         config=config,
         verbosity=args.verbose,
-        include_tags=_split(args.tags),
-        exclude_tags=_split(args.exclude_tags),
+        include_groups=(parse_tag_groups(args.tags)
+                        if args.tags is not None else None),
+        exclude_groups=(parse_tag_groups(args.exclude_tags)
+                        if args.exclude_tags is not None else None),
         only_plugins=_split(args.only_plugins),
         results_dir=args.output,
     )

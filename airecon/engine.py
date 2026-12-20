@@ -89,13 +89,21 @@ KNOWN_PORTS = {
 
 
 class Engine:
-    def __init__(self, targets, config=None, verbosity=0, include_tags=None,
-                 exclude_tags=None, only_plugins=None, results_dir="results"):
+    def __init__(self, targets, config=None, verbosity=0, include_groups=None,
+                 exclude_groups=None, only_plugins=None, results_dir="results"):
         self.targets = targets
         self.cfg = config or {}
         self.verbosity = verbosity
-        self.include_tags = set(include_tags) if include_tags else {"default"}
-        self.exclude_tags = set(exclude_tags) if exclude_tags else set()
+        # Tag groups (upstream semantics): a plugin is included when ANY
+        # include group's tags are ALL present, excluded likewise.
+        self.include_groups = (
+            [frozenset(g) for g in include_groups]
+            if include_groups is not None else [frozenset({"default"})]
+        )
+        self.exclude_groups = (
+            [frozenset(g) for g in exclude_groups]
+            if exclude_groups is not None else []
+        )
         self.only_plugins = {p.lower() for p in only_plugins} if only_plugins else None
         self.plugins = []
         self.client = None
@@ -141,9 +149,9 @@ class Engine:
         if self.only_plugins is not None:
             return plugin.name.lower() in self.only_plugins
         tags = set(plugin.tags)
-        if not (tags & self.include_tags):
+        if not any(g <= tags for g in self.include_groups):
             return False
-        if tags & self.exclude_tags:
+        if any(g <= tags for g in self.exclude_groups):
             return False
         return True
 
@@ -226,10 +234,16 @@ class Engine:
 
         # ---- phase 2: service scans ----------------------------------------
         tasks = []
+        once_done = set()
         for service in target.services:
             for plugin in self.selected_plugins(ServiceScan):
-                if plugin.matches(service.service_name):
-                    tasks.append(self._run_service_scan(plugin, service))
+                if not plugin.applies_to(service):
+                    continue
+                if plugin.once_per_target:
+                    if id(plugin) in once_done:
+                        continue
+                    once_done.add(id(plugin))
+                tasks.append(self._run_service_scan(plugin, service))
         if tasks:
             log.info("Running %d service scans on %s", len(tasks), target.address)
             await asyncio.gather(*tasks)
