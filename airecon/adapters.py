@@ -38,10 +38,11 @@ class ToolAdapter(ServiceScan):
     ``timeout`` seconds (plugin option, default 300), the executed
     command is always written to the target's command log, and raw
     subprocess output is always saved as a per-service artifact.
-    Request budgets are core-enforced, not tool-enforced: every request
-    an adapter issues through the Service HTTP helpers counts against the
-    target's core-enforced request budget, and the subprocess itself is
-    bounded by the wall-clock execution budget above.
+    Request budgets are core-enforced, not tool-enforced: every wire
+    request the engine's clients issue — including every redirect hop —
+    is scope-checked and counted against the active target's budget by
+    the enforced-client hook, and the subprocess itself is bounded by
+    the wall-clock execution budget above.
     """
 
     tool = ""

@@ -35,6 +35,44 @@ log = logging.getLogger("airecon")
 class OwnershipError(RuntimeError):
     """A profile selects two owners for one capability; the run is refused."""
 
+
+def make_enforced_client(get_active_target, **client_kwargs):
+    """Build the only kind of httpx client AIRecon issues requests through.
+
+    Every wire request — the initial request and every redirect hop —
+    passes the enforcement hook before it reaches the network: the
+    destination host is checked against the active target's authorized
+    engagement scope, then counted against its request budget. Raising
+    inside the hook aborts the request before the transport sees it, so
+    neither scope refusals nor over-budget requests ever hit the wire.
+    With no active target bound (the engine only unbinds after all
+    targets are done) the hook fails closed: nothing is in scope.
+    """
+    async def _enforce(request):
+        target = get_active_target()
+        if target is None:
+            log.warning("Enforcement refusal: HTTP request issued with no "
+                        "active target bound")
+            raise ScopeError(
+                "request refused: no active target is bound to the "
+                "enforcement hook")
+        host = request.url.host
+        scope = getattr(target, "authorized_scope", None)
+        if scope is not None and not scope.covers(host):
+            target.log_error(
+                f"refused: {host} is outside the authorized engagement "
+                "scope")
+            log.warning("Scope refusal: request to %s (active target %s) "
+                        "was refused before it reached the network",
+                        host, target.address)
+            raise ScopeError(
+                f"request to {host} refused: host is outside the "
+                "authorized engagement scope")
+        target._count_request(f"{host}:{request.url.port}")
+    return httpx.AsyncClient(
+        event_hooks={"request": [_enforce]}, **client_kwargs)
+
+
 # Curated top TCP ports: common enterprise/infra ports plus AI-stack ports
 # (Ollama 11434, Gradio 7860, Jupyter 8888, vLLM/TGI 8000, etc.).
 TOP_TCP_PORTS = [
@@ -172,6 +210,9 @@ class Engine:
         self.plugins = []
         self.client = None
         self.probe_client = None
+        # The target whose plugins may currently issue wire requests;
+        # the enforced clients refuse everything while this is None.
+        self._active_target = None
         self._sem = None
 
     # ------------------------------------------------------------------ setup
@@ -293,9 +334,10 @@ class Engine:
 
     def _bind_request_budgets(self, engine_cfg):
         """Core-enforced request budget: bound on every target before any
-        plugin runs. The cap covers every request issued through the
-        Service HTTP helpers; adapter subprocesses are bounded by the
-        wall-clock execution budget instead."""
+        plugin runs. The cap is enforced by the enforced-client hook on
+        every wire request, initial and redirect hops alike; adapter
+        subprocesses are bounded by the wall-clock execution budget
+        instead."""
         budget = self.request_budget
         if budget is None:
             budget = int(engine_cfg.get("request_budget", 1000))
@@ -311,7 +353,11 @@ class Engine:
         engine_cfg = self.cfg.get("engine", {})
         self._bind_request_budgets(engine_cfg)
         self._sem = asyncio.Semaphore(int(engine_cfg.get("concurrency", 40)))
-        self.client = httpx.AsyncClient(
+        # Both clients are enforced: every wire request, including every
+        # redirect hop, is scope-checked and budget-counted by the hook
+        # before it reaches the network.
+        self.client = make_enforced_client(
+            lambda: self._active_target,
             verify=False,
             follow_redirects=True,
             trust_env=False,
@@ -319,7 +365,8 @@ class Engine:
             headers={"User-Agent": f"airecon/{__version__}"},
         )
         # Short-timeout client used only for service identification probes.
-        self.probe_client = httpx.AsyncClient(
+        self.probe_client = make_enforced_client(
+            lambda: self._active_target,
             verify=False,
             follow_redirects=False,
             trust_env=False,
@@ -328,6 +375,9 @@ class Engine:
         )
         try:
             for target in self.targets:
+                # Bind the enforcement hook to this target: targets are
+                # processed strictly one at a time.
+                self._active_target = target
                 if self.target_timeout:
                     try:
                         await asyncio.wait_for(
@@ -343,6 +393,9 @@ class Engine:
                 else:
                     await self._recon_target(target)
         finally:
+            # Unbind the enforcement hook before the offline reporting
+            # pass: any request issued from here on fails closed.
+            self._active_target = None
             try:
                 self._extract_cross_references()
                 self._infer_dependencies()

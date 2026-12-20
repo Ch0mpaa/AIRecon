@@ -50,14 +50,14 @@ class Service:
         return f"{self.scheme(scheme)}://{self.host}:{self.port}{path}"
 
     # ---- HTTP helpers (pure Python, no external tools) -------------------
+    # Enforcement lives in the client, not here: the engine binds only
+    # enforced clients (airecon.engine.make_enforced_client), whose hook
+    # scope-checks and budget-counts every wire request — including
+    # every redirect hop — before it reaches the network.
     async def get(self, path, **kwargs):
-        # Core-enforced request budget: every outbound request through
-        # this helper counts against the target's cap.
-        self.target._count_request(self)
         return await self.client.get(self.url(path), **kwargs)
 
     async def post(self, path, **kwargs):
-        self.target._count_request(self)
         return await self.client.post(self.url(path), **kwargs)
 
     # ---- reporting helpers ------------------------------------------------
@@ -202,11 +202,11 @@ class Target:
             self.index.relate(owner, aid, "generated", OBSERVED, evidence=rel)
         return path
 
-    def _count_request(self, service):
-        """Count one outbound HTTP request; refuse past the budget."""
+    def _count_request(self, label):
+        """Count one outbound wire request; refuse past the budget."""
         if self.request_budget and self.request_count >= self.request_budget:
             raise RequestBudgetExceeded(
-                f"[{service}] request budget exhausted: "
+                f"[{label}] request budget exhausted: "
                 f"{self.request_budget} request(s) already issued against "
                 f"{self.address}; refusing further requests")
         self.request_count += 1

@@ -10,10 +10,11 @@ point enforces the bound scope on every subprocess invocation.
 import asyncio
 import sys
 
+import httpx
 import pytest
 
 from airecon.adapters import ToolAdapter
-from airecon.engine import Engine
+from airecon.engine import Engine, make_enforced_client
 from airecon.scope import Scope, ScopeError, load_scope_file
 from airecon.targets import Service, parse_targets
 
@@ -119,6 +120,44 @@ def test_default_scope_covers_targets(tmp_path):
         assert bound.covers(target.address)
     # a target that never entered the invocation is not covered
     assert not engine.targets[0].authorized_scope.covers("127.0.0.3")
+
+
+def test_redirect_to_out_of_scope_host_is_refused(tmp_path):
+    """A redirect to a host outside the authorized scope is refused
+    before the wire: the enforcement hook covers every redirect hop,
+    not just the initial request (audit D-01: the engine client used
+    to follow redirects to arbitrary hosts with no scope check)."""
+    target = parse_targets(
+        ["127.0.0.1"], results_dir=str(tmp_path / "results"))[0]
+    target.authorized_scope = Scope.from_addresses(["127.0.0.1"])
+    target.request_budget = 5
+    seen = []
+
+    async def handler(request):
+        seen.append(request.url.host)
+        return httpx.Response(
+            302, headers={"Location": "http://169.254.99.99/x"})
+
+    client = make_enforced_client(
+        lambda: target,
+        follow_redirects=True,
+        transport=httpx.MockTransport(handler))
+    service = Service(target, "tcp", 8080, "http")
+    service.client = client
+
+    async def scenario():
+        with pytest.raises(ScopeError) as exc:
+            await service.get("/")
+        return exc.value
+
+    err = asyncio.run(scenario())
+    # the initial request reached the wire; the redirect target never did
+    assert seen == ["127.0.0.1"]
+    assert "169.254.99.99" in str(err)
+    assert target.request_count == 1
+    # the refusal was recorded on the target's error log
+    assert any("outside the authorized engagement scope" in line
+               for line in target.error_lines)
 
 
 # ---------------------------------------------------- adapter choke point
