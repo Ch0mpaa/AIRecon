@@ -184,7 +184,7 @@ def test_triage_engine_end_to_end(tmp_path):
                           "AI JS Config Mining"],
             force_services={("tcp", server_a.port): "http"},
         )
-        assert engine.load_plugins() == 65
+        assert engine.load_plugins() == 66
         asyncio.run(engine.run())
     finally:
         server_a.stop()

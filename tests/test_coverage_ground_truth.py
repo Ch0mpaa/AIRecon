@@ -36,7 +36,7 @@ def _run_engine(server, results, monkeypatch):
     monkeypatch.setattr("airecon.engine.tcp_connect_scan", fake_scan)
     targets = parse_targets(["127.0.0.1"], results_dir=str(results))
     engine = Engine(targets, config=CONFIG)
-    assert engine.load_plugins() == 65
+    assert engine.load_plugins() == 66
     asyncio.run(engine.run())
     engagement = results / "_engagement"
     findings = [

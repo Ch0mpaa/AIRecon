@@ -501,3 +501,33 @@ schema).
   missing-binary skip row, and a full pipeline e2e proving a scheduled
   adapter run lands in execution accounting, the evidence index,
   triage, and the vault with resolvable notes.
+- **ModelScan adapter: DONE.** The ModelScan plugin (`Model File
+  Serialization Scan (ModelScan)`, opt-in `model-scan` tag) scans the
+  target's `loot/` directory for serialized ML model files with the
+  extensions ModelScan itself supports (pickle family, PyTorch,
+  Keras/TF, NumPy, zip containers) and invokes
+  `modelscan -p <loot> -r json -o <report>` only when such a file was
+  actually looted — an empty or model-free loot directory is an honest
+  no-op ("gate closed"), and the missing binary is an honest engine
+  skip row. The plugin is target-scoped: an HTTP-only matcher (every
+  AIRecon plugin that loots artifacts operates over HTTP) plus
+  `run_once()` cap it at one invocation per target, and the acceptance
+  invariant that matchers never fire on unrelated or empty service
+  names still holds. The parser reads the tool's real v0.8.8 `-o`
+  report (stdout is polluted by the tool's own INFO logging), and every
+  `issues[]` entry is normalized into a finding with the severity the
+  tool assigned (CRITICAL/HIGH/MEDIUM/LOW), full file provenance (the
+  looted file name and scanner in the evidence text), and supply-chain
+  taxonomy mapping (OWASP LLM03 Supply Chain, MITRE ATLAS ML Supply
+  Chain Compromise). Clean scans (zero issues) and exit code 3 (no
+  supported files) are logged, never reported. Verified by
+  tests/test_modelscan.py: inventory/ownership, the loot gate (empty
+  loot, non-model loot, and nested model files), command shape, report
+  normalization (issues -> findings with tool severities and file
+  provenance; clean/exit-3/unparsable honest no-ops), the engine's
+  missing-binary skip row, and a full pipeline e2e with a malicious
+  pickle in the loot directory proving the findings reach execution
+  accounting, the evidence index, triage, and the vault with resolvable
+  notes. Benchmark behavior counts are byte-identical (the plugin is
+  opt-in and never scheduled in the default profile); only the loaded
+  plugin inventory count grew.

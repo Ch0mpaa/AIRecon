@@ -225,7 +225,7 @@ def test_engine_persists_workflow_and_review_survives_resume(tmp_path):
                 force_services={("tcp", server.port): "http"},
                 resume=resume,
             )
-            assert engine.load_plugins() == 65
+            assert engine.load_plugins() == 66
             asyncio.run(engine.run())
 
             if not resume:
