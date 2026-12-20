@@ -918,3 +918,34 @@ run), and the CLI flag reaching the engine (None when absent). Full
 suite: 190 passed. Benchmark: every behavior count byte-identical
 including plugins_loaded 70 — the default budget never alters the
 pipeline; baseline-full.json unchanged.
+
+### No-LLM acceptance test — done
+
+Tooling-integration item 5. The acceptance criterion from the audit: a
+selected assessment profile completes end-to-end with no LLM configured
+anywhere. Shipped as tests/test_no_llm.py (2 tests). The static
+invariant: no AIRecon source (package or plugin) contains an import of
+any LLM provider SDK (openai, anthropic, google.generativeai, cohere,
+mistralai, groq, together, replicate, giskard, litellm, langchain) —
+asserted line-by-line over every source file. The acceptance run: the
+full default profile (the native floor; adapters are opt-in via tags
+and each has its own lab test) against the lab AI server with every
+LLM provider credential and endpoint variable scrubbed from the
+environment (OPENAI_API_KEY, ANTHROPIC_API_KEY, GEMINI_API_KEY,
+HF_TOKEN, and eleven more), the port scan stubbed to the lab port.
+The run completes and the test asserts: no LLM SDK is present in
+sys.modules afterwards; the native floor produced findings; the
+complete evidence pipeline was built out (entities, relationships,
+execution accounting, triage, and the Obsidian vault with rendered
+notes); execution accounting is honest (every row carries a real
+status — ok/skipped/failed/timeout/target-timeout/completed — with
+the native floor genuinely running); and no LLM API host
+(api.openai.com, api.anthropic.com, generativelanguage.googleapis.com,
+and six more) appears anywhere in the engagement output. Giskard, the
+only LLM-dependent integration, is excluded from the plugin inventory
+entirely — asserted directly. This is the standing proof that the core
+never requires an LLM: every AI-specific capability ships as either a
+deterministic Python module or a subprocess adapter against a local
+target. Full suite: 192 passed. Benchmark: every behavior count
+byte-identical including plugins_loaded 70; baseline-full.json
+unchanged.
