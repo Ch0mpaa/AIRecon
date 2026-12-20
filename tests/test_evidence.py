@@ -14,6 +14,8 @@ from __future__ import annotations
 import asyncio
 import json
 
+import pytest
+
 from airecon.engine import Engine
 from airecon.evidence import INFERRED, OBSERVED, EvidenceIndex
 from airecon.targets import parse_targets
@@ -191,6 +193,13 @@ def test_cross_host_index_from_independent_fixture(
     assert f"[[{backend_wikilink}]] — depends-on (inferred)" in portal_note
     assert f"[[{portal_wikilink}]] — references (observed)" in backend_note
     assert f"[[{portal_wikilink}]] — depends-on (inferred)" in backend_note
+
+    # the recon graph exposes the same dependency as a queryable edge
+    pytest.importorskip("networkx")
+    from airecon.graph import dependency_chains, load_graph
+    graph = load_graph(results)
+    chains = dependency_chains(graph)
+    assert [portal, backend] in chains
 
     # per-target output tree preserved for both hosts
     for addr in ("127.0.0.2", "127.0.0.3"):

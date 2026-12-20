@@ -41,6 +41,10 @@ dependencies = [
     "tomli>=2.0; python_version < '3.11'",
 ]
 
+[project.optional-dependencies]
+# P4 recon-graph substrate; the core scanner never requires it
+graph = ["networkx>=3.0"]
+
 [project.urls]
 Homepage = "https://github.com/Ch0mpaa/AIRecon"
 Issues = "https://github.com/Ch0mpaa/AIRecon/issues"
