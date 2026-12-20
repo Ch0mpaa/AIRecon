@@ -82,12 +82,29 @@ class ToolAdapter(ServiceScan):
     request the engine's clients issue — including every redirect hop —
     is scope-checked and counted against the active target's budget by
     the enforced-client hook, and the subprocess itself is bounded by
-    the wall-clock execution budget above. Scope is enforced at the
-    subprocess choke point: every network destination extracted from
-    the final argv must be covered by the target's authorized
-    engagement scope or the invocation is refused before spawn —
-    including for adapters that override ``run()``, because they share
-    ``_execute``.
+    the wall-clock execution budget above.
+
+    Containment is enforced at the subprocess choke point ``_execute``,
+    in two layers — including for adapters that override ``run()``,
+    because they share ``_execute``:
+
+    1. Pre-spawn argument inspection: every network destination
+       extractable from the final argv must be covered by the target's
+       authorized engagement scope, or the invocation is refused before
+       spawn. This is a fast first layer, NOT containment by itself —
+       a destination can hide in a file, a bare hostname token, or
+       nowhere in the argv at all.
+    2. The authorized network boundary: the process is launched behind
+       the target's enforcing egress guard (airecon/egress.py) — a
+       local proxy whose allowlist is the authorized scope — with every
+       proxy environment variable pointed at it and no NO_PROXY
+       exception. Connections to any destination outside the scope are
+       refused at the guard, before any outbound socket is opened, no
+       matter how the tool learned the destination. The boundary fails
+       closed: no bound scope or no guard means no process.
+
+    The boundary is a userland guard for proxy-honoring egress, not a
+    kernel-level sandbox; see airecon/egress.py for the honest scope.
     """
 
     tool = ""
@@ -116,26 +133,37 @@ class ToolAdapter(ServiceScan):
         """Run argv; return (returncode, stdout) or (None, b"") on timeout.
 
         The subprocess is killed and reaped when it exceeds the budget.
-        This is the scope choke point for every adapter subprocess: the
-        network destinations of the final argv must be covered by the
-        authorized engagement scope bound to the target, or the
-        invocation is refused before anything is spawned.
+        This is the containment choke point for every adapter process:
+        the argv's visible destinations are refused pre-spawn (layer 1),
+        and the process itself is launched behind the target's enforcing
+        egress guard (layer 2) so that egress outside the authorized
+        scope is refused at the guard no matter how the destination was
+        learned. Fail-closed: no bound scope, no guard, no process.
         """
-        scope = getattr(service.target, "authorized_scope", None)
-        if scope is not None:
-            for destination in _argv_destinations(argv):
-                if not scope.covers(destination):
-                    service.target.log_error(
-                        f"[{self.name}] refused: {destination} is "
-                        "outside the authorized engagement scope")
-                    raise ScopeError(
-                        f"adapter command for {service.host} targets "
-                        f"{destination}, which is outside the authorized "
-                        "engagement scope")
+        target = service.target
+        scope = getattr(target, "authorized_scope", None)
+        if scope is None:
+            target.log_error(
+                f"[{self.name}] refused: no authorized engagement "
+                "scope is bound; failing closed")
+            raise ScopeError(
+                f"adapter command for {service.host} has no authorized "
+                "engagement scope; refusing to launch external tools")
+        for destination in _argv_destinations(argv):
+            if not scope.covers(destination):
+                target.log_error(
+                    f"[{self.name}] refused: {destination} is "
+                    "outside the authorized engagement scope")
+                raise ScopeError(
+                    f"adapter command for {service.host} targets "
+                    f"{destination}, which is outside the authorized "
+                    "engagement scope")
+        guard = await target.egress_guard()
         proc = await asyncio.create_subprocess_exec(
             *argv,
             stdout=asyncio.subprocess.PIPE,
             stderr=asyncio.subprocess.STDOUT,
+            env=guard.spawn_env(),
         )
         try:
             out, _ = await asyncio.wait_for(proc.communicate(), timeout=timeout)
@@ -147,8 +175,9 @@ class ToolAdapter(ServiceScan):
 
     async def run(self, service):
         # The target itself is already scope-authorized by the engine
-        # before any work starts; _execute enforces the scope on the
-        # real egress surface — the destinations of the final argv.
+        # before any work starts; _execute is the containment choke
+        # point: pre-spawn argument inspection plus the enforcing
+        # egress guard behind which the process must run.
         argv = await self.build_command(service)
         if not argv:
             service.target.log(

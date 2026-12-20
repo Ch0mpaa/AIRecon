@@ -378,20 +378,27 @@ class Engine:
                 # Bind the enforcement hook to this target: targets are
                 # processed strictly one at a time.
                 self._active_target = target
-                if self.target_timeout:
-                    try:
-                        await asyncio.wait_for(
-                            self._recon_target(target),
-                            timeout=self.target_timeout)
-                    except asyncio.TimeoutError:
-                        log.warning("Target %s exceeded target-timeout (%ss); "
-                                    "abandoning target", target.address,
-                                    self.target_timeout)
-                        self.index.record_execution(
-                            target.address, "target-recon", None,
-                            "target-timeout", self.target_timeout)
-                else:
-                    await self._recon_target(target)
+                try:
+                    if self.target_timeout:
+                        try:
+                            await asyncio.wait_for(
+                                self._recon_target(target),
+                                timeout=self.target_timeout)
+                        except asyncio.TimeoutError:
+                            log.warning(
+                                "Target %s exceeded target-timeout (%ss); "
+                                "abandoning target", target.address,
+                                self.target_timeout)
+                            self.index.record_execution(
+                                target.address, "target-recon", None,
+                                "target-timeout", self.target_timeout)
+                    else:
+                        await self._recon_target(target)
+                finally:
+                    # The enforcing egress boundary dies with the
+                    # target's recon — including on timeout abandonment
+                    # — so no adapter process outlives its scope.
+                    target.stop_egress_guard()
         finally:
             # Unbind the enforcement hook before the offline reporting
             # pass: any request issued from here on fails closed.

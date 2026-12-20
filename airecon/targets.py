@@ -6,8 +6,10 @@ import ipaddress
 import re
 from pathlib import Path
 
+from .egress import EgressGuard
 from .evidence import OBSERVED
 from .plugins import Finding
+from .scope import ScopeError
 
 
 class RequestBudgetExceeded(RuntimeError):
@@ -127,6 +129,10 @@ class Target:
         # binds the configured cap.
         self.request_count = 0
         self.request_budget = 0
+        # Enforcing egress boundary for external adapter processes;
+        # lazily started by the adapter choke point, stopped by the
+        # engine when the target's recon ends (airecon/egress.py).
+        self._egress_guard = None
 
     @property
     def results_root(self):
@@ -210,6 +216,32 @@ class Target:
                 f"{self.request_budget} request(s) already issued against "
                 f"{self.address}; refusing further requests")
         self.request_count += 1
+
+    async def egress_guard(self):
+        """The enforcing egress boundary for external adapter processes.
+
+        Lazily starts this target's :class:`EgressGuard` — the local
+        proxy whose allowlist is the authorized engagement scope bound
+        to this target. Fail-closed: with no authorized scope there is
+        no boundary, and with no boundary there must be no external
+        process.
+        """
+        if self._egress_guard is None:
+            scope = getattr(self, "authorized_scope", None)
+            if scope is None:
+                raise ScopeError(
+                    f"no authorized engagement scope is bound to "
+                    f"{self.address}; refusing to launch external tools")
+            guard = EgressGuard(scope)
+            await guard.start()
+            self._egress_guard = guard
+        return self._egress_guard
+
+    def stop_egress_guard(self):
+        """Stop the egress boundary; the target fails closed afterwards."""
+        if self._egress_guard is not None:
+            self._egress_guard.stop()
+            self._egress_guard = None
 
     def log(self, line):
         self.log_lines.append(line)

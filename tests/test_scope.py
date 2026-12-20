@@ -185,8 +185,9 @@ class _ProbeAdapter(ToolAdapter):
 def _spawn_recorder(monkeypatch):
     """Record every subprocess spawn; never touch the operating system.
 
-    The recorder sits below the scope guard, so the tests observe the
-    guard's actual spawn/no-spawn decision instead of re-implementing
+    The recorder sits below the containment layers, so the tests
+    observe the choke point's actual spawn/no-spawn decision — and the
+    environment the process would run in — instead of re-implementing
     the adapter flow.
     """
     spawns = []
@@ -201,7 +202,7 @@ def _spawn_recorder(monkeypatch):
             pass
 
     async def _fake_spawn(*argv, **kwargs):
-        spawns.append(argv)
+        spawns.append((argv, kwargs))
         return _FakeProc()
 
     monkeypatch.setattr(asyncio, "create_subprocess_exec", _fake_spawn)
@@ -279,28 +280,47 @@ def test_pyrit_out_of_scope_server_url_is_refused(
 
 def test_adapter_runs_in_scope_services(tmp_path, monkeypatch):
     """A command whose destinations are all inside the bound scope
-    (including the target's own service URL) executes normally."""
+    (including the target's own service URL) executes normally —
+    behind the enforcing egress guard, with every proxy variable
+    pointed at it and no NO_PROXY exception."""
     spawns = _spawn_recorder(monkeypatch)
     adapter = _ProbeAdapter(
         argv=["probe", "--endpoint", "http://127.0.0.1:8080/x"])
     service = _in_scope_http_service(tmp_path)
+    target = service.target
     asyncio.run(adapter.run(service))
-    assert adapter.executed is True
-    assert len(spawns) == 1
-    assert not service.target.error_lines
+    try:
+        assert adapter.executed is True
+        assert len(spawns) == 1
+        argv, kwargs = spawns[0]
+        guard = target._egress_guard
+        assert guard is not None
+        assert kwargs["env"]["HTTP_PROXY"] == guard.url
+        assert kwargs["env"]["http_proxy"] == guard.url
+        assert kwargs["env"]["NO_PROXY"] == ""
+        assert kwargs["env"]["no_proxy"] == ""
+        assert not target.error_lines
+    finally:
+        target.stop_egress_guard()
 
 
-def test_adapter_without_bound_scope_runs(tmp_path, monkeypatch):
-    """Targets constructed outside the engine carry no scope; the guard
-    passes (the engine is the component that binds scopes)."""
+def test_adapter_without_bound_scope_fails_closed(tmp_path, monkeypatch):
+    """Targets constructed outside the engine carry no scope; the choke
+    point fails closed and refuses to launch the external process
+    (audit D-03: no authorized boundary, no process)."""
     spawns = _spawn_recorder(monkeypatch)
     adapter = _ProbeAdapter()
     target = parse_targets(
         ["127.0.0.1"], results_dir=str(tmp_path / "results"))[0]
     service = Service(target, "tcp", 8080, "http")
-    asyncio.run(adapter.run(service))
-    assert adapter.executed is True
-    assert len(spawns) == 1
+    with pytest.raises(ScopeError) as excinfo:
+        asyncio.run(adapter.run(service))
+    assert "no authorized engagement scope" in str(excinfo.value)
+    assert "refusing to launch external tools" in str(excinfo.value)
+    assert spawns == []
+    assert adapter.executed is False
+    assert any("failing closed" in line for line in target.error_lines)
+    assert target._egress_guard is None
 
 
 # ------------------------------------------------------------- CLI paths
