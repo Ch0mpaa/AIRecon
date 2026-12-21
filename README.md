@@ -401,6 +401,12 @@ accordingly.
 AIRecon is released under the **GNU General Public License v3.0 or later**
 (`GPL-3.0-or-later`). See [LICENSE](LICENSE).
 
-AutoRecon is an independent project by Tib3rius; AIRecon is not affiliated
-with, endorsed by, or derived from AutoRecon — it is simply inspired by its
-excellent architecture.
+[AutoRecon](https://github.com/Tib3rius/AutoRecon) is an independent
+project by Tib3rius. AIRecon is not affiliated with or endorsed by
+AutoRecon or Tib3rius — but it **is derived from it**: the complete
+AutoRecon `nmap-*` default-plugin layer (35 plugins) is ported into
+`airecon/nmap_plugins.py`, and its plugin semantics are reimplemented
+throughout. That derivation is why AIRecon is GPL-3.0-or-later, matching
+upstream. Credit for the ported plugin architecture and command logic
+belongs to Tib3rius; everything beyond parity (the AI-surface engine,
+containment, reporting pipeline) is AIRecon's own.
