@@ -1,0 +1,8 @@
+machine: dedicated root lab (scrubbed)
+os: "Kali GNU/Linux Rolling"
+kernel: 7.1.5+kali-amd64
+python: Python 3.14.7
+node: v24.21.0
+npm inspector: 2.13.0
+id: kali uid=1000; sudo -n true && echo real-root=YES
+airecon commit: 19fade689bef566eaa7a8492789e331bb548dee8

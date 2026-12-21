@@ -25,6 +25,35 @@ Every defect below carries four fixed fields: **Evidence · Reproducible isolate
 
 ---
 
+## Phase 4C root-enabled validation — 2026-12-21 (commit `19fade6`, dedicated root lab machine)
+
+Performed on a genuinely root-capable Kali machine (real passwordless sudo, Node v24.21.0). Detail +
+evidence: `PHASE4C_ROOT_VALIDATION.md`, `qa/evidence/phase4c_*`.
+
+- **D-03 containment — privilege caveat CLOSED (REAL root).** The 4 root-gated `tests/test_containment.py`
+  tests now **execute and pass** under genuine root (7 passed / 1 skipped); and the decisive raw-socket
+  behavior was **re-proven on real root** (not mapped-root userns): a proxy-ignoring raw socket to an
+  out-of-scope host is BLOCKED (netns+nftables, relay refusal recorded), in-scope reachable, fail-closed.
+  The round-4 caveat is formally closed.
+- **MCP Inspector CLI — VERIFIED (external binary).** With Node present, the real
+  `@modelcontextprotocol/inspector` **v2.13.0** CLI (`--strict`) was driven through the adapter under OS
+  containment against the reference server `@modelcontextprotocol/server-everything 2.5.0`: inventory
+  **17 tools / 8 resources / 4 prompts = EXACT match to ground truth**; `--strict` schema-portability gate
+  performed. The earlier "Inspector CLI `--strict` path UNVERIFIED" (Phase 4A) is now **VERIFIED**.
+  Side-by-side: the **native JSON-RPC fallback** got 16/8/4 — close but misses one **capability-gated** tool
+  (`get-roots-list`, exposed only to clients advertising the `roots` capability) and cannot perform `--strict`.
+  Operational note: `npx --yes` inside containment is blocked from the npm registry by the egress guard (by
+  design) — the contained CLI path requires an offline-provisioned package.
+- **Real AI-service functional test (NEW).** AIRecon native AI-recon pointed at a real **Ollama 0.40.25**
+  (model `qwen2.5:0.5b`) on loopback: correctly identified the Ollama inference server + OpenAI-compatible
+  API + 1-model listing; **0 false positives on absent surfaces** (MCP/A2A/RAG ran and found nothing);
+  consistent host→service→artifacts/findings graph; wall 0.32 s / 50 MB RSS; the active model fingerprint
+  drove 11 real chat inferences. Benign, recon-only. Test service torn down; machine left clean.
+
+**D-04 (garak/pyrit/promptfoo):** still **DEFERRED / UNVERIFIED** — `[cyber]`-gated (Phase 4B), not executed.
+
+---
+
 ## Phase 4A real-tool validation — 2026-12-20 (commit `19fade6`)
 
 Real external tools driven through AIRecon's **actual adapters** (no `_execute`/`which` monkeypatch) against

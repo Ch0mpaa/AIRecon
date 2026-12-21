@@ -1,0 +1,4 @@
+Ollama 0.40.25 @ 127.0.0.1:11434 (CPU-only); model qwen2.5:0.5b (family qwen2, 494M params, gguf)
+Endpoints: /api/version, /api/tags, /v1/models, /v1/chat/completions (real inference)
+GROUND TRUTH: inference server=Ollama(1 model); OpenAI-compatible API present; NO MCP/A2A/RAG/credentials/JS-config
+chat completions during recon: 11 (active AI Model Fingerprint)

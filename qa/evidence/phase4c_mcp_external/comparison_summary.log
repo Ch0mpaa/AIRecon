@@ -1,0 +1,19 @@
+###### starting server-everything (streamableHttp) ######
+server pid=743465
+Starting Streamable HTTP server...
+MCP Streamable HTTP Server listening on 127.0.0.1:3001
+
+###### GROUND TRUTH: inspector CLI standalone (offline, outside containment) ######
+GT tools/list -> tools=17 :: echo, get-annotated-message, get-env, get-header-params, get-resource-links, get-resource-reference...
+GT resources/list -> resources=8 :: architecture.md, extension.md, features.md, how-it-works.md, instructions.md, startup.md...
+GT prompts/list -> prompts=4 :: simple-prompt, args-prompt, completable-prompt, resource-prompt
+
+###### EXTERNAL-BINARY: AIRecon adapter -> real inspector CLI (contained, root, npm offline) ######
+EXTERNAL rc=0
+  EXT finding: high | MCP protocol validation: mcp-servers/everything 2.5.0 at http://127.0.0.1:3001/mcp exposes 17 tool(s), 8 resource(s), 4 prompt(s)
+
+###### NATIVE-FALLBACK: AIRecon adapter -> native JSON-RPC (npx hidden, non-root) ######
+NATIVE rc=0
+  NAT finding: high | MCP protocol validation: mcp-servers/everything 2.5.0 at http://127.0.0.1:3001/mcp exposes 16 tool(s), 8 resource(s), 4 prompt(s)
+
+DONE
