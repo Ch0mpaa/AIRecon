@@ -105,10 +105,10 @@ fingerprints them, and writes a per-target report mapped to the
 
 ```bash
 # recommended: pipx (isolated venv, on your PATH)
-pipx install git+https://github.com/Ch0mpaa/AIRecon
+pipx install git+https://github.com/Ch0mpaa/AIRecon@v0.1.0
 
 # or pip, into the current environment
-pip install git+https://github.com/Ch0mpaa/AIRecon
+pip install git+https://github.com/Ch0mpaa/AIRecon@v0.1.0
 
 # from a local checkout
 git clone https://github.com/Ch0mpaa/AIRecon
@@ -116,8 +116,11 @@ cd AIRecon
 pip install -e .
 ```
 
-Python 3.10+ is required. The only core runtime dependency is
-[`httpx`](https://www.python-httpx.org/). The optional `graph` extra
+Python 3.10+ is required. Core runtime dependencies are
+[`httpx`](https://www.python-httpx.org/) and
+[`defusedxml`](https://github.com/tiran/defusedxml) (plus
+[`tomli`](https://github.com/hukkin/tomli) on Python < 3.11). The
+optional `graph` extra
 (`pip install "airecon[graph]"`) adds the NetworkX substrate for the
 engagement evidence graph; without it the graph falls back to the native
 in-process model. Adapter tools (garak, Promptfoo, PyRIT, Schemathesis,
@@ -307,7 +310,9 @@ against the engagement scope by a host-side relay — raw sockets that
 ignore proxy settings cannot leave it. On other platforms external
 tools are disabled with honest skip records rather than run uncontained.
 See [docs/network-containment.md](docs/network-containment.md) for the
-support matrix and fail-closed limitations.
+support matrix and fail-closed limitations, and
+[docs/known-limitations.md](docs/known-limitations.md) for the
+consolidated list of known limitations and defects.
 
 ## Extending — writing your own plugin
 
