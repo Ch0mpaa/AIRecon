@@ -25,6 +25,33 @@ Every defect below carries four fixed fields: **Evidence · Reproducible isolate
 
 ---
 
+## Final verification — 2026-12-20 (fix `b2be4ae`, branch `remediation/audit-followup`)
+
+Round-3 independent verification against commit `b2be4ae3ec` on the Kali lab rig (Python 3.14.10). Full
+detail + evidence in `FINAL_VERIFICATION.md`; isolated fixtures in `qa/evidence/round3_*.py`.
+
+| Defect | Round-3 verdict | Evidence |
+|--------|-----------------|----------|
+| **D-01** | ✅ **CLOSED** (verified) | enforced-client hook unchanged; suite green both nmap modes |
+| **D-02** | ✅ **CLOSED** (verified) | hook counts every wire request; regression test green |
+| **D-03** | ⚠ **PARTIAL (materially improved)** | new `egress.py` enforcing proxy contains ALL proxy-honoring egress incl. file-indirected/bare-hostname (fixture S2) and fails closed (S4); **but a proxy-ignoring raw-socket tool still reaches an out-of-scope host (fixture S3)** — relies on voluntary proxy compliance, not OS-level containment |
+| **S-2** (XXE) | ✅ **CLOSED** (verified) | `defusedxml` parse; XXE + billion-laughs neutralized, benign XML still parses; Bandit B314 + Semgrep XML finding gone |
+| **S-1** (SHA-1) | ✅ **CLOSED** (Bandit) / residual Semgrep FP | `usedforsecurity=False`; Bandit B324 ×3→0; IDs round-trip stable; Semgrep still flags syntactically (FP-in-context) |
+| **D-08** | ✅ **CLOSED** | suite identical nmap present vs masked |
+| **D-04** | ◻ **OPEN** (unchanged) | real red-team tools still absent; fixture-only |
+| **D-05/06/07** | ◻ **OPEN** | docstring untouched; no lockfile; no slow/realtool markers |
+
+**Suite:** `200 passed / 0 failed / 2 skipped` — **identical** nmap present (428s) and masked (48s); up from
+round-2's 194 (+6 new tests). **Benchmark:** all 7 structural metrics match the untouched `baseline-full.json`.
+**Static:** Pyright 42→0; Ruff 270→0; Bandit 3 High/1 Med→0 High/0 Med; pip-audit 0 CVEs (AIRecon runtime
+deps). **No assertions weakened** (two scope tests rewritten stronger; ground-truth exact set unchanged).
+
+**Safety gate:** D-01/D-02 **CLOSED**; **D-03 PARTIAL** → safety-critical **NOT fully passed**. **Phase 3 is
+NO-GO** and `PHASE3_PLAN.md` is not produced until D-03 is closed (OS-level egress containment) or the
+residual userland-proxy limitation is formally risk-accepted.
+
+---
+
 ## Remediation retest status — 2026-12-20 (fix `029a3e1`, branch `remediation/audit-d01-d03`)
 
 Independently retested against the fix commit on the Kali rig (Python 3.14.10). Full detail + evidence in `REMEDIATION_RETEST.md`; isolated fixtures in `qa/evidence/retest_*.py`.

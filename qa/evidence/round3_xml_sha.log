@@ -1,0 +1,13 @@
+=== XXE / entity-expansion hardening (parse_version_xml) ===
+  XXE external-entity result : {}
+  secret leaked into result? : False
+  XXE neutralized (empty)    : True
+  billion-laughs result      : {}  -> neutralized: True
+  benign XML still parses    : {('tcp', 443): 'https', ('tcp', 22): 'ssh'}
+  parser module uses defusedxml: True
+
+=== SHA-1 ID helpers: usedforsecurity=False + round-trip ===
+  finding_key round-trip stable: True  (46941c37a903)
+  observation_id round-trip    : True  (obs-d3a775b7b903)
+  _stable_id round-trip        : True  (host-4b84b15bff6e)
+  finding_key == plain sha1[:12]: True  (value preserved)

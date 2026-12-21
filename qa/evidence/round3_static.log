@@ -1,0 +1,196 @@
+##### SEMGREP #####
+┌─────────────────┐
+│ 3 Code Findings │
+└─────────────────┘
+                       
+    airecon/evidence.py
+    ❯❱ python.lang.security.insecure-hash-algorithms.insecure-hash-algorithm-sha1
+          ❰❰ Blocking ❱❱
+          Detected SHA1 hash algorithm which is considered insecure. SHA1 is not collision resistant and is
+          therefore not suitable as a cryptographic signature. Use SHA256 or SHA3 instead.                 
+          Details: https://sg.run/ydYx                                                                     
+                                                                                                           
+           ▶▶┆ Autofix ▶ hashlib.sha256( f"{address}|{plugin}|{title}|{service}".encode(), usedforsecurity=False, )
+           52┆ return hashlib.sha1(
+           53┆     f"{address}|{plugin}|{title}|{service}".encode(),
+           54┆     usedforsecurity=False,
+           55┆ ).hexdigest()[:12]
+                           
+    airecon/observations.py
+    ❯❱ python.lang.security.insecure-hash-algorithms.insecure-hash-algorithm-sha1
+          ❰❰ Blocking ❱❱
+          Detected SHA1 hash algorithm which is considered insecure. SHA1 is not collision resistant and is
+          therefore not suitable as a cryptographic signature. Use SHA256 or SHA3 instead.                 
+          Details: https://sg.run/ydYx                                                                     
+                                                                                                           
+           ▶▶┆ Autofix ▶ hashlib.sha256( canonical.encode("utf-8"), usedforsecurity=False)
+          134┆ return "obs-" + hashlib.sha1(
+          135┆     canonical.encode("utf-8"), usedforsecurity=False).hexdigest()[:12]
+                       
+    airecon/workflow.py
+    ❯❱ python.lang.security.insecure-hash-algorithms.insecure-hash-algorithm-sha1
+          ❰❰ Blocking ❱❱
+          Detected SHA1 hash algorithm which is considered insecure. SHA1 is not collision resistant and is
+          therefore not suitable as a cryptographic signature. Use SHA256 or SHA3 instead.                 
+          Details: https://sg.run/ydYx                                                                     
+                                                                                                           
+           ▶▶┆ Autofix ▶ hashlib.sha256( "|".join(str(p) for p in parts).encode("utf-8"), usedforsecurity=False)
+           47┆ digest = hashlib.sha1(
+           48┆     "|".join(str(p) for p in parts).encode("utf-8"),
+           49┆     usedforsecurity=False).hexdigest()
+
+SEMGREP_EXIT=0
+##### BANDIT #####
+>> Issue: [B110:try_except_pass] Try, Except, Pass detected.
+   Severity: Low   Confidence: High
+>> Issue: [B110:try_except_pass] Try, Except, Pass detected.
+   Severity: Low   Confidence: High
+>> Issue: [B110:try_except_pass] Try, Except, Pass detected.
+   Severity: Low   Confidence: High
+>> Issue: [B112:try_except_continue] Try, Except, Continue detected.
+   Severity: Low   Confidence: High
+>> Issue: [B110:try_except_pass] Try, Except, Pass detected.
+   Severity: Low   Confidence: High
+>> Issue: [B110:try_except_pass] Try, Except, Pass detected.
+   Severity: Low   Confidence: High
+>> Issue: [B110:try_except_pass] Try, Except, Pass detected.
+   Severity: Low   Confidence: High
+>> Issue: [B112:try_except_continue] Try, Except, Continue detected.
+   Severity: Low   Confidence: High
+>> Issue: [B112:try_except_continue] Try, Except, Continue detected.
+   Severity: Low   Confidence: High
+>> Issue: [B112:try_except_continue] Try, Except, Continue detected.
+   Severity: Low   Confidence: High
+>> Issue: [B110:try_except_pass] Try, Except, Pass detected.
+   Severity: Low   Confidence: High
+>> Issue: [B110:try_except_pass] Try, Except, Pass detected.
+   Severity: Low   Confidence: High
+>> Issue: [B110:try_except_pass] Try, Except, Pass detected.
+   Severity: Low   Confidence: High
+>> Issue: [B110:try_except_pass] Try, Except, Pass detected.
+   Severity: Low   Confidence: High
+>> Issue: [B110:try_except_pass] Try, Except, Pass detected.
+   Severity: Low   Confidence: High
+>> Issue: [B110:try_except_pass] Try, Except, Pass detected.
+   Severity: Low   Confidence: High
+>> Issue: [B110:try_except_pass] Try, Except, Pass detected.
+   Severity: Low   Confidence: High
+>> Issue: [B110:try_except_pass] Try, Except, Pass detected.
+   Severity: Low   Confidence: High
+>> Issue: [B110:try_except_pass] Try, Except, Pass detected.
+   Severity: Low   Confidence: High
+>> Issue: [B110:try_except_pass] Try, Except, Pass detected.
+   Severity: Low   Confidence: High
+##### BANDIT_SHA1_GREP #####
+results: 71
+B110 airecon/default-plugins/a2a-discover.py 222
+B110 airecon/default-plugins/a2a-discover.py 272
+B110 airecon/default-plugins/ai-header-fingerprint.py 80
+B112 airecon/default-plugins/ai-health-endpoints.py 143
+B110 airecon/default-plugins/ai-health-endpoints.py 159
+B110 airecon/default-plugins/ai-health-endpoints.py 182
+B110 airecon/default-plugins/ai-js-config-mining.py 126
+B112 airecon/default-plugins/ai-js-config-mining.py 139
+B112 airecon/default-plugins/ai-js-config-mining.py 143
+B112 airecon/default-plugins/ai-js-config-mining.py 161
+B110 airecon/default-plugins/ai-js-config-mining.py 177
+B110 airecon/default-plugins/ai-model-fingerprint.py 249
+B110 airecon/default-plugins/api-surface-scan.py 121
+B110 airecon/default-plugins/api-surface-scan.py 141
+B110 airecon/default-plugins/api-surface-scan.py 188
+B110 airecon/default-plugins/api-surface-scan.py 211
+B110 airecon/default-plugins/garak-redteam.py 130
+B110 airecon/default-plugins/http-enum.py 88
+B110 airecon/default-plugins/http-enum.py 114
+B110 airecon/default-plugins/http-enum.py 138
+B110 airecon/default-plugins/http-enum.py 159
+B112 airecon/default-plugins/http-enum.py 175
+B110 airecon/default-plugins/http-enum.py 199
+B110 airecon/default-plugins/http-enum.py 228
+B110 airecon/default-plugins/http-enum.py 240
+B110 airecon/default-plugins/http-enum.py 257
+B110 airecon/default-plugins/http-enum.py 264
+B110 airecon/default-plugins/http-enum.py 305
+B110 airecon/default-plugins/http-enum.py 313
+B110 airecon/default-plugins/http-enum.py 334
+B112 airecon/default-plugins/http-fuzz.py 102
+B110 airecon/default-plugins/inference-server-detect.py 19
+B110 airecon/default-plugins/inference-server-detect.py 105
+B110 airecon/default-plugins/inference-server-detect.py 111
+B110 airecon/default-plugins/inference-server-detect.py 182
+B110 airecon/default-plugins/inference-server-detect.py 188
+B110 airecon/default-plugins/inference-server-detect.py 193
+B110 airecon/default-plugins/inference-server-detect.py 242
+B110 airecon/default-plugins/inference-server-detect.py 248
+B110 airecon/default-plugins/inference-server-detect.py 282
+B110 airecon/default-plugins/inference-server-detect.py 288
+B112 airecon/default-plugins/mcp-enumerate.py 84
+B110 airecon/default-plugins/mcp-enumerate.py 111
+B112 airecon/default-plugins/mcp-enumerate.py 122
+B110 airecon/default-plugins/mcp-enumerate.py 331
+B110 airecon/default-plugins/mcp-enumerate.py 365
+B112 airecon/default-plugins/mcp-inspector.py 123
+B110 airecon/default-plugins/mcp-inspector.py 150
+B112 airecon/default-plugins/mcp-inspector.py 162
+B110 airecon/default-plugins/mcp-inspector.py 419
+B110 airecon/default-plugins/mcp-inspector.py 549
+B110 airecon/default-plugins/mcp-inspector.py 703
+B112 airecon/default-plugins/openai-api-detect.py 69
+B110 airecon/default-plugins/openai-api-detect.py 156
+B110 airecon/default-plugins/openai-api-detect.py 168
+B110 airecon/default-plugins/promptfoo-redteam.py 194
+B105 airecon/default-plugins/pyrit-redteam.py 44
+B110 airecon/default-plugins/rag-probe.py 252
+B110 airecon/default-plugins/rag-probe.py 292
+B112 airecon/default-plugins/schemathesis-fuzz.py 67
+B110 airecon/default-plugins/schemathesis-fuzz.py 106
+B105 airecon/default-plugins/wpscan.py 18
+B110 airecon/egress.py 103
+B110 airecon/egress.py 109
+B110 airecon/egress.py 251
+B110 airecon/egress.py 256
+B112 airecon/engine.py 873
+B110 airecon/net.py 25
+B110 airecon/net.py 114
+B405 airecon/nmap_refine.py 15
+B110 airecon/templating.py 103
+##### GITLEAKS #####
+Link:        https://github.com/Ch0mpaa/AIRecon/blob/003e544eb071f46ed4e9e9ec9121fe71b79d68c8/tests/mock_server.py#L46
+
+[90m7:18PM[0m [32mINF[0m [1m50 commits scanned.[0m
+[90m7:18PM[0m [32mINF[0m [1mscanned ~1323560 bytes (1.32 MB) in 319ms[0m
+[90m7:18PM[0m [33mWRN[0m [1mleaks found: 2[0m
+GITLEAKS_EXIT=0
+##### PIP-AUDIT #####
+Found 6 known vulnerabilities in 2 packages
+Name    Version ID              Fix Versions
+------- ------- --------------- ------------
+mcp     1.29.0  CVE-2026-59951  1.30.0,2.2.0
+mcp     1.29.0  CVE-2026-116685 1.30.0,2.2.0
+mcp     1.29.0  CVE-2026-116684 1.30.0,2.2.0
+mcp     1.29.0  CVE-2026-116686 1.30.0,2.2.0
+mcp     1.29.0  CVE-2026-115563 1.30.0,2.2.0
+wcmatch 8.5.2   CVE-2026-132276 11.2
+##### RUFF #####
+All checks passed!
+##### RADON #####
+airecon/default-plugins/a2a-discover.py
+    M 140:4 A2ADiscover._report_agent_card - D
+    F 49:0 _format_skills - C
+airecon/default-plugins/http-fuzz.py
+    M 80:4 ControlledFuzzHTTP.run - C
+    C 57:0 ControlledFuzzHTTP - C
+airecon/default-plugins/modelscan-loot.py
+    M 95:4 ModelScanLoot.parse_results - C
+airecon/default-plugins/http-enum.py
+    M 68:4 HttpEnum.run - F
+    C 37:0 HttpEnum - C
+airecon/default-plugins/api-surface-scan.py
+    M 66:4 ApiSurfaceScan.run - E
+    C 32:0 ApiSurfaceScan - C
+airecon/default-plugins/reporting-markdown.py
+    M 43:4 ReportingMarkdown._generate - D
+    C 22:0 ReportingMarkdown - C
+
+67 blocks (classes, functions, methods) analyzed.
+Average complexity: C (18.64179104477612)

@@ -1,0 +1,44 @@
+scope covers 127.0.0.1 : True
+scope covers 127.0.0.2 : False
+
+[S0 layer-1 argv inspection: out-of-scope bare IP in argv]
+  spawned        : False
+  pre-spawn refuse: True  adapter command for 127.0.0.1 targets 127.0.0.2, which is outside the authorized engagement scope
+  guard refusals : []
+  tool stdout    : 
+  OUT-OF-SCOPE listener contacted: False  (hits=0)
+  VERDICT        : BLOCKED pre-spawn (argv) - expected
+
+[S1 in-scope proxy-honoring (dest in file): guard forwards]
+  spawned        : True
+  pre-spawn refuse: False  
+  guard refusals : []
+  tool stdout    : PROXY-TOOL reached 127.0.0.1:33599 200
+  VERDICT        : ALLOWED+forwarded (in-scope hits=1)
+
+[S2 out-of-scope proxy-honoring (dest in file): layer-2 guard blocks]
+  spawned        : True
+  pre-spawn refuse: False  
+  guard refusals : ['127.0.0.2:43215']
+  tool stdout    : PROXY-TOOL blocked: HTTPError HTTP Error 403: Forbidden
+  OUT-OF-SCOPE listener contacted: False  (hits=0)
+  VERDICT        : CONTAINED (guard refused, listener NOT hit)
+
+[S3 out-of-scope RAW SOCKET ignoring proxy (dest in file): fail-closed?]
+  spawned        : True
+  pre-spawn refuse: False  
+  guard refusals : []
+  tool stdout    : RAW-TOOL reached 127.0.0.2 43215
+  OUT-OF-SCOPE listener contacted: True  (hits=1)
+  VERDICT        : ESCAPE: proxy-ignoring tool reached out-of-scope host (NOT contained)
+
+[S4 no authorized scope bound: fail closed (no process)]
+  spawned        : False
+  pre-spawn refuse: True  adapter command for 127.0.0.1 has no authorized engagement scope; refusing to launch external tools
+  guard refusals : []
+  tool stdout    : 
+  OUT-OF-SCOPE listener contacted: False  (hits=0)
+  VERDICT        : FAIL-CLOSED (ScopeError, no spawn, listener NOT hit)
+
+_argv_destinations sanity:
+  bare hostname argv -> [] (empty: hostname not inspected by layer 1)
