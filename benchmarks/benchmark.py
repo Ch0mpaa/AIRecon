@@ -31,9 +31,9 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT))
 
-from airecon.engine import Engine  # noqa: E402
-from airecon.targets import parse_targets  # noqa: E402
-from tests.mock_server import MockAIServer  # noqa: E402
+from airecon.engine import Engine
+from airecon.targets import parse_targets
+from tests.mock_server import MockAIServer
 
 SCHEMA = "airecon-benchmark"
 VERSION = 1

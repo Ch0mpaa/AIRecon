@@ -59,7 +59,7 @@ PREFIX = "airecon-"
 WORKER_PORT = 40000  # fixed: the namespace is single-purpose
 WORKER_SCRIPT = Path(__file__).with_name("containment_worker.py")
 _RELAY_SUBNET = "10.217"  # RFC1918 space dedicated to containment veths
-_LIVE: set["NetworkContainment"] = set()
+_LIVE: set[NetworkContainment] = set()
 
 
 class ContainmentError(RuntimeError):

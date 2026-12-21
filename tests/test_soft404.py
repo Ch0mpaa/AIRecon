@@ -14,8 +14,6 @@ from __future__ import annotations
 import asyncio
 import json
 
-import pytest
-
 from airecon.engine import Engine
 from airecon.soft404 import Soft404Probe
 from airecon.targets import parse_targets
@@ -190,8 +188,8 @@ def test_spa_catchall_preserves_genuine_endpoints(tmp_path):
     assert not [t for t in titles if t.startswith("Exposed status endpoint")]
     rag_shaped = sorted(
         t for t in titles if t.startswith("RAG-shaped endpoint"))
-    assert rag_shaped == ["RAG-shaped endpoint reachable: "
-                         "/api/rag (HTTP 200)"], titles
+    assert rag_shaped == [
+        "RAG-shaped endpoint reachable: /api/rag (HTTP 200)"], titles
 
     # The endpoint-surface finding may only count the genuine live paths,
     # not the wordlist-sized catch-all (pre-fix: "61 live paths").

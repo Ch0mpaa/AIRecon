@@ -56,14 +56,14 @@ def _residue():
     """Every containment-named resource the OS still knows about."""
     found = []
     out = subprocess.run(["ip", "netns", "list"],
-                         capture_output=True, text=True).stdout
+                         capture_output=True, text=True, check=False).stdout
     found += [line.split()[0] for line in out.splitlines()
               if line.strip().startswith(containment.PREFIX)]
     out = subprocess.run(["ip", "-o", "link", "show"],
-                         capture_output=True, text=True).stdout
+                         capture_output=True, text=True, check=False).stdout
     found += [line for line in out.splitlines() if "vh-" in line]
     out = subprocess.run(["nft", "list", "tables"],
-                         capture_output=True, text=True).stdout
+                         capture_output=True, text=True, check=False).stdout
     found += [line.strip() for line in out.splitlines()
               if containment.PREFIX in line]
     return found
@@ -71,7 +71,7 @@ def _residue():
 
 def _netns_names():
     out = subprocess.run(["ip", "netns", "list"],
-                         capture_output=True, text=True).stdout
+                         capture_output=True, text=True, check=False).stdout
     return [line.split()[0] for line in out.splitlines() if line.strip()]
 
 
@@ -311,7 +311,7 @@ def test_sweep_removes_stale_but_spares_live_containment(tmp_path):
         return c, live
 
     try:
-        c, live = asyncio.run(scenario())
+        _c, live = asyncio.run(scenario())
         assert live
     finally:
         target.stop_egress_guard()
