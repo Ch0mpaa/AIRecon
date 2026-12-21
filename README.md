@@ -301,6 +301,14 @@ airecon target.ai --only-plugins "AI Health Endpoints,A2A Discover"
 AIRecon never runs an LLM "attack" prompt, never jailbreaks, never
 exfiltrates data. The `active` tag is for noisy recon, not exploitation.
 
+On supported Linux hosts, every external tool process additionally runs
+inside an OS-enforced network namespace whose egress is re-checked
+against the engagement scope by a host-side relay — raw sockets that
+ignore proxy settings cannot leave it. On other platforms external
+tools are disabled with honest skip records rather than run uncontained.
+See [docs/network-containment.md](docs/network-containment.md) for the
+support matrix and fail-closed limitations.
+
 ## Extending — writing your own plugin
 
 Plugins are small classes. A service-scan plugin matches a service by name
