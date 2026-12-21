@@ -1,0 +1,137 @@
+[
+  {
+    "issue": "HTTP header leak: server (Server banner fingerprint)",
+    "severity": "low",
+    "variants": 1,
+    "confidence": "probable",
+    "corroborating_sources": 1,
+    "plugins": [
+      "AI Header Fingerprint"
+    ],
+    "duplicate_reports": 0,
+    "targets": [
+      "127.0.0.1"
+    ],
+    "affected_entities": [
+      "finding:686b36965e63",
+      "host:127.0.0.1",
+      "service:127.0.0.1:tcp/43191"
+    ],
+    "affected_wikilinks": [
+      "airecon-finding-686b36965e63",
+      "airecon-host-127-0-0-1",
+      "airecon-service-127-0-0-1-tcp-43191"
+    ],
+    "dependency_chains": [],
+    "rationale": "single direct observation with captured evidence",
+    "rank": 1
+  },
+  {
+    "issue": "robots.txt reveals 3 sensitive path(s)",
+    "severity": "low",
+    "variants": 1,
+    "confidence": "probable",
+    "corroborating_sources": 1,
+    "plugins": [
+      "HTTP Enum"
+    ],
+    "duplicate_reports": 0,
+    "targets": [
+      "127.0.0.1"
+    ],
+    "affected_entities": [
+      "finding:e4b5a0f9f53b",
+      "host:127.0.0.1",
+      "service:127.0.0.1:tcp/43191"
+    ],
+    "affected_wikilinks": [
+      "airecon-finding-e4b5a0f9f53b",
+      "airecon-host-127-0-0-1",
+      "airecon-service-127-0-0-1-tcp-43191"
+    ],
+    "dependency_chains": [],
+    "rationale": "single direct observation with captured evidence",
+    "rank": 2
+  },
+  {
+    "issue": "Server banner: nginx/1.24.0",
+    "severity": "low",
+    "variants": 1,
+    "confidence": "probable",
+    "corroborating_sources": 1,
+    "plugins": [
+      "HTTP Enum"
+    ],
+    "duplicate_reports": 0,
+    "targets": [
+      "127.0.0.1"
+    ],
+    "affected_entities": [
+      "finding:118e0adcf5e6",
+      "host:127.0.0.1",
+      "service:127.0.0.1:tcp/43191"
+    ],
+    "affected_wikilinks": [
+      "airecon-finding-118e0adcf5e6",
+      "airecon-host-127-0-0-1",
+      "airecon-service-127-0-0-1-tcp-43191"
+    ],
+    "dependency_chains": [],
+    "rationale": "single direct observation with captured evidence",
+    "rank": 3
+  },
+  {
+    "issue": "Missing security headers (Content-Security-Policy, X-Frame-Options, Strict-Transport-Security)",
+    "severity": "info",
+    "variants": 1,
+    "confidence": "probable",
+    "corroborating_sources": 1,
+    "plugins": [
+      "HTTP Enum"
+    ],
+    "duplicate_reports": 0,
+    "targets": [
+      "127.0.0.1"
+    ],
+    "affected_entities": [
+      "finding:f77498e5f9e8",
+      "host:127.0.0.1",
+      "service:127.0.0.1:tcp/43191"
+    ],
+    "affected_wikilinks": [
+      "airecon-finding-f77498e5f9e8",
+      "airecon-host-127-0-0-1",
+      "airecon-service-127-0-0-1-tcp-43191"
+    ],
+    "dependency_chains": [],
+    "rationale": "single direct observation with captured evidence",
+    "rank": 4
+  },
+  {
+    "issue": "Page title: It works!",
+    "severity": "info",
+    "variants": 1,
+    "confidence": "probable",
+    "corroborating_sources": 1,
+    "plugins": [
+      "HTTP Enum"
+    ],
+    "duplicate_reports": 0,
+    "targets": [
+      "127.0.0.1"
+    ],
+    "affected_entities": [
+      "finding:ba46f26c054d",
+      "host:127.0.0.1",
+      "service:127.0.0.1:tcp/43191"
+    ],
+    "affected_wikilinks": [
+      "airecon-finding-ba46f26c054d",
+      "airecon-host-127-0-0-1",
+      "airecon-service-127-0-0-1-tcp-43191"
+    ],
+    "dependency_chains": [],
+    "rationale": "single direct observation with captured evidence",
+    "rank": 5
+  }
+]

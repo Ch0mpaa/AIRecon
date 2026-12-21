@@ -1,0 +1,54 @@
+{
+  "schema": "airecon-benchmark",
+  "version": 1,
+  "environment": {
+    "python": "3.14.10",
+    "platform": "Linux-7.2.15+kali-amd64-x86_64-with-glibc2.43",
+    "cpu_count": 4,
+    "only_plugins": null
+  },
+  "runs": [
+    {
+      "wall_seconds": 2.791,
+      "service_scan_seconds": 5.81,
+      "report_seconds": 0.0,
+      "plugin_calls": 12,
+      "plugins_loaded": 70,
+      "findings": 32,
+      "entities": 46,
+      "relationships": 45,
+      "execution_rows": 16,
+      "triage_issues": 31
+    },
+    {
+      "wall_seconds": 2.707,
+      "service_scan_seconds": 5.787,
+      "report_seconds": 0.0,
+      "plugin_calls": 12,
+      "plugins_loaded": 70,
+      "findings": 32,
+      "entities": 46,
+      "relationships": 45,
+      "execution_rows": 16,
+      "triage_issues": 31
+    },
+    {
+      "wall_seconds": 2.679,
+      "service_scan_seconds": 5.795,
+      "report_seconds": 0.0,
+      "plugin_calls": 12,
+      "plugins_loaded": 70,
+      "findings": 32,
+      "entities": 46,
+      "relationships": 45,
+      "execution_rows": 16,
+      "triage_issues": 31
+    }
+  ],
+  "summary": {
+    "wall_seconds_mean": 2.726,
+    "wall_seconds_stdev": 0.058,
+    "findings": 32,
+    "triage_issues": 31
+  }
+}

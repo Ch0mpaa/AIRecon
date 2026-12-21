@@ -1,0 +1,15 @@
+    _    ____   ______ ____  __  ___
+   / \  |  _ \ / _/ /_|___ \|  \/  |
+  / _ \ | |_) | |_| |  __/ | |\/| |
+ / ___ \|  _ <|  _| |_| __/| |  | |
+/_/   \_\_| \_\_|  \_\_|___|_|  |_|
+  airecon 0.1.0 — AI attack-surface reconnaissance for red teamers
+  1 target(s) | output: /tmp/fc_out/
+
+  Loaded 70 plugins.
+  62 plugins selected for this run.
+
+  NOTE: AIRecon performs reconnaissance only. Findings map to the OWASP
+  LLM Top 10, MITRE ATLAS, and the NVIDIA AI Kill Chain; suggested manual
+  follow-up commands are included in each report.
+

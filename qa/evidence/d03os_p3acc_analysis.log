@@ -1,0 +1,30 @@
+SENSITIVITY (full AI mock)  (/tmp/p3acc_full)
+[COVERAGE]
+  execution status counts   : {'skipped': 1, 'ok': 12, 'completed': 1}
+  ADAPTER plugins executed  : NONE (adapters disabled OK)
+  coverage.totals.executions: {'skipped': 1, 'ok': 12, 'completed': 1}
+  coverage==history match   : True
+  coverage gap list present : True (1 entries)
+  total findings            : 32
+  ground-truth matched      : 12/12
+  AI-surface findings count : 21
+      [AI] Pattern match: LLM model identifier
+      [AI] Pattern match: Possible OpenAI-style API key
+      [  ] Pattern match: Possible hardcoded credential
+      [  ] Pattern match: Vector database identifier
+      [  ] robots.txt reveals 3 sensitive path(s)
+SPECIFICITY (plain HTTP control)  (/tmp/p3acc_plain)
+[COVERAGE]
+  execution status counts   : {'skipped': 1, 'ok': 12, 'completed': 1}
+  ADAPTER plugins executed  : NONE (adapters disabled OK)
+  coverage.totals.executions: {'skipped': 1, 'ok': 12, 'completed': 1}
+  coverage==history match   : True
+  coverage gap list present : True (1 entries)
+  total findings            : 5
+  ground-truth matched      : 0/12
+  FALSE NEGATIVES (missing) : ['A2A Agent Card exposed: NovaTech Support Agent', 'AI model family identified: Llama (Meta)', 'Leaked credential in /api/health (key: api_key)', 'MCP server exposes 2 tool(s)', 'RAG pipeline detected via source citations in chat response', 'Unauthenticated OpenAI-compatible chat endpoint', 'OpenAI-style API key in JavaScript', 'Embeddings endpoint exposed (16-dim vectors)', 'Ollama inference server exposed (2 models)', 'Exposed AI configuration at /api/health', 'HTTP header leak: x-ai-backend (AI backend identity disclosed)', 'HTTP header leak: x-rag-provider (RAG provider disclosed)']
+  AI-surface findings count : 0
+      [  ] robots.txt reveals 3 sensitive path(s)
+SUMMARY
+  SENSITIVITY: 12/13 ground-truth matched, FN=0, adapters_ran=0
+  SPECIFICITY: 0 AI findings on plain host (expect 0 => FP=0), adapters_ran=0

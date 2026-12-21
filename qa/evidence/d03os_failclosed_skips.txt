@@ -1,0 +1,1 @@
+skipped Nmap HTTP -> external tools disabled: OS-level network containment requires root (CAP_NET_ADMIN for network namespaces and nftables)

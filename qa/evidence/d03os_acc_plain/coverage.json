@@ -1,0 +1,44 @@
+{
+  "targets": [
+    {
+      "address": "127.0.0.1",
+      "services": {
+        "total": 1,
+        "identified": 1,
+        "unidentified": []
+      },
+      "executions": {
+        "skipped": 1,
+        "ok": 11,
+        "completed": 1
+      },
+      "gaps": [
+        {
+          "kind": "skipped",
+          "detail": "Nmap HTTP against 127.0.0.1:43191",
+          "summary": "external tools disabled: OS-level network containment requires root (CAP_NET_ADMIN for network namespaces and nftables)"
+        }
+      ]
+    }
+  ],
+  "totals": {
+    "services": {
+      "total": 1,
+      "identified": 1,
+      "unidentified": 0
+    },
+    "executions": {
+      "skipped": 1,
+      "ok": 12,
+      "completed": 1
+    }
+  },
+  "gaps": [
+    {
+      "target": "127.0.0.1",
+      "kind": "skipped",
+      "detail": "Nmap HTTP against 127.0.0.1:43191",
+      "summary": "external tools disabled: OS-level network containment requires root (CAP_NET_ADMIN for network namespaces and nftables)"
+    }
+  ]
+}

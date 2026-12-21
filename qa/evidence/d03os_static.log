@@ -1,0 +1,31 @@
+##### SEMGREP #####
+│ 3 Code Findings │
+    ❯❱ python.lang.security.insecure-hash-algorithms.insecure-hash-algorithm-sha1
+          Detected SHA1 hash algorithm which is considered insecure. SHA1 is not collision resistant and is
+           52┆ return hashlib.sha1(
+    ❯❱ python.lang.security.insecure-hash-algorithms.insecure-hash-algorithm-sha1
+          Detected SHA1 hash algorithm which is considered insecure. SHA1 is not collision resistant and is
+          134┆ return "obs-" + hashlib.sha1(
+    ❯❱ python.lang.security.insecure-hash-algorithms.insecure-hash-algorithm-sha1
+          Detected SHA1 hash algorithm which is considered insecure. SHA1 is not collision resistant and is
+           47┆ digest = hashlib.sha1(
+##### BANDIT #####
+severity: {'LOW': 76}
+test_ids: {'B101': 5, 'B110': 55, 'B112': 13, 'B105': 2, 'B405': 1}
+total: 76
+##### GITLEAKS #####
+[90m9:18PM[0m [32mINF[0m [1m56 commits scanned.[0m
+[90m9:18PM[0m [33mWRN[0m [1mleaks found: 3[0m
+##### PIP-AUDIT (runtime venv) #####
+Name    Skip Reason
+------- ----------------------------------------------------------------------
+airecon Dependency not found on PyPI and could not be audited: airecon (0.1.0)
+##### RUFF #####
+
+Found 1 error.
+[*] 1 fixable with `--fix`.
+##### PYRIGHT #####
+0 errors, 0 warnings, 0 informations
+##### RADON #####
+488 blocks (classes, functions, methods) analyzed.
+Average complexity: B (5.405737704918033)

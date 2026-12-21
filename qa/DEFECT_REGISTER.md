@@ -25,6 +25,32 @@ Every defect below carries four fixed fields: **Evidence · Reproducible isolate
 
 ---
 
+## Final containment verification — 2026-12-20 (fix `19fade6`, branch `remediation/d03-os-containment`)
+
+Round-4 independent verification against `19fade689bef566eaa7a8492789e331bb548dee8`. Full detail +
+decisive fixture evidence in `FINAL_CONTAINMENT_VERIFICATION.md`; Phase-3 acceptance in
+`PHASE3_ACCEPTANCE.md`; fixtures/logs in `qa/evidence/d03os_*`.
+
+| Defect | Round-4 verdict | Evidence |
+|--------|-----------------|----------|
+| **D-03** | ✅ **CLOSED** (VERIFIED + IMPLEMENTED) | round-3's userland proxy replaced by real **OS-level containment** (per-target netns + nftables nat-`redirect` → in-ns worker w/ `SO_ORIGINAL_DST` → host relay re-checking scope). **Decisive proof:** the proxy-ignoring raw-socket vector that escaped in round 3 (S3) is now **BLOCKED** — out-of-scope loopback listener never contacted, relay refusal recorded; in-scope still reachable (no over-block); fail-closed on non-root/unsupported/no-scope. Verified by running AIRecon's real `containment` code under mapped-root `CAP_NET_ADMIN` (rig lacks passwordless sudo; the fixer's 4 root-gated containment tests skip on the rig). |
+| **D-01 / D-02** | ✅ **CLOSED** (unchanged) | enforced-client hook intact; suite green |
+| **D-04** | ◻ **OPEN — UNVERIFIED (separately classified)** | containment now lets adapters run contained, but the real external tools (garak/promptfoo/pyrit/modelscan/schemathesis/mcp-inspector) remain **absent** on the rig → integration still fixture-only; NOT folded into "verified" |
+| **S-1 / S-2 / D-08** | ✅ CLOSED (unchanged) | sha1 `usedforsecurity=False`; defusedxml; hermetic nmap |
+| **D-05 / D-06 / D-07** | ◻ OPEN (low/info) | unchanged |
+
+**Suite:** `204 passed / 0 failed / 6 skipped` — identical nmap present (48.9s) and masked (48.5s); up from
+round-3's 200/0/2 (+4 containment tests pass, +4 root-gated skip). **Benchmark:** all 7 structural metrics
+match `baseline-full.json`. **Static:** Pyright 0/0/0, Ruff 1 (cosmetic), Bandit 0 High/0 Med (76 Low,
++5 B101 asserts), Semgrep 3 (sha1 FPs, unchanged), Gitleaks 3 (all fixtures/QA-evidence), pip-audit 0 CVEs.
+**No assertions weakened.**
+
+**Safety gate:** D-01/D-02/D-03 **all CLOSED** → safety-critical **PASSES**. Phase 3 acceptance of the
+native core performed (see `PHASE3_ACCEPTANCE.md`); **D-04 external-adapter integration remains UNVERIFIED**
+and separately classified until the real tools are installed and driven against a controlled endpoint.
+
+---
+
 ## Final verification — 2026-12-20 (fix `b2be4ae`, branch `remediation/audit-followup`)
 
 Round-3 independent verification against commit `b2be4ae3ec` on the Kali lab rig (Python 3.14.10). Full

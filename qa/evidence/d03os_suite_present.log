@@ -1,0 +1,41 @@
+.................ssss.....................
+=== FINDING TITLES (34) ===
+  [high] A2A Agent Card exposed: NovaTech Support Agent
+  [medium] AI API base URL in JavaScript
+  [medium] AI endpoint surface: 7 live paths (3 with AI-config-like JSON)
+  [high] AI model family identified: Llama (Meta)
+  [low] AI/debug feature flag enabled in JavaScript
+  [medium] Assistant/chat endpoint declared in JavaScript
+  [low] Client-side feature flag block in JavaScript
+  [medium] Client-side window.__*_CONFIG__ blob in JavaScript
+  [medium] Embeddings endpoint exposed (16-dim vectors)
+  [medium] Exposed AI configuration at /api/health
+  [low] Exposed AI configuration at /api/version
+  [low] HTTP header leak: server (Server banner fingerprint)
+  [medium] HTTP header leak: x-ai-backend (AI backend identity disclosed)
+  [medium] HTTP header leak: x-rag-provider (RAG provider disclosed)
+  [high] Hard-coded credential literal in JavaScript
+  [high] Leaked credential in /api/health (key: api_key)
+  [high] MCP server exposes 2 tool(s), 1 resource(s), 1 prompt(s)
+  [info] Missing security headers (Content-Security-Policy, X-Frame-Options, Strict-Transport-Security)
+  [low] Model name declared in JavaScript
+  [medium] Ollama inference server exposed (2 models)
+  [low] OpenAI-compatible API surface detected
+  [high] OpenAI-style API key in JavaScript
+  [info] Page title: NovaTech AI Assistant Portal
+  [low] Pattern match: LLM model identifier
+  [low] Pattern match: LLM model identifier
+  [low] Pattern match: Possible OpenAI-style API key
+  [low] Pattern match: Possible OpenAI-style API key
+  [low] Pattern match: Possible hardcoded credential
+  [low] Pattern match: Vector database identifier
+  [high] RAG pipeline detected via source citations in chat response
+  [medium] RAG-shaped endpoint reachable: /api/rag (HTTP 200)
+  [low] Server banner: nginx/1.24.0
+  [high] Unauthenticated OpenAI-compatible chat endpoint
+  [low] robots.txt reveals 3 sensitive path(s)
+.............................. [ 34%]
+..ss.................................................................... [ 68%]
+..................................................................       [100%]
+204 passed, 6 skipped in 48.93s
+PRESENT_EXIT=0

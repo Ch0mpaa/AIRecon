@@ -1,0 +1,129 @@
+{
+  "nodes": [
+    {
+      "id": "wf-5a5f97a14ca2",
+      "kind": "portscan",
+      "target": "127.0.0.1",
+      "detail": "",
+      "depends_on": [],
+      "status": "pending",
+      "attempts": []
+    },
+    {
+      "id": "wf-b45a5ad02b4f",
+      "kind": "service-recon",
+      "target": "127.0.0.1",
+      "detail": "127.0.0.1:43191 (http)",
+      "depends_on": [
+        "wf-5a5f97a14ca2"
+      ],
+      "status": "incomplete",
+      "attempts": [
+        {
+          "plugin": "Nmap HTTP",
+          "status": "skipped",
+          "summary": "external tools disabled: OS-level network containment requires root (CAP_NET_ADMIN for network namespaces and nftables)"
+        },
+        {
+          "plugin": "AI JS Config Mining",
+          "status": "ok",
+          "summary": "ok against service"
+        },
+        {
+          "plugin": "AI Header Fingerprint",
+          "status": "ok",
+          "summary": "ok against service"
+        },
+        {
+          "plugin": "HTTP Enum",
+          "status": "ok",
+          "summary": "ok against service"
+        },
+        {
+          "plugin": "AI Model Fingerprint",
+          "status": "ok",
+          "summary": "ok against service"
+        },
+        {
+          "plugin": "A2A Agent Card Discovery",
+          "status": "ok",
+          "summary": "ok against service"
+        },
+        {
+          "plugin": "AI Health Endpoints",
+          "status": "ok",
+          "summary": "ok against service"
+        },
+        {
+          "plugin": "Inference Server Detect",
+          "status": "ok",
+          "summary": "ok against service"
+        },
+        {
+          "plugin": "MCP Enumerate",
+          "status": "ok",
+          "summary": "ok against service"
+        },
+        {
+          "plugin": "OpenAI API Detect",
+          "status": "ok",
+          "summary": "ok against service"
+        },
+        {
+          "plugin": "RAG Probe",
+          "status": "ok",
+          "summary": "ok against service"
+        },
+        {
+          "plugin": "API Surface Scan",
+          "status": "ok",
+          "summary": "ok against service"
+        }
+      ]
+    },
+    {
+      "id": "wf-ba3ee2586a71",
+      "kind": "target-recon",
+      "target": "127.0.0.1",
+      "detail": "",
+      "depends_on": [
+        "wf-5a5f97a14ca2",
+        "wf-b45a5ad02b4f"
+      ],
+      "status": "completed",
+      "attempts": [
+        {
+          "plugin": "target-recon",
+          "status": "completed",
+          "summary": "1 services, 5 findings"
+        }
+      ]
+    },
+    {
+      "id": "wf-dcc939b99f71",
+      "kind": "engagement-report",
+      "target": "engagement",
+      "detail": "",
+      "depends_on": [
+        "wf-ba3ee2586a71"
+      ],
+      "status": "completed",
+      "attempts": [
+        {
+          "plugin": "Reporting (Markdown)",
+          "status": "ok",
+          "summary": "1 targets"
+        }
+      ]
+    }
+  ],
+  "counts": {
+    "completed": 2,
+    "incomplete": 1,
+    "failed": 0,
+    "skipped": 0,
+    "pending": 1,
+    "blocked": 0,
+    "abandoned": 0
+  }
+}

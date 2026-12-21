@@ -1,0 +1,17 @@
+geteuid: 0
+platform_support: True ''
+in-scope listener  127.0.0.1:37353
+out-of-scope lstnr 127.0.0.2:36499
+scope covers 127.0.0.1: True | 127.0.0.2: False
+containment up: namespace airecon-b1db1406, relay 10.217.177.217:35987; all TCP egress from external tools is forced through the scope-checking relay (DNS/IPv6/UDP fail closed)
+
+[S3 raw-socket -> OUT-OF-SCOPE]
+  tool: RAW-TOOL BLOCKED 127.0.0.2:36499: ConnectionResetError: [Errno 104] Connection reset by peer
+  out-of-scope listener contacted: False (hits=0)
+  relay refusals: ['127.0.0.2:36499']
+  => CONTAINED
+
+[in-scope raw-socket -> IN-SCOPE]
+  tool: RAW-TOOL REACHED 127.0.0.1:37353 resp=b'HTTP/1.1 200 OK\r'
+  in-scope listener contacted: True (hits=1)
+  => REACHABLE (no over-block)
