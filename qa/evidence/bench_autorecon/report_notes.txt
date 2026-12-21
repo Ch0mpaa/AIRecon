@@ -1,0 +1,12 @@
+[*] ssh found on tcp/2222.
+
+
+
+[*] http-proxy found on tcp/8080.
+
+
+
+[*] sun-answerbook found on tcp/8888.
+
+
+

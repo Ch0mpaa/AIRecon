@@ -1,0 +1,10 @@
+HTTP/1.1 200 OK
+Server: nginx/1.24.0
+Date: Mon, 21 Dec 2026 02:47:02 GMT
+Content-Type: text/plain
+Content-Length: 75
+
+User-agent: *
+Disallow: /admin
+Disallow: /api/v2/assistant
+Disallow: /.git

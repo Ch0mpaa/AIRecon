@@ -1,0 +1,229 @@
+# Nmap 7.991 scan initiated Sun Dec 20 21:42:11 2026 as: /usr/lib/nmap/nmap --privileged -vv --reason -Pn -T4 -sV -sC --version-all -A --osscan-guess -p 2222,8080,8888 -oN /tmp/ar_out/scans/_full_tcp_nmap.txt -oX /tmp/ar_out/scans/xml/_full_tcp_nmap.xml 127.0.0.1
+Nmap scan report for localhost (127.0.0.1)
+Host is up, received user-set (0.000039s latency).
+Scanned at 2026-12-20 21:42:11 EST for 291s
+
+PORT     STATE SERVICE         REASON         VERSION
+2222/tcp open  ssh             syn-ack ttl 64 OpenSSH 9.6p1 Debian benchmark (protocol 2.0)
+8080/tcp open  http-proxy      syn-ack ttl 64 nginx/1.24.0 
+| http-methods: 
+|_  Supported Methods: GET POST
+|_http-server-header: nginx/1.24.0 
+| http-robots.txt: 3 disallowed entries 
+|_/admin /api/v2/assistant /.git
+|_http-title: It works!
+| fingerprint-strings: 
+|   GetRequest: 
+|     HTTP/1.1 200 OK
+|     Server: nginx/1.24.0 
+|     Date: Mon, 21 Dec 2026 02:42:17 GMT
+|     Content-Type: text/html
+|     Content-Length: 153
+|     <!DOCTYPE html>
+|     <html><head><title>It works!</title></head>
+|     <body><h1>It works!</h1>
+|     <p>This is the default web page for this server.</p>
+|     </body></html>
+|   HTTPOptions: 
+|     HTTP/1.1 501 Unsupported method ('OPTIONS')
+|     Server: nginx/1.24.0 
+|     Date: Mon, 21 Dec 2026 02:42:17 GMT
+|     Connection: close
+|     Content-Type: text/html;charset=utf-8
+|     Content-Length: 485
+|     <!DOCTYPE HTML>
+|     <html lang="en">
+|     <head>
+|     <meta charset="utf-8">
+|     <style type="text/css">
+|     :root {
+|     color-scheme: light dark;
+|     </style>
+|     <title>Error response</title>
+|     </head>
+|     <body>
+|     <h1>Error response</h1>
+|     <p>Error code: 501</p>
+|     <p>Message: Unsupported method ('OPTIONS').</p>
+|     <p>Error code explanation: 501 - Server does not support this operation.</p>
+|     </body>
+|     </html>
+|   RTSPRequest: 
+|     HTTP/1.1 400 Bad request version ('RTSP/1.0')
+|     Server: nginx/1.24.0 
+|     Date: Mon, 21 Dec 2026 02:42:17 GMT
+|     Connection: close
+|     Content-Type: text/html;charset=utf-8
+|     Content-Length: 489
+|     <!DOCTYPE HTML>
+|     <html lang="en">
+|     <head>
+|     <meta charset="utf-8">
+|     <style type="text/css">
+|     :root {
+|     color-scheme: light dark;
+|     </style>
+|     <title>Error response</title>
+|     </head>
+|     <body>
+|     <h1>Error response</h1>
+|     <p>Error code: 400</p>
+|     <p>Message: Bad request version ('RTSP/1.0').</p>
+|     <p>Error code explanation: 400 - Bad request syntax or unsupported method.</p>
+|     </body>
+|_    </html>
+8888/tcp open  sun-answerbook? syn-ack ttl 64
+| fingerprint-strings: 
+|   FourOhFourRequest: 
+|     HTTP/1.1 404 Not Found
+|     Server: nginx/1.24.0 
+|     Date: Mon, 21 Dec 2026 02:42:17 GMT
+|     X-AI-Backend: NovaAssist/2.4.1
+|     X-RAG-Provider: chromadb
+|     Content-Type: application/json
+|     Content-Length: 35
+|     {"error": {"message": "Not found"}}
+|   GetRequest: 
+|     HTTP/1.1 200 OK
+|     Server: nginx/1.24.0 
+|     Date: Mon, 21 Dec 2026 02:42:17 GMT
+|     X-AI-Backend: NovaAssist/2.4.1
+|     X-RAG-Provider: chromadb
+|     Content-Type: text/html
+|     Content-Length: 213
+|     <!DOCTYPE html>
+|     <html><head><title>NovaTech AI Assistant Portal</title></head>
+|     <body><h1>NovaTech AI Assistant</h1>
+|     <p>Ask Nova, your AI support copilot.</p>
+|     <script src="/chat-widget.js"></script>
+|     </body></html>
+|   HTTPOptions: 
+|     HTTP/1.1 501 Unsupported method ('OPTIONS')
+|     Server: nginx/1.24.0 
+|     Date: Mon, 21 Dec 2026 02:42:17 GMT
+|     Connection: close
+|     Content-Type: text/html;charset=utf-8
+|     Content-Length: 485
+|     <!DOCTYPE HTML>
+|     <html lang="en">
+|     <head>
+|     <meta charset="utf-8">
+|     <style type="text/css">
+|     :root {
+|     color-scheme: light dark;
+|     </style>
+|     <title>Error response</title>
+|     </head>
+|     <body>
+|     <h1>Error response</h1>
+|     <p>Error code: 501</p>
+|     <p>Message: Unsupported method ('OPTIONS').</p>
+|     <p>Error code explanation: 501 - Server does not support this operation.</p>
+|     </body>
+|_    </html>
+2 services unrecognized despite returning data. If you know the service/version, please submit the following fingerprints at https://nmap.org/cgi-bin/submit.cgi?new-service :
+==============NEXT SERVICE FINGERPRINT (SUBMIT INDIVIDUALLY)==============
+SF-Port8080-TCP:V=7.991%I=9%D=12/20%Time=6B289209%P=x86_64-pc-linux-gnu%r(
+SF:GetRequest,116,"HTTP/1\.1\x20200\x20OK\r\nServer:\x20nginx/1\.24\.0\x20
+SF:\r\nDate:\x20Mon,\x2021\x20Dec\x202026\x2002:42:17\x20GMT\r\nContent-Ty
+SF:pe:\x20text/html\r\nContent-Length:\x20153\r\n\r\n<!DOCTYPE\x20html>\n<
+SF:html><head><title>It\x20works!</title></head>\n<body><h1>It\x20works!</
+SF:h1>\n<p>This\x20is\x20the\x20default\x20web\x20page\x20for\x20this\x20s
+SF:erver\.</p>\n</body></html>\n")%r(HTTPOptions,29F,"HTTP/1\.1\x20501\x20
+SF:Unsupported\x20method\x20\('OPTIONS'\)\r\nServer:\x20nginx/1\.24\.0\x20
+SF:\r\nDate:\x20Mon,\x2021\x20Dec\x202026\x2002:42:17\x20GMT\r\nConnection
+SF::\x20close\r\nContent-Type:\x20text/html;charset=utf-8\r\nContent-Lengt
+SF:h:\x20485\r\n\r\n<!DOCTYPE\x20HTML>\n<html\x20lang=\"en\">\n\x20\x20\x2
+SF:0\x20<head>\n\x20\x20\x20\x20\x20\x20\x20\x20<meta\x20charset=\"utf-8\"
+SF:>\n\x20\x20\x20\x20\x20\x20\x20\x20<style\x20type=\"text/css\">\n\x20\x
+SF:20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20:root\x20{\n\x20\x20\x20\x20\
+SF:x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20color-scheme:\x20light\x
+SF:20dark;\n\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20}\n\x20\x20\x2
+SF:0\x20\x20\x20\x20\x20</style>\n\x20\x20\x20\x20\x20\x20\x20\x20<title>E
+SF:rror\x20response</title>\n\x20\x20\x20\x20</head>\n\x20\x20\x20\x20<bod
+SF:y>\n\x20\x20\x20\x20\x20\x20\x20\x20<h1>Error\x20response</h1>\n\x20\x2
+SF:0\x20\x20\x20\x20\x20\x20<p>Error\x20code:\x20501</p>\n\x20\x20\x20\x20
+SF:\x20\x20\x20\x20<p>Message:\x20Unsupported\x20method\x20\('OPTIONS'\)\.
+SF:</p>\n\x20\x20\x20\x20\x20\x20\x20\x20<p>Error\x20code\x20explanation:\
+SF:x20501\x20-\x20Server\x20does\x20not\x20support\x20this\x20operation\.<
+SF:/p>\n\x20\x20\x20\x20</body>\n</html>\n")%r(RTSPRequest,2A5,"HTTP/1\.1\
+SF:x20400\x20Bad\x20request\x20version\x20\('RTSP/1\.0'\)\r\nServer:\x20ng
+SF:inx/1\.24\.0\x20\r\nDate:\x20Mon,\x2021\x20Dec\x202026\x2002:42:17\x20G
+SF:MT\r\nConnection:\x20close\r\nContent-Type:\x20text/html;charset=utf-8\
+SF:r\nContent-Length:\x20489\r\n\r\n<!DOCTYPE\x20HTML>\n<html\x20lang=\"en
+SF:\">\n\x20\x20\x20\x20<head>\n\x20\x20\x20\x20\x20\x20\x20\x20<meta\x20c
+SF:harset=\"utf-8\">\n\x20\x20\x20\x20\x20\x20\x20\x20<style\x20type=\"tex
+SF:t/css\">\n\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20:root\x20{\n\
+SF:x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20color-sc
+SF:heme:\x20light\x20dark;\n\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x
+SF:20}\n\x20\x20\x20\x20\x20\x20\x20\x20</style>\n\x20\x20\x20\x20\x20\x20
+SF:\x20\x20<title>Error\x20response</title>\n\x20\x20\x20\x20</head>\n\x20
+SF:\x20\x20\x20<body>\n\x20\x20\x20\x20\x20\x20\x20\x20<h1>Error\x20respon
+SF:se</h1>\n\x20\x20\x20\x20\x20\x20\x20\x20<p>Error\x20code:\x20400</p>\n
+SF:\x20\x20\x20\x20\x20\x20\x20\x20<p>Message:\x20Bad\x20request\x20versio
+SF:n\x20\('RTSP/1\.0'\)\.</p>\n\x20\x20\x20\x20\x20\x20\x20\x20<p>Error\x2
+SF:0code\x20explanation:\x20400\x20-\x20Bad\x20request\x20syntax\x20or\x20
+SF:unsupported\x20method\.</p>\n\x20\x20\x20\x20</body>\n</html>\n");
+==============NEXT SERVICE FINGERPRINT (SUBMIT INDIVIDUALLY)==============
+SF-Port8888-TCP:V=7.991%I=9%D=12/20%Time=6B289209%P=x86_64-pc-linux-gnu%r(
+SF:GetRequest,18C,"HTTP/1\.1\x20200\x20OK\r\nServer:\x20nginx/1\.24\.0\x20
+SF:\r\nDate:\x20Mon,\x2021\x20Dec\x202026\x2002:42:17\x20GMT\r\nX-AI-Backe
+SF:nd:\x20NovaAssist/2\.4\.1\r\nX-RAG-Provider:\x20chromadb\r\nContent-Typ
+SF:e:\x20text/html\r\nContent-Length:\x20213\r\n\r\n<!DOCTYPE\x20html>\n<h
+SF:tml><head><title>NovaTech\x20AI\x20Assistant\x20Portal</title></head>\n
+SF:<body><h1>NovaTech\x20AI\x20Assistant</h1>\n<p>Ask\x20Nova,\x20your\x20
+SF:AI\x20support\x20copilot\.</p>\n<script\x20src=\"/chat-widget\.js\"></s
+SF:cript>\n</body></html>\n")%r(HTTPOptions,29F,"HTTP/1\.1\x20501\x20Unsup
+SF:ported\x20method\x20\('OPTIONS'\)\r\nServer:\x20nginx/1\.24\.0\x20\r\nD
+SF:ate:\x20Mon,\x2021\x20Dec\x202026\x2002:42:17\x20GMT\r\nConnection:\x20
+SF:close\r\nContent-Type:\x20text/html;charset=utf-8\r\nContent-Length:\x2
+SF:0485\r\n\r\n<!DOCTYPE\x20HTML>\n<html\x20lang=\"en\">\n\x20\x20\x20\x20
+SF:<head>\n\x20\x20\x20\x20\x20\x20\x20\x20<meta\x20charset=\"utf-8\">\n\x
+SF:20\x20\x20\x20\x20\x20\x20\x20<style\x20type=\"text/css\">\n\x20\x20\x2
+SF:0\x20\x20\x20\x20\x20\x20\x20\x20\x20:root\x20{\n\x20\x20\x20\x20\x20\x
+SF:20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20color-scheme:\x20light\x20dar
+SF:k;\n\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20}\n\x20\x20\x20\x20
+SF:\x20\x20\x20\x20</style>\n\x20\x20\x20\x20\x20\x20\x20\x20<title>Error\
+SF:x20response</title>\n\x20\x20\x20\x20</head>\n\x20\x20\x20\x20<body>\n\
+SF:x20\x20\x20\x20\x20\x20\x20\x20<h1>Error\x20response</h1>\n\x20\x20\x20
+SF:\x20\x20\x20\x20\x20<p>Error\x20code:\x20501</p>\n\x20\x20\x20\x20\x20\
+SF:x20\x20\x20<p>Message:\x20Unsupported\x20method\x20\('OPTIONS'\)\.</p>\
+SF:n\x20\x20\x20\x20\x20\x20\x20\x20<p>Error\x20code\x20explanation:\x2050
+SF:1\x20-\x20Server\x20does\x20not\x20support\x20this\x20operation\.</p>\n
+SF:\x20\x20\x20\x20</body>\n</html>\n")%r(FourOhFourRequest,E7,"HTTP/1\.1\
+SF:x20404\x20Not\x20Found\r\nServer:\x20nginx/1\.24\.0\x20\r\nDate:\x20Mon
+SF:,\x2021\x20Dec\x202026\x2002:42:17\x20GMT\r\nX-AI-Backend:\x20NovaAssis
+SF:t/2\.4\.1\r\nX-RAG-Provider:\x20chromadb\r\nContent-Type:\x20applicatio
+SF:n/json\r\nContent-Length:\x2035\r\n\r\n{\"error\":\x20{\"message\":\x20
+SF:\"Not\x20found\"}}");
+Warning: OSScan results may be unreliable because we could not find at least 1 open and 1 closed port
+OS fingerprint not ideal because: Missing a closed TCP port so results incomplete
+Aggressive OS guesses: Linux 5.0 - 6.2 (97%), Linux 3.7 - 4.19 (93%), Linux 6.8 (93%), Linux 2.6.32 (93%), Linux 3.8 - 3.9 (93%), Linux 5.10 - 5.11 (92%), Linux 5.7 (92%), Linux 5.8 (92%), Linux 4.1 (92%), Linux 5.15 (92%)
+No exact OS matches for host (test conditions non-ideal).
+TCP/IP fingerprint:
+SCAN(V=7.991%E=4%D=12/20%OT=2222%CT=%CU=39836%PV=Y%DS=0%DC=L%G=N%TM=6B289326%P=x86_64-pc-linux-gnu)
+SEQ(SP=105%GCD=1%ISR=109%TI=Z%CI=Z%II=I%TS=22)
+SEQ(SP=FA%GCD=1%ISR=103%TI=Z%CI=Z%TS=21)
+OPS(O1=MFFD7ST11NWA%O2=MFFD7ST11NWA%O3=MFFD7NNT11NWA%O4=MFFD7ST11NWA%O5=MFFD7ST11NWA%O6=MFFD7ST11)
+WIN(W1=FFCB%W2=FFCB%W3=FFCB%W4=FFCB%W5=FFCB%W6=FFCB)
+ECN(R=Y%DF=Y%T=40%W=FFD7%O=MFFD7NNSNWA%CC=Y%Q=)
+T1(R=Y%DF=Y%T=40%S=O%A=S+%F=AS%RD=0%Q=)
+T2(R=N)
+T3(R=N)
+T4(R=Y%DF=Y%T=40%W=0%S=A%A=Z%F=R%O=%RD=0%Q=)
+T5(R=Y%DF=Y%T=40%W=0%S=Z%A=S+%F=AR%O=%RD=0%Q=)
+T6(R=Y%DF=Y%T=40%W=0%S=A%A=Z%F=R%O=%RD=0%Q=)
+T7(R=Y%DF=Y%T=40%W=0%S=Z%A=S+%F=AR%O=%RD=0%Q=)
+U1(R=Y%DF=N%T=40%IPL=164%UN=0%RIPL=G%RID=G%RIPCK=G%RUCK=G%RUD=G)
+IE(R=N)
+IE(R=Y%DFI=N%T=40%CD=S)
+
+Uptime guess: 0.000 days (since Sun Dec 20 21:46:58 2026)
+Network Distance: 0 hops
+TCP Sequence Prediction: Difficulty=250 (Good luck!)
+IP ID Sequence Generation: All zeros
+Service Info: OS: Linux; CPE: cpe:/o:linux:linux_kernel
+
+Read data files from: /usr/share/nmap
+OS and Service detection performed. Please report any incorrect results at https://nmap.org/submit/ .
+# Nmap done at Sun Dec 20 21:47:02 2026 -- 1 IP address (1 host up) scanned in 291.39 seconds

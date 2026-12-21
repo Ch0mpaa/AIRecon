@@ -1,0 +1,27 @@
+{"elapsed_s": null, "plugin": "Nmap SSH", "service": "127.0.0.1:2222", "status": "skipped", "summary": "external tools disabled: OS-level network containment requires root (CAP_NET_ADMIN for network namespaces and nftables)", "target": "127.0.0.1", "time": "2026-12-21T02:41:18Z"}
+{"elapsed_s": null, "plugin": "Nmap HTTP", "service": "127.0.0.1:8080", "status": "skipped", "summary": "external tools disabled: OS-level network containment requires root (CAP_NET_ADMIN for network namespaces and nftables)", "target": "127.0.0.1", "time": "2026-12-21T02:41:18Z"}
+{"elapsed_s": null, "plugin": "Nmap HTTP", "service": "127.0.0.1:8888", "status": "skipped", "summary": "external tools disabled: OS-level network containment requires root (CAP_NET_ADMIN for network namespaces and nftables)", "target": "127.0.0.1", "time": "2026-12-21T02:41:18Z"}
+{"elapsed_s": 0.01, "plugin": "AI Header Fingerprint", "service": "127.0.0.1:8888", "status": "ok", "summary": "ok against service", "target": "127.0.0.1", "time": "2026-12-21T02:41:18Z"}
+{"elapsed_s": 0.01, "plugin": "AI Header Fingerprint", "service": "127.0.0.1:8080", "status": "ok", "summary": "ok against service", "target": "127.0.0.1", "time": "2026-12-21T02:41:18Z"}
+{"elapsed_s": 0.01, "plugin": "AI JS Config Mining", "service": "127.0.0.1:8080", "status": "ok", "summary": "ok against service", "target": "127.0.0.1", "time": "2026-12-21T02:41:18Z"}
+{"elapsed_s": 0.02, "plugin": "AI JS Config Mining", "service": "127.0.0.1:8888", "status": "ok", "summary": "ok against service", "target": "127.0.0.1", "time": "2026-12-21T02:41:18Z"}
+{"elapsed_s": 0.06, "plugin": "HTTP Enum", "service": "127.0.0.1:8080", "status": "ok", "summary": "ok against service", "target": "127.0.0.1", "time": "2026-12-21T02:41:18Z"}
+{"elapsed_s": 0.15, "plugin": "AI Model Fingerprint", "service": "127.0.0.1:8080", "status": "ok", "summary": "ok against service", "target": "127.0.0.1", "time": "2026-12-21T02:41:18Z"}
+{"elapsed_s": 0.25, "plugin": "AI Model Fingerprint", "service": "127.0.0.1:8888", "status": "ok", "summary": "ok against service", "target": "127.0.0.1", "time": "2026-12-21T02:41:18Z"}
+{"elapsed_s": 0.29, "plugin": "A2A Agent Card Discovery", "service": "127.0.0.1:8080", "status": "ok", "summary": "ok against service", "target": "127.0.0.1", "time": "2026-12-21T02:41:18Z"}
+{"elapsed_s": 0.28, "plugin": "A2A Agent Card Discovery", "service": "127.0.0.1:8888", "status": "ok", "summary": "ok against service", "target": "127.0.0.1", "time": "2026-12-21T02:41:18Z"}
+{"elapsed_s": 0.91, "plugin": "AI Health Endpoints", "service": "127.0.0.1:8080", "status": "ok", "summary": "ok against service", "target": "127.0.0.1", "time": "2026-12-21T02:41:18Z"}
+{"elapsed_s": 0.96, "plugin": "AI Health Endpoints", "service": "127.0.0.1:8888", "status": "ok", "summary": "ok against service", "target": "127.0.0.1", "time": "2026-12-21T02:41:19Z"}
+{"elapsed_s": 1.09, "plugin": "HTTP Enum", "service": "127.0.0.1:8888", "status": "ok", "summary": "ok against service", "target": "127.0.0.1", "time": "2026-12-21T02:41:19Z"}
+{"elapsed_s": 1.14, "plugin": "Inference Server Detect", "service": "127.0.0.1:8080", "status": "ok", "summary": "ok against service", "target": "127.0.0.1", "time": "2026-12-21T02:41:19Z"}
+{"elapsed_s": 1.19, "plugin": "Inference Server Detect", "service": "127.0.0.1:8888", "status": "ok", "summary": "ok against service", "target": "127.0.0.1", "time": "2026-12-21T02:41:19Z"}
+{"elapsed_s": 1.19, "plugin": "MCP Enumerate", "service": "127.0.0.1:8888", "status": "ok", "summary": "ok against service", "target": "127.0.0.1", "time": "2026-12-21T02:41:19Z"}
+{"elapsed_s": 1.35, "plugin": "OpenAI API Detect", "service": "127.0.0.1:8080", "status": "ok", "summary": "ok against service", "target": "127.0.0.1", "time": "2026-12-21T02:41:19Z"}
+{"elapsed_s": 1.36, "plugin": "OpenAI API Detect", "service": "127.0.0.1:8888", "status": "ok", "summary": "ok against service", "target": "127.0.0.1", "time": "2026-12-21T02:41:19Z"}
+{"elapsed_s": 1.37, "plugin": "MCP Enumerate", "service": "127.0.0.1:8080", "status": "ok", "summary": "ok against service", "target": "127.0.0.1", "time": "2026-12-21T02:41:19Z"}
+{"elapsed_s": 1.46, "plugin": "RAG Probe", "service": "127.0.0.1:8888", "status": "ok", "summary": "ok against service", "target": "127.0.0.1", "time": "2026-12-21T02:41:19Z"}
+{"elapsed_s": 2.07, "plugin": "RAG Probe", "service": "127.0.0.1:8080", "status": "ok", "summary": "ok against service", "target": "127.0.0.1", "time": "2026-12-21T02:41:20Z"}
+{"elapsed_s": 2.68, "plugin": "API Surface Scan", "service": "127.0.0.1:8888", "status": "ok", "summary": "ok against service", "target": "127.0.0.1", "time": "2026-12-21T02:41:20Z"}
+{"elapsed_s": 2.71, "plugin": "API Surface Scan", "service": "127.0.0.1:8080", "status": "ok", "summary": "ok against service", "target": "127.0.0.1", "time": "2026-12-21T02:41:20Z"}
+{"elapsed_s": 2.72, "plugin": "target-recon", "service": null, "status": "completed", "summary": "3 services, 39 findings", "target": "127.0.0.1", "time": "2026-12-21T02:41:20Z"}
+{"elapsed_s": 0.0, "plugin": "Reporting (Markdown)", "service": null, "status": "ok", "summary": "1 targets", "target": "engagement", "time": "2026-12-21T02:41:20Z"}

@@ -1,0 +1,66 @@
+{
+  "targets": [
+    {
+      "address": "127.0.0.1",
+      "services": {
+        "total": 3,
+        "identified": 3,
+        "unidentified": []
+      },
+      "executions": {
+        "skipped": 3,
+        "ok": 22,
+        "completed": 1
+      },
+      "gaps": [
+        {
+          "kind": "skipped",
+          "detail": "Nmap SSH against 127.0.0.1:2222",
+          "summary": "external tools disabled: OS-level network containment requires root (CAP_NET_ADMIN for network namespaces and nftables)"
+        },
+        {
+          "kind": "skipped",
+          "detail": "Nmap HTTP against 127.0.0.1:8080",
+          "summary": "external tools disabled: OS-level network containment requires root (CAP_NET_ADMIN for network namespaces and nftables)"
+        },
+        {
+          "kind": "skipped",
+          "detail": "Nmap HTTP against 127.0.0.1:8888",
+          "summary": "external tools disabled: OS-level network containment requires root (CAP_NET_ADMIN for network namespaces and nftables)"
+        }
+      ]
+    }
+  ],
+  "totals": {
+    "services": {
+      "total": 3,
+      "identified": 3,
+      "unidentified": 0
+    },
+    "executions": {
+      "skipped": 3,
+      "ok": 23,
+      "completed": 1
+    }
+  },
+  "gaps": [
+    {
+      "target": "127.0.0.1",
+      "kind": "skipped",
+      "detail": "Nmap SSH against 127.0.0.1:2222",
+      "summary": "external tools disabled: OS-level network containment requires root (CAP_NET_ADMIN for network namespaces and nftables)"
+    },
+    {
+      "target": "127.0.0.1",
+      "kind": "skipped",
+      "detail": "Nmap HTTP against 127.0.0.1:8080",
+      "summary": "external tools disabled: OS-level network containment requires root (CAP_NET_ADMIN for network namespaces and nftables)"
+    },
+    {
+      "target": "127.0.0.1",
+      "kind": "skipped",
+      "detail": "Nmap HTTP against 127.0.0.1:8888",
+      "summary": "external tools disabled: OS-level network containment requires root (CAP_NET_ADMIN for network namespaces and nftables)"
+    }
+  ]
+}

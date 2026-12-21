@@ -1,0 +1,14 @@
+# Nmap 7.991 scan initiated Sun Dec 20 21:47:02 2026 as: /usr/lib/nmap/nmap --privileged -vv --reason -Pn -T4 -sV -p 2222 --script=banner,ssh2-enum-algos,ssh-hostkey,ssh-auth-methods -oN /tmp/ar_out/scans/tcp2222/tcp_2222_ssh_nmap.txt -oX /tmp/ar_out/scans/tcp2222/xml/tcp_2222_ssh_nmap.xml 127.0.0.1
+Nmap scan report for localhost (127.0.0.1)
+Host is up, received user-set (0.000049s latency).
+Scanned at 2026-12-20 21:47:02 EST for 0s
+
+PORT     STATE SERVICE REASON         VERSION
+2222/tcp open  ssh     syn-ack ttl 64 OpenSSH 9.6p1 Debian benchmark (protocol 2.0)
+|_ssh-auth-methods: ERROR: Script execution failed (use -d to debug)
+|_banner: SSH-2.0-OpenSSH_9.6p1 Debian-benchmark
+Service Info: OS: Linux; CPE: cpe:/o:linux:linux_kernel
+
+Read data files from: /usr/share/nmap
+Service detection performed. Please report any incorrect results at https://nmap.org/submit/ .
+# Nmap done at Sun Dec 20 21:47:02 2026 -- 1 IP address (1 host up) scanned in 0.27 seconds

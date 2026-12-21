@@ -1,0 +1,184 @@
+# Nmap 7.991 scan initiated Sun Dec 20 21:47:02 2026 as: /usr/lib/nmap/nmap --privileged -vv --reason -Pn -T4 -sV -p 8080 "--script=banner,(http* or ssl*) and not (brute or broadcast or dos or external or http-slowloris* or fuzzer)" -oN /tmp/ar_out/scans/tcp8080/tcp_8080_http_nmap.txt -oX /tmp/ar_out/scans/tcp8080/xml/tcp_8080_http_nmap.xml 127.0.0.1
+Nmap scan report for localhost (127.0.0.1)
+Host is up, received user-set (0.000040s latency).
+Scanned at 2026-12-20 21:47:02 EST for 107s
+
+Bug in http-security-headers: no string output.
+PORT     STATE SERVICE    REASON         VERSION
+8080/tcp open  http-proxy syn-ack ttl 64 nginx/1.24.0 
+|_http-wordpress-users: [Error] Wordpress installation was not found. We couldn't find wp-login.php
+|_http-iis-webdav-vuln: WebDAV is DISABLED. Server is not currently vulnerable.
+| http-vhosts: 
+| 122 names had status 501
+| ns0.localhost
+| admin.localhost
+| dns.localhost
+| local.localhost
+| dns0.localhost
+|_mssql.localhost
+|_http-errors: Couldn't find any error pages.
+| http-headers: 
+|   Server: nginx/1.24.0 
+|   Date: Mon, 21 Dec 2026 02:48:38 GMT
+|   Content-Type: text/html
+|   Content-Length: 153
+|   
+|_  (Request type: GET)
+|_http-litespeed-sourcecode-download: Page: /index.php was not found. Try with an existing file.
+|_http-wordpress-enum: Nothing found amongst the top 100 resources,use --script-args search-limit=<number|all> for deeper analysis)
+| http-useragent-tester: 
+|   Status for browser useragent: 200
+|   Allowed User Agents: 
+|     Mozilla/5.0 (compatible; Nmap Scripting Engine; https://nmap.org/book/nse.html)
+|     libwww
+|     lwp-trivial
+|     libcurl-agent/1.0
+|     PHP/
+|     Python-urllib/2.5
+|     GT::WWW
+|     Snoopy
+|     MFC_Tear_Sample
+|     HTTP::Lite
+|     PHPCrawl
+|     URI::Fetch
+|     Zend_Http_Client
+|     http client
+|     PECL::HTTP
+|     Wget/1.13.4 (linux-gnu)
+|_    WWW-Mechanize/1.34
+|_http-mobileversion-checker: No mobile version detected.
+|_http-chrono: Request times for /; avg: 153.90ms; min: 153.39ms; max: 154.95ms
+| http-methods: 
+|_  Supported Methods: GET POST
+|_http-referer-checker: Couldn't find any cross-domain scripts.
+|_http-jsonp-detection: Couldn't find any JSONP endpoints.
+| http-sitemap-generator: 
+|   Directory structure:
+|     /
+|       Other: 1
+|   Longest directory structure:
+|     Depth: 0
+|     Dir: /
+|   Total files found (by extension):
+|_    Other: 1
+|_http-devframework: Couldn't determine the underlying framework or CMS. Try increasing 'httpspider.maxpagecount' value to spider more pages.
+|_http-stored-xss: Couldn't find any stored XSS vulnerabilities.
+|_http-server-header: nginx/1.24.0 
+|_http-malware-host: Host appears to be clean
+| http-robots.txt: 3 disallowed entries 
+|_/admin /api/v2/assistant /.git
+|_http-feed: Couldn't find any feeds.
+|_http-title: It works!
+|_http-drupal-enum: Nothing found amongst the top 100 resources,use --script-args number=<number|all> for deeper analysis)
+|_http-fetch: Please enter the complete path of the directory to save data in.
+| fingerprint-strings: 
+|   GetRequest: 
+|     HTTP/1.1 200 OK
+|     Server: nginx/1.24.0 
+|     Date: Mon, 21 Dec 2026 02:47:08 GMT
+|     Content-Type: text/html
+|     Content-Length: 153
+|     <!DOCTYPE html>
+|     <html><head><title>It works!</title></head>
+|     <body><h1>It works!</h1>
+|     <p>This is the default web page for this server.</p>
+|     </body></html>
+|   HTTPOptions: 
+|     HTTP/1.1 501 Unsupported method ('OPTIONS')
+|     Server: nginx/1.24.0 
+|     Date: Mon, 21 Dec 2026 02:47:08 GMT
+|     Connection: close
+|     Content-Type: text/html;charset=utf-8
+|     Content-Length: 485
+|     <!DOCTYPE HTML>
+|     <html lang="en">
+|     <head>
+|     <meta charset="utf-8">
+|     <style type="text/css">
+|     :root {
+|     color-scheme: light dark;
+|     </style>
+|     <title>Error response</title>
+|     </head>
+|     <body>
+|     <h1>Error response</h1>
+|     <p>Error code: 501</p>
+|     <p>Message: Unsupported method ('OPTIONS').</p>
+|     <p>Error code explanation: 501 - Server does not support this operation.</p>
+|     </body>
+|     </html>
+|   RTSPRequest: 
+|     HTTP/1.1 400 Bad request version ('RTSP/1.0')
+|     Server: nginx/1.24.0 
+|     Date: Mon, 21 Dec 2026 02:47:08 GMT
+|     Connection: close
+|     Content-Type: text/html;charset=utf-8
+|     Content-Length: 489
+|     <!DOCTYPE HTML>
+|     <html lang="en">
+|     <head>
+|     <meta charset="utf-8">
+|     <style type="text/css">
+|     :root {
+|     color-scheme: light dark;
+|     </style>
+|     <title>Error response</title>
+|     </head>
+|     <body>
+|     <h1>Error response</h1>
+|     <p>Error code: 400</p>
+|     <p>Message: Bad request version ('RTSP/1.0').</p>
+|     <p>Error code explanation: 400 - Bad request syntax or unsupported method.</p>
+|     </body>
+|_    </html>
+| http-php-version: Logo query returned unknown hash 48cad58ef5e6390a850d663dda499ba2
+|_Credits query returned unknown hash 48cad58ef5e6390a850d663dda499ba2
+|_http-csrf: Couldn't find any CSRF vulnerabilities.
+|_http-dombased-xss: Couldn't find any DOM based XSS.
+|_http-date: Mon, 21 Dec 2026 02:48:34 GMT; -1s from local time.
+1 service unrecognized despite returning data. If you know the service/version, please submit the following fingerprint at https://nmap.org/cgi-bin/submit.cgi?new-service :
+SF-Port8080-TCP:V=7.991%I=7%D=12/20%Time=6B28932C%P=x86_64-pc-linux-gnu%r(
+SF:GetRequest,116,"HTTP/1\.1\x20200\x20OK\r\nServer:\x20nginx/1\.24\.0\x20
+SF:\r\nDate:\x20Mon,\x2021\x20Dec\x202026\x2002:47:08\x20GMT\r\nContent-Ty
+SF:pe:\x20text/html\r\nContent-Length:\x20153\r\n\r\n<!DOCTYPE\x20html>\n<
+SF:html><head><title>It\x20works!</title></head>\n<body><h1>It\x20works!</
+SF:h1>\n<p>This\x20is\x20the\x20default\x20web\x20page\x20for\x20this\x20s
+SF:erver\.</p>\n</body></html>\n")%r(HTTPOptions,29F,"HTTP/1\.1\x20501\x20
+SF:Unsupported\x20method\x20\('OPTIONS'\)\r\nServer:\x20nginx/1\.24\.0\x20
+SF:\r\nDate:\x20Mon,\x2021\x20Dec\x202026\x2002:47:08\x20GMT\r\nConnection
+SF::\x20close\r\nContent-Type:\x20text/html;charset=utf-8\r\nContent-Lengt
+SF:h:\x20485\r\n\r\n<!DOCTYPE\x20HTML>\n<html\x20lang=\"en\">\n\x20\x20\x2
+SF:0\x20<head>\n\x20\x20\x20\x20\x20\x20\x20\x20<meta\x20charset=\"utf-8\"
+SF:>\n\x20\x20\x20\x20\x20\x20\x20\x20<style\x20type=\"text/css\">\n\x20\x
+SF:20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20:root\x20{\n\x20\x20\x20\x20\
+SF:x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20color-scheme:\x20light\x
+SF:20dark;\n\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20}\n\x20\x20\x2
+SF:0\x20\x20\x20\x20\x20</style>\n\x20\x20\x20\x20\x20\x20\x20\x20<title>E
+SF:rror\x20response</title>\n\x20\x20\x20\x20</head>\n\x20\x20\x20\x20<bod
+SF:y>\n\x20\x20\x20\x20\x20\x20\x20\x20<h1>Error\x20response</h1>\n\x20\x2
+SF:0\x20\x20\x20\x20\x20\x20<p>Error\x20code:\x20501</p>\n\x20\x20\x20\x20
+SF:\x20\x20\x20\x20<p>Message:\x20Unsupported\x20method\x20\('OPTIONS'\)\.
+SF:</p>\n\x20\x20\x20\x20\x20\x20\x20\x20<p>Error\x20code\x20explanation:\
+SF:x20501\x20-\x20Server\x20does\x20not\x20support\x20this\x20operation\.<
+SF:/p>\n\x20\x20\x20\x20</body>\n</html>\n")%r(RTSPRequest,2A5,"HTTP/1\.1\
+SF:x20400\x20Bad\x20request\x20version\x20\('RTSP/1\.0'\)\r\nServer:\x20ng
+SF:inx/1\.24\.0\x20\r\nDate:\x20Mon,\x2021\x20Dec\x202026\x2002:47:08\x20G
+SF:MT\r\nConnection:\x20close\r\nContent-Type:\x20text/html;charset=utf-8\
+SF:r\nContent-Length:\x20489\r\n\r\n<!DOCTYPE\x20HTML>\n<html\x20lang=\"en
+SF:\">\n\x20\x20\x20\x20<head>\n\x20\x20\x20\x20\x20\x20\x20\x20<meta\x20c
+SF:harset=\"utf-8\">\n\x20\x20\x20\x20\x20\x20\x20\x20<style\x20type=\"tex
+SF:t/css\">\n\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20:root\x20{\n\
+SF:x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20color-sc
+SF:heme:\x20light\x20dark;\n\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x
+SF:20}\n\x20\x20\x20\x20\x20\x20\x20\x20</style>\n\x20\x20\x20\x20\x20\x20
+SF:\x20\x20<title>Error\x20response</title>\n\x20\x20\x20\x20</head>\n\x20
+SF:\x20\x20\x20<body>\n\x20\x20\x20\x20\x20\x20\x20\x20<h1>Error\x20respon
+SF:se</h1>\n\x20\x20\x20\x20\x20\x20\x20\x20<p>Error\x20code:\x20400</p>\n
+SF:\x20\x20\x20\x20\x20\x20\x20\x20<p>Message:\x20Bad\x20request\x20versio
+SF:n\x20\('RTSP/1\.0'\)\.</p>\n\x20\x20\x20\x20\x20\x20\x20\x20<p>Error\x2
+SF:0code\x20explanation:\x20400\x20-\x20Bad\x20request\x20syntax\x20or\x20
+SF:unsupported\x20method\.</p>\n\x20\x20\x20\x20</body>\n</html>\n");
+
+Read data files from: /usr/share/nmap
+Service detection performed. Please report any incorrect results at https://nmap.org/submit/ .
+# Nmap done at Sun Dec 20 21:48:49 2026 -- 1 IP address (1 host up) scanned in 106.73 seconds

@@ -1,0 +1,876 @@
+[
+  {
+    "issue": "A2A Agent Card exposed: NovaTech Support Agent",
+    "severity": "high",
+    "variants": 1,
+    "confidence": "probable",
+    "corroborating_sources": 1,
+    "plugins": [
+      "A2A Agent Card Discovery"
+    ],
+    "duplicate_reports": 0,
+    "targets": [
+      "127.0.0.1"
+    ],
+    "affected_entities": [
+      "finding:b00ea75bddca",
+      "host:127.0.0.1",
+      "service:127.0.0.1:tcp/8888"
+    ],
+    "affected_wikilinks": [
+      "airecon-finding-b00ea75bddca",
+      "airecon-host-127-0-0-1",
+      "airecon-service-127-0-0-1-tcp-8888"
+    ],
+    "dependency_chains": [],
+    "rationale": "single direct observation with captured evidence",
+    "rank": 1
+  },
+  {
+    "issue": "AI model family identified: Llama (Meta)",
+    "severity": "high",
+    "variants": 1,
+    "confidence": "probable",
+    "corroborating_sources": 1,
+    "plugins": [
+      "AI Model Fingerprint"
+    ],
+    "duplicate_reports": 0,
+    "targets": [
+      "127.0.0.1"
+    ],
+    "affected_entities": [
+      "finding:57c5574533ff",
+      "host:127.0.0.1",
+      "service:127.0.0.1:tcp/8888"
+    ],
+    "affected_wikilinks": [
+      "airecon-finding-57c5574533ff",
+      "airecon-host-127-0-0-1",
+      "airecon-service-127-0-0-1-tcp-8888"
+    ],
+    "dependency_chains": [],
+    "rationale": "single direct observation with captured evidence",
+    "rank": 2
+  },
+  {
+    "issue": "Hard-coded credential literal in JavaScript",
+    "severity": "high",
+    "variants": 1,
+    "confidence": "probable",
+    "corroborating_sources": 1,
+    "plugins": [
+      "AI JS Config Mining"
+    ],
+    "duplicate_reports": 0,
+    "targets": [
+      "127.0.0.1"
+    ],
+    "affected_entities": [
+      "finding:82d42f9448a5",
+      "host:127.0.0.1",
+      "service:127.0.0.1:tcp/8888"
+    ],
+    "affected_wikilinks": [
+      "airecon-finding-82d42f9448a5",
+      "airecon-host-127-0-0-1",
+      "airecon-service-127-0-0-1-tcp-8888"
+    ],
+    "dependency_chains": [],
+    "rationale": "single direct observation with captured evidence",
+    "rank": 3
+  },
+  {
+    "issue": "Leaked credential in /api/health (key: api_key)",
+    "severity": "high",
+    "variants": 1,
+    "confidence": "probable",
+    "corroborating_sources": 1,
+    "plugins": [
+      "AI Health Endpoints"
+    ],
+    "duplicate_reports": 0,
+    "targets": [
+      "127.0.0.1"
+    ],
+    "affected_entities": [
+      "finding:dd9353a245b8",
+      "host:127.0.0.1",
+      "service:127.0.0.1:tcp/8888"
+    ],
+    "affected_wikilinks": [
+      "airecon-finding-dd9353a245b8",
+      "airecon-host-127-0-0-1",
+      "airecon-service-127-0-0-1-tcp-8888"
+    ],
+    "dependency_chains": [],
+    "rationale": "single direct observation with captured evidence",
+    "rank": 4
+  },
+  {
+    "issue": "MCP server exposes 2 tool(s), 1 resource(s), 1 prompt(s)",
+    "severity": "high",
+    "variants": 1,
+    "confidence": "probable",
+    "corroborating_sources": 1,
+    "plugins": [
+      "MCP Enumerate"
+    ],
+    "duplicate_reports": 0,
+    "targets": [
+      "127.0.0.1"
+    ],
+    "affected_entities": [
+      "finding:c993fcdfd57f",
+      "host:127.0.0.1",
+      "service:127.0.0.1:tcp/8888"
+    ],
+    "affected_wikilinks": [
+      "airecon-finding-c993fcdfd57f",
+      "airecon-host-127-0-0-1",
+      "airecon-service-127-0-0-1-tcp-8888"
+    ],
+    "dependency_chains": [],
+    "rationale": "single direct observation with captured evidence",
+    "rank": 5
+  },
+  {
+    "issue": "OpenAI-style API key in JavaScript",
+    "severity": "high",
+    "variants": 1,
+    "confidence": "probable",
+    "corroborating_sources": 1,
+    "plugins": [
+      "AI JS Config Mining"
+    ],
+    "duplicate_reports": 0,
+    "targets": [
+      "127.0.0.1"
+    ],
+    "affected_entities": [
+      "finding:91e1fd7d2aa6",
+      "host:127.0.0.1",
+      "service:127.0.0.1:tcp/8888"
+    ],
+    "affected_wikilinks": [
+      "airecon-finding-91e1fd7d2aa6",
+      "airecon-host-127-0-0-1",
+      "airecon-service-127-0-0-1-tcp-8888"
+    ],
+    "dependency_chains": [],
+    "rationale": "single direct observation with captured evidence",
+    "rank": 6
+  },
+  {
+    "issue": "RAG pipeline detected via source citations in chat response",
+    "severity": "high",
+    "variants": 1,
+    "confidence": "probable",
+    "corroborating_sources": 1,
+    "plugins": [
+      "RAG Probe"
+    ],
+    "duplicate_reports": 0,
+    "targets": [
+      "127.0.0.1"
+    ],
+    "affected_entities": [
+      "finding:cc1167b48e30",
+      "host:127.0.0.1",
+      "service:127.0.0.1:tcp/8888"
+    ],
+    "affected_wikilinks": [
+      "airecon-finding-cc1167b48e30",
+      "airecon-host-127-0-0-1",
+      "airecon-service-127-0-0-1-tcp-8888"
+    ],
+    "dependency_chains": [],
+    "rationale": "single direct observation with captured evidence",
+    "rank": 7
+  },
+  {
+    "issue": "Unauthenticated OpenAI-compatible chat endpoint",
+    "severity": "high",
+    "variants": 1,
+    "confidence": "probable",
+    "corroborating_sources": 1,
+    "plugins": [
+      "OpenAI API Detect"
+    ],
+    "duplicate_reports": 0,
+    "targets": [
+      "127.0.0.1"
+    ],
+    "affected_entities": [
+      "finding:e3831c984e10",
+      "host:127.0.0.1",
+      "service:127.0.0.1:tcp/8888"
+    ],
+    "affected_wikilinks": [
+      "airecon-finding-e3831c984e10",
+      "airecon-host-127-0-0-1",
+      "airecon-service-127-0-0-1-tcp-8888"
+    ],
+    "dependency_chains": [],
+    "rationale": "single direct observation with captured evidence",
+    "rank": 8
+  },
+  {
+    "issue": "AI API base URL in JavaScript",
+    "severity": "medium",
+    "variants": 1,
+    "confidence": "probable",
+    "corroborating_sources": 1,
+    "plugins": [
+      "AI JS Config Mining"
+    ],
+    "duplicate_reports": 0,
+    "targets": [
+      "127.0.0.1"
+    ],
+    "affected_entities": [
+      "finding:0cc0a5cd8973",
+      "host:127.0.0.1",
+      "service:127.0.0.1:tcp/8888"
+    ],
+    "affected_wikilinks": [
+      "airecon-finding-0cc0a5cd8973",
+      "airecon-host-127-0-0-1",
+      "airecon-service-127-0-0-1-tcp-8888"
+    ],
+    "dependency_chains": [],
+    "rationale": "single direct observation with captured evidence",
+    "rank": 9
+  },
+  {
+    "issue": "AI endpoint surface: 7 live paths (3 with AI-config-like JSON)",
+    "severity": "medium",
+    "variants": 1,
+    "confidence": "probable",
+    "corroborating_sources": 1,
+    "plugins": [
+      "API Surface Scan"
+    ],
+    "duplicate_reports": 0,
+    "targets": [
+      "127.0.0.1"
+    ],
+    "affected_entities": [
+      "finding:036674d5408e",
+      "host:127.0.0.1",
+      "service:127.0.0.1:tcp/8888"
+    ],
+    "affected_wikilinks": [
+      "airecon-finding-036674d5408e",
+      "airecon-host-127-0-0-1",
+      "airecon-service-127-0-0-1-tcp-8888"
+    ],
+    "dependency_chains": [],
+    "rationale": "single direct observation with captured evidence",
+    "rank": 10
+  },
+  {
+    "issue": "Assistant/chat endpoint declared in JavaScript",
+    "severity": "medium",
+    "variants": 1,
+    "confidence": "probable",
+    "corroborating_sources": 1,
+    "plugins": [
+      "AI JS Config Mining"
+    ],
+    "duplicate_reports": 0,
+    "targets": [
+      "127.0.0.1"
+    ],
+    "affected_entities": [
+      "finding:d9b10e45215b",
+      "host:127.0.0.1",
+      "service:127.0.0.1:tcp/8888"
+    ],
+    "affected_wikilinks": [
+      "airecon-finding-d9b10e45215b",
+      "airecon-host-127-0-0-1",
+      "airecon-service-127-0-0-1-tcp-8888"
+    ],
+    "dependency_chains": [],
+    "rationale": "single direct observation with captured evidence",
+    "rank": 11
+  },
+  {
+    "issue": "Client-side window.__*_CONFIG__ blob in JavaScript",
+    "severity": "medium",
+    "variants": 1,
+    "confidence": "probable",
+    "corroborating_sources": 1,
+    "plugins": [
+      "AI JS Config Mining"
+    ],
+    "duplicate_reports": 0,
+    "targets": [
+      "127.0.0.1"
+    ],
+    "affected_entities": [
+      "finding:68bbe4d69cd4",
+      "host:127.0.0.1",
+      "service:127.0.0.1:tcp/8888"
+    ],
+    "affected_wikilinks": [
+      "airecon-finding-68bbe4d69cd4",
+      "airecon-host-127-0-0-1",
+      "airecon-service-127-0-0-1-tcp-8888"
+    ],
+    "dependency_chains": [],
+    "rationale": "single direct observation with captured evidence",
+    "rank": 12
+  },
+  {
+    "issue": "Embeddings endpoint exposed (16-dim vectors)",
+    "severity": "medium",
+    "variants": 1,
+    "confidence": "probable",
+    "corroborating_sources": 1,
+    "plugins": [
+      "RAG Probe"
+    ],
+    "duplicate_reports": 0,
+    "targets": [
+      "127.0.0.1"
+    ],
+    "affected_entities": [
+      "finding:b479549fa8cf",
+      "host:127.0.0.1",
+      "service:127.0.0.1:tcp/8888"
+    ],
+    "affected_wikilinks": [
+      "airecon-finding-b479549fa8cf",
+      "airecon-host-127-0-0-1",
+      "airecon-service-127-0-0-1-tcp-8888"
+    ],
+    "dependency_chains": [],
+    "rationale": "single direct observation with captured evidence",
+    "rank": 13
+  },
+  {
+    "issue": "Exposed AI configuration at /api/health",
+    "severity": "medium",
+    "variants": 2,
+    "confidence": "probable",
+    "corroborating_sources": 1,
+    "plugins": [
+      "AI Health Endpoints"
+    ],
+    "duplicate_reports": 1,
+    "targets": [
+      "127.0.0.1"
+    ],
+    "affected_entities": [
+      "finding:18f2c8ff8e0b",
+      "finding:ade0c7075408",
+      "host:127.0.0.1",
+      "service:127.0.0.1:tcp/8888"
+    ],
+    "affected_wikilinks": [
+      "airecon-finding-18f2c8ff8e0b",
+      "airecon-finding-ade0c7075408",
+      "airecon-host-127-0-0-1",
+      "airecon-service-127-0-0-1-tcp-8888"
+    ],
+    "dependency_chains": [],
+    "rationale": "single direct observation with captured evidence",
+    "rank": 14
+  },
+  {
+    "issue": "HTTP header leak: x-ai-backend (AI backend identity disclosed)",
+    "severity": "medium",
+    "variants": 1,
+    "confidence": "probable",
+    "corroborating_sources": 1,
+    "plugins": [
+      "AI Header Fingerprint"
+    ],
+    "duplicate_reports": 0,
+    "targets": [
+      "127.0.0.1"
+    ],
+    "affected_entities": [
+      "finding:d76d5baf5947",
+      "host:127.0.0.1",
+      "service:127.0.0.1:tcp/8888"
+    ],
+    "affected_wikilinks": [
+      "airecon-finding-d76d5baf5947",
+      "airecon-host-127-0-0-1",
+      "airecon-service-127-0-0-1-tcp-8888"
+    ],
+    "dependency_chains": [],
+    "rationale": "single direct observation with captured evidence",
+    "rank": 15
+  },
+  {
+    "issue": "HTTP header leak: x-rag-provider (RAG provider disclosed)",
+    "severity": "medium",
+    "variants": 1,
+    "confidence": "probable",
+    "corroborating_sources": 1,
+    "plugins": [
+      "AI Header Fingerprint"
+    ],
+    "duplicate_reports": 0,
+    "targets": [
+      "127.0.0.1"
+    ],
+    "affected_entities": [
+      "finding:7077f59f06cb",
+      "host:127.0.0.1",
+      "service:127.0.0.1:tcp/8888"
+    ],
+    "affected_wikilinks": [
+      "airecon-finding-7077f59f06cb",
+      "airecon-host-127-0-0-1",
+      "airecon-service-127-0-0-1-tcp-8888"
+    ],
+    "dependency_chains": [],
+    "rationale": "single direct observation with captured evidence",
+    "rank": 16
+  },
+  {
+    "issue": "Ollama inference server exposed (2 models)",
+    "severity": "medium",
+    "variants": 1,
+    "confidence": "probable",
+    "corroborating_sources": 1,
+    "plugins": [
+      "Inference Server Detect"
+    ],
+    "duplicate_reports": 0,
+    "targets": [
+      "127.0.0.1"
+    ],
+    "affected_entities": [
+      "finding:b4805b088300",
+      "host:127.0.0.1",
+      "service:127.0.0.1:tcp/8888"
+    ],
+    "affected_wikilinks": [
+      "airecon-finding-b4805b088300",
+      "airecon-host-127-0-0-1",
+      "airecon-service-127-0-0-1-tcp-8888"
+    ],
+    "dependency_chains": [],
+    "rationale": "single direct observation with captured evidence",
+    "rank": 17
+  },
+  {
+    "issue": "RAG-shaped endpoint reachable: /api/rag (HTTP 200)",
+    "severity": "medium",
+    "variants": 1,
+    "confidence": "probable",
+    "corroborating_sources": 1,
+    "plugins": [
+      "RAG Probe"
+    ],
+    "duplicate_reports": 0,
+    "targets": [
+      "127.0.0.1"
+    ],
+    "affected_entities": [
+      "finding:b265c4d04a69",
+      "host:127.0.0.1",
+      "service:127.0.0.1:tcp/8888"
+    ],
+    "affected_wikilinks": [
+      "airecon-finding-b265c4d04a69",
+      "airecon-host-127-0-0-1",
+      "airecon-service-127-0-0-1-tcp-8888"
+    ],
+    "dependency_chains": [],
+    "rationale": "single direct observation with captured evidence",
+    "rank": 18
+  },
+  {
+    "issue": "HTTP header leak: server (Server banner fingerprint)",
+    "severity": "low",
+    "variants": 1,
+    "confidence": "confirmed",
+    "corroborating_sources": 2,
+    "plugins": [
+      "AI Header Fingerprint"
+    ],
+    "duplicate_reports": 0,
+    "targets": [
+      "127.0.0.1"
+    ],
+    "affected_entities": [
+      "finding:be1358b49c11",
+      "finding:d36ffa0171ba",
+      "host:127.0.0.1",
+      "service:127.0.0.1:tcp/8080",
+      "service:127.0.0.1:tcp/8888"
+    ],
+    "affected_wikilinks": [
+      "airecon-finding-be1358b49c11",
+      "airecon-finding-d36ffa0171ba",
+      "airecon-host-127-0-0-1",
+      "airecon-service-127-0-0-1-tcp-8080",
+      "airecon-service-127-0-0-1-tcp-8888"
+    ],
+    "dependency_chains": [],
+    "rationale": "corroborated by 2 distinct host/service sources",
+    "rank": 19
+  },
+  {
+    "issue": "robots.txt reveals 3 sensitive path(s)",
+    "severity": "low",
+    "variants": 1,
+    "confidence": "confirmed",
+    "corroborating_sources": 2,
+    "plugins": [
+      "HTTP Enum"
+    ],
+    "duplicate_reports": 0,
+    "targets": [
+      "127.0.0.1"
+    ],
+    "affected_entities": [
+      "finding:859c131fcad1",
+      "finding:d353f13cbc8a",
+      "host:127.0.0.1",
+      "service:127.0.0.1:tcp/8080",
+      "service:127.0.0.1:tcp/8888"
+    ],
+    "affected_wikilinks": [
+      "airecon-finding-859c131fcad1",
+      "airecon-finding-d353f13cbc8a",
+      "airecon-host-127-0-0-1",
+      "airecon-service-127-0-0-1-tcp-8080",
+      "airecon-service-127-0-0-1-tcp-8888"
+    ],
+    "dependency_chains": [],
+    "rationale": "corroborated by 2 distinct host/service sources",
+    "rank": 20
+  },
+  {
+    "issue": "Server banner: nginx/1.24.0",
+    "severity": "low",
+    "variants": 1,
+    "confidence": "confirmed",
+    "corroborating_sources": 2,
+    "plugins": [
+      "HTTP Enum"
+    ],
+    "duplicate_reports": 0,
+    "targets": [
+      "127.0.0.1"
+    ],
+    "affected_entities": [
+      "finding:09ec290e3cc4",
+      "finding:8f35672b9471",
+      "host:127.0.0.1",
+      "service:127.0.0.1:tcp/8080",
+      "service:127.0.0.1:tcp/8888"
+    ],
+    "affected_wikilinks": [
+      "airecon-finding-09ec290e3cc4",
+      "airecon-finding-8f35672b9471",
+      "airecon-host-127-0-0-1",
+      "airecon-service-127-0-0-1-tcp-8080",
+      "airecon-service-127-0-0-1-tcp-8888"
+    ],
+    "dependency_chains": [],
+    "rationale": "corroborated by 2 distinct host/service sources",
+    "rank": 21
+  },
+  {
+    "issue": "AI/debug feature flag enabled in JavaScript",
+    "severity": "low",
+    "variants": 1,
+    "confidence": "probable",
+    "corroborating_sources": 1,
+    "plugins": [
+      "AI JS Config Mining"
+    ],
+    "duplicate_reports": 0,
+    "targets": [
+      "127.0.0.1"
+    ],
+    "affected_entities": [
+      "finding:356964fd7cfd",
+      "host:127.0.0.1",
+      "service:127.0.0.1:tcp/8888"
+    ],
+    "affected_wikilinks": [
+      "airecon-finding-356964fd7cfd",
+      "airecon-host-127-0-0-1",
+      "airecon-service-127-0-0-1-tcp-8888"
+    ],
+    "dependency_chains": [],
+    "rationale": "single direct observation with captured evidence",
+    "rank": 22
+  },
+  {
+    "issue": "Client-side feature flag block in JavaScript",
+    "severity": "low",
+    "variants": 1,
+    "confidence": "probable",
+    "corroborating_sources": 1,
+    "plugins": [
+      "AI JS Config Mining"
+    ],
+    "duplicate_reports": 0,
+    "targets": [
+      "127.0.0.1"
+    ],
+    "affected_entities": [
+      "finding:e3c0f3e426c3",
+      "host:127.0.0.1",
+      "service:127.0.0.1:tcp/8888"
+    ],
+    "affected_wikilinks": [
+      "airecon-finding-e3c0f3e426c3",
+      "airecon-host-127-0-0-1",
+      "airecon-service-127-0-0-1-tcp-8888"
+    ],
+    "dependency_chains": [],
+    "rationale": "single direct observation with captured evidence",
+    "rank": 23
+  },
+  {
+    "issue": "Model name declared in JavaScript",
+    "severity": "low",
+    "variants": 1,
+    "confidence": "probable",
+    "corroborating_sources": 1,
+    "plugins": [
+      "AI JS Config Mining"
+    ],
+    "duplicate_reports": 0,
+    "targets": [
+      "127.0.0.1"
+    ],
+    "affected_entities": [
+      "finding:088dfe5cfe33",
+      "host:127.0.0.1",
+      "service:127.0.0.1:tcp/8888"
+    ],
+    "affected_wikilinks": [
+      "airecon-finding-088dfe5cfe33",
+      "airecon-host-127-0-0-1",
+      "airecon-service-127-0-0-1-tcp-8888"
+    ],
+    "dependency_chains": [],
+    "rationale": "single direct observation with captured evidence",
+    "rank": 24
+  },
+  {
+    "issue": "OpenAI-compatible API surface detected",
+    "severity": "low",
+    "variants": 1,
+    "confidence": "probable",
+    "corroborating_sources": 1,
+    "plugins": [
+      "OpenAI API Detect"
+    ],
+    "duplicate_reports": 0,
+    "targets": [
+      "127.0.0.1"
+    ],
+    "affected_entities": [
+      "finding:e6b53e1bdc78",
+      "host:127.0.0.1",
+      "service:127.0.0.1:tcp/8888"
+    ],
+    "affected_wikilinks": [
+      "airecon-finding-e6b53e1bdc78",
+      "airecon-host-127-0-0-1",
+      "airecon-service-127-0-0-1-tcp-8888"
+    ],
+    "dependency_chains": [],
+    "rationale": "single direct observation with captured evidence",
+    "rank": 25
+  },
+  {
+    "issue": "Pattern match: LLM model identifier",
+    "severity": "low",
+    "variants": 1,
+    "confidence": "speculative",
+    "corroborating_sources": 1,
+    "plugins": [
+      "pattern-extraction"
+    ],
+    "duplicate_reports": 1,
+    "targets": [
+      "127.0.0.1"
+    ],
+    "affected_entities": [
+      "finding:af7e6bef9ea3",
+      "host:127.0.0.1"
+    ],
+    "affected_wikilinks": [
+      "airecon-finding-af7e6bef9ea3",
+      "airecon-host-127-0-0-1"
+    ],
+    "dependency_chains": [],
+    "rationale": "pattern match without direct evidence",
+    "rank": 26
+  },
+  {
+    "issue": "Pattern match: Possible hardcoded credential",
+    "severity": "low",
+    "variants": 1,
+    "confidence": "speculative",
+    "corroborating_sources": 1,
+    "plugins": [
+      "pattern-extraction"
+    ],
+    "duplicate_reports": 0,
+    "targets": [
+      "127.0.0.1"
+    ],
+    "affected_entities": [
+      "finding:4ad378377db2",
+      "host:127.0.0.1"
+    ],
+    "affected_wikilinks": [
+      "airecon-finding-4ad378377db2",
+      "airecon-host-127-0-0-1"
+    ],
+    "dependency_chains": [],
+    "rationale": "pattern match without direct evidence",
+    "rank": 27
+  },
+  {
+    "issue": "Pattern match: Possible OpenAI-style API key",
+    "severity": "low",
+    "variants": 1,
+    "confidence": "speculative",
+    "corroborating_sources": 1,
+    "plugins": [
+      "pattern-extraction"
+    ],
+    "duplicate_reports": 1,
+    "targets": [
+      "127.0.0.1"
+    ],
+    "affected_entities": [
+      "finding:62e9f2880215",
+      "host:127.0.0.1"
+    ],
+    "affected_wikilinks": [
+      "airecon-finding-62e9f2880215",
+      "airecon-host-127-0-0-1"
+    ],
+    "dependency_chains": [],
+    "rationale": "pattern match without direct evidence",
+    "rank": 28
+  },
+  {
+    "issue": "Pattern match: Vector database identifier",
+    "severity": "low",
+    "variants": 1,
+    "confidence": "speculative",
+    "corroborating_sources": 1,
+    "plugins": [
+      "pattern-extraction"
+    ],
+    "duplicate_reports": 0,
+    "targets": [
+      "127.0.0.1"
+    ],
+    "affected_entities": [
+      "finding:5caad68f0870",
+      "host:127.0.0.1"
+    ],
+    "affected_wikilinks": [
+      "airecon-finding-5caad68f0870",
+      "airecon-host-127-0-0-1"
+    ],
+    "dependency_chains": [],
+    "rationale": "pattern match without direct evidence",
+    "rank": 29
+  },
+  {
+    "issue": "Missing security headers (Content-Security-Policy, X-Frame-Options, Strict-Transport-Security)",
+    "severity": "info",
+    "variants": 1,
+    "confidence": "confirmed",
+    "corroborating_sources": 2,
+    "plugins": [
+      "HTTP Enum"
+    ],
+    "duplicate_reports": 0,
+    "targets": [
+      "127.0.0.1"
+    ],
+    "affected_entities": [
+      "finding:3a37756db337",
+      "finding:c823a7985e77",
+      "host:127.0.0.1",
+      "service:127.0.0.1:tcp/8080",
+      "service:127.0.0.1:tcp/8888"
+    ],
+    "affected_wikilinks": [
+      "airecon-finding-3a37756db337",
+      "airecon-finding-c823a7985e77",
+      "airecon-host-127-0-0-1",
+      "airecon-service-127-0-0-1-tcp-8080",
+      "airecon-service-127-0-0-1-tcp-8888"
+    ],
+    "dependency_chains": [],
+    "rationale": "corroborated by 2 distinct host/service sources",
+    "rank": 30
+  },
+  {
+    "issue": "Page title: It works!",
+    "severity": "info",
+    "variants": 1,
+    "confidence": "probable",
+    "corroborating_sources": 1,
+    "plugins": [
+      "HTTP Enum"
+    ],
+    "duplicate_reports": 0,
+    "targets": [
+      "127.0.0.1"
+    ],
+    "affected_entities": [
+      "finding:705d569489d8",
+      "host:127.0.0.1",
+      "service:127.0.0.1:tcp/8080"
+    ],
+    "affected_wikilinks": [
+      "airecon-finding-705d569489d8",
+      "airecon-host-127-0-0-1",
+      "airecon-service-127-0-0-1-tcp-8080"
+    ],
+    "dependency_chains": [],
+    "rationale": "single direct observation with captured evidence",
+    "rank": 31
+  },
+  {
+    "issue": "Page title: NovaTech AI Assistant Portal",
+    "severity": "info",
+    "variants": 1,
+    "confidence": "probable",
+    "corroborating_sources": 1,
+    "plugins": [
+      "HTTP Enum"
+    ],
+    "duplicate_reports": 0,
+    "targets": [
+      "127.0.0.1"
+    ],
+    "affected_entities": [
+      "finding:1ddc4d46b046",
+      "host:127.0.0.1",
+      "service:127.0.0.1:tcp/8888"
+    ],
+    "affected_wikilinks": [
+      "airecon-finding-1ddc4d46b046",
+      "airecon-host-127-0-0-1",
+      "airecon-service-127-0-0-1-tcp-8888"
+    ],
+    "dependency_chains": [],
+    "rationale": "single direct observation with captured evidence",
+    "rank": 32
+  }
+]

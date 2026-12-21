@@ -1,0 +1,43 @@
+Script started on 2026-12-20 21:42:10-05:00 [COMMAND="~/autorecon-venv/bin/autorecon 127.0.0.1 -p 2222,8080,8888 --single-target --ignore-plugin-checks -o /tmp/ar_out" <not executed on terminal>]
+[31m[[1m![22m][39m [1m[[32m[1moracle-scanner[39m][22m[39m The oscanner program could not be found. Make sure it is installed. (On Kali, run: sudo apt install oscanner)
+[31m[[1m![22m][39m [1m[[32m[1moracle-tnscmd[39m][22m[39m The tnscmd10g program could not be found. Make sure it is installed. (On Kali, run: sudo apt install tnscmd10g)
+[34m[[1m*[22m][39m Scanning target [33m[1m127.0.0.1[22m[39m
+[31m[[1m![22m][39m [1m[[33m127.0.0.1[39m/[32m[1mtop-100-udp-ports[39m][22m[39m UDP scan requires AutoRecon be run with root privileges.
+[34m[[1m*[22m][39m [1m[[33m127.0.0.1[39m/[32m[1mall-tcp-ports[39m][22m[39m Discovered open port [35m[1mtcp/8080[22m[39m on [33m[1m127.0.0.1[22m[39m
+[34m[[1m*[22m][39m [1m[[33m127.0.0.1[39m/[32m[1mall-tcp-ports[39m][22m[39m Discovered open port [35m[1mtcp/8888[22m[39m on [33m[1m127.0.0.1[22m[39m
+[34m[[1m*[22m][39m [1m[[33m127.0.0.1[39m/[32m[1mall-tcp-ports[39m][22m[39m Discovered open port [35m[1mtcp/2222[22m[39m on [33m[1m127.0.0.1[22m[39m
+[34m[[1m*[22m][39m [32m[1m21:43:10[22m[39m - There is [33m[1m1[22m[39m scan still running against [33m[1m127.0.0.1[22m[39m
+[34m[[1m*[22m][39m [32m[1m21:44:10[22m[39m - There is [33m[1m1[22m[39m scan still running against [33m[1m127.0.0.1[22m[39m
+[34m[[1m*[22m][39m [32m[1m21:45:11[22m[39m - There is [33m[1m1[22m[39m scan still running against [33m[1m127.0.0.1[22m[39m
+[34m[[1m*[22m][39m [32m[1m21:46:11[22m[39m - There is [33m[1m1[22m[39m scan still running against [33m[1m127.0.0.1[22m[39m
+[34m[[1m*[22m][39m [1m[[33m127.0.0.1[39m/[32m[1mtcp/8080/http-proxy/redirect-host-discovery[39m][22m[39m No redirect detected at http://127.0.0.1:8080/
+[34m[[1m*[22m][39m [1m[[33m127.0.0.1[39m/[32m[1mtcp/8080/http-proxy/vhost-enum[39m][22m[39m The target was not a hostname, nor was a hostname provided as an option. Skipping virtual host enumeration.
+[34m[[1m*[22m][39m [1m[[33m127.0.0.1[39m/[32m[1mtcp/8080/http-proxy/known-security[39m][22m[39m [34m[1m[tcp/8080/http-proxy/known-security][22m[39m There did not appear to be a .well-known/security.txt file in the webroot (/).
+[34m[[1m*[22m][39m [32m[1m21:47:11[22m[39m - There are [33m[1m3[22m[39m scans still running against [33m[1m127.0.0.1[22m[39m
+[34m[[1m*[22m][39m [32m[1m21:48:11[22m[39m - There are [33m[1m3[22m[39m scans still running against [33m[1m127.0.0.1[22m[39m
+[34m[[1m*[22m][39m [32m[1m21:49:11[22m[39m - There are [33m[1m2[22m[39m scans still running against [33m[1m127.0.0.1[22m[39m
+[34m[[1m*[22m][39m [32m[1m21:50:11[22m[39m - There are [33m[1m2[22m[39m scans still running against [33m[1m127.0.0.1[22m[39m
+[34m[[1m*[22m][39m [32m[1m21:51:11[22m[39m - There are [33m[1m2[22m[39m scans still running against [33m[1m127.0.0.1[22m[39m
+[34m[[1m*[22m][39m [32m[1m21:52:11[22m[39m - There are [33m[1m2[22m[39m scans still running against [33m[1m127.0.0.1[22m[39m
+[34m[[1m*[22m][39m [32m[1m21:53:11[22m[39m - There is [33m[1m1[22m[39m scan still running against [33m[1m127.0.0.1[22m[39m
+[34m[[1m*[22m][39m [32m[1m21:54:11[22m[39m - There is [33m[1m1[22m[39m scan still running against [33m[1m127.0.0.1[22m[39m
+[34m[[1m*[22m][39m [32m[1m21:55:11[22m[39m - There is [33m[1m1[22m[39m scan still running against [33m[1m127.0.0.1[22m[39m
+[34m[[1m*[22m][39m [32m[1m21:56:11[22m[39m - There is [33m[1m1[22m[39m scan still running against [33m[1m127.0.0.1[22m[39m
+[34m[[1m*[22m][39m [32m[1m21:57:11[22m[39m - There is [33m[1m1[22m[39m scan still running against [33m[1m127.0.0.1[22m[39m
+[34m[[1m*[22m][39m [32m[1m21:58:11[22m[39m - There is [33m[1m1[22m[39m scan still running against [33m[1m127.0.0.1[22m[39m
+[34m[[1m*[22m][39m [32m[1m21:59:11[22m[39m - There is [33m[1m1[22m[39m scan still running against [33m[1m127.0.0.1[22m[39m
+[34m[[1m*[22m][39m [32m[1m22:00:11[22m[39m - There is [33m[1m1[22m[39m scan still running against [33m[1m127.0.0.1[22m[39m
+[34m[[1m*[22m][39m [32m[1m22:01:11[22m[39m - There is [33m[1m1[22m[39m scan still running against [33m[1m127.0.0.1[22m[39m
+[34m[[1m*[22m][39m [32m[1m22:02:11[22m[39m - There is [33m[1m1[22m[39m scan still running against [33m[1m127.0.0.1[22m[39m
+[34m[[1m*[22m][39m [32m[1m22:03:11[22m[39m - There is [33m[1m1[22m[39m scan still running against [33m[1m127.0.0.1[22m[39m
+[34m[[1m*[22m][39m [32m[1m22:04:11[22m[39m - There is [33m[1m1[22m[39m scan still running against [33m[1m127.0.0.1[22m[39m
+[34m[[1m*[22m][39m [32m[1m22:05:11[22m[39m - There is [33m[1m1[22m[39m scan still running against [33m[1m127.0.0.1[22m[39m
+[34m[[1m*[22m][39m [32m[1m22:06:11[22m[39m - There is [33m[1m1[22m[39m scan still running against [33m[1m127.0.0.1[22m[39m
+[34m[[1m*[22m][39m [32m[1m22:07:11[22m[39m - There is [33m[1m1[22m[39m scan still running against [33m[1m127.0.0.1[22m[39m
+[34m[[1m*[22m][39m [32m[1m22:08:11[22m[39m - There is [33m[1m1[22m[39m scan still running against [33m[1m127.0.0.1[22m[39m
+[34m[[1m*[22m][39m [32m[1m22:09:11[22m[39m - There is [33m[1m1[22m[39m scan still running against [33m[1m127.0.0.1[22m[39m
+[34m[[1m*[22m][39m [32m[1m22:10:11[22m[39m - There is [33m[1m1[22m[39m scan still running against [33m[1m127.0.0.1[22m[39m
+[34m[[1m*[22m][39m [32m[1m22:11:11[22m[39m - There is [33m[1m1[22m[39m scan still running against [33m[1m127.0.0.1[22m[39m
+[34m[[1m*[22m][39m [32m[1m22:12:11[22m[39m - There is [33m[1m1[22m[39m scan still running against [33m[1m127.0.0.1[22m[39m
+
+Script done on 2026-12-20 22:12:17-05:00 [COMMAND_EXIT_CODE="0"]
