@@ -1,0 +1,110 @@
+[
+  {
+    "issue": "API fuzz: Server error (2 case(s) over GET /boom, TRACE /ok)",
+    "severity": "critical",
+    "variants": 1,
+    "confidence": "probable",
+    "corroborating_sources": 1,
+    "plugins": [
+      "API Schema Fuzz (Schemathesis)"
+    ],
+    "duplicate_reports": 0,
+    "targets": [
+      "127.0.0.1"
+    ],
+    "affected_entities": [
+      "finding:acd452e22f20",
+      "host:127.0.0.1",
+      "service:127.0.0.1:tcp/8099"
+    ],
+    "affected_wikilinks": [
+      "airecon-finding-acd452e22f20",
+      "airecon-host-127-0-0-1",
+      "airecon-service-127-0-0-1-tcp-8099"
+    ],
+    "dependency_chains": [],
+    "rationale": "single direct observation with captured evidence",
+    "rank": 1
+  },
+  {
+    "issue": "API fuzz: Undocumented status code (1 case(s) over GET /boom)",
+    "severity": "medium",
+    "variants": 1,
+    "confidence": "probable",
+    "corroborating_sources": 1,
+    "plugins": [
+      "API Schema Fuzz (Schemathesis)"
+    ],
+    "duplicate_reports": 0,
+    "targets": [
+      "127.0.0.1"
+    ],
+    "affected_entities": [
+      "finding:f7258d4fcee5",
+      "host:127.0.0.1",
+      "service:127.0.0.1:tcp/8099"
+    ],
+    "affected_wikilinks": [
+      "airecon-finding-f7258d4fcee5",
+      "airecon-host-127-0-0-1",
+      "airecon-service-127-0-0-1-tcp-8099"
+    ],
+    "dependency_chains": [],
+    "rationale": "single direct observation with captured evidence",
+    "rank": 2
+  },
+  {
+    "issue": "API fuzz: Wrong response to undeclared method (1 case(s) over TRACE /ok)",
+    "severity": "medium",
+    "variants": 1,
+    "confidence": "probable",
+    "corroborating_sources": 1,
+    "plugins": [
+      "API Schema Fuzz (Schemathesis)"
+    ],
+    "duplicate_reports": 0,
+    "targets": [
+      "127.0.0.1"
+    ],
+    "affected_entities": [
+      "finding:f3127ac1f41b",
+      "host:127.0.0.1",
+      "service:127.0.0.1:tcp/8099"
+    ],
+    "affected_wikilinks": [
+      "airecon-finding-f3127ac1f41b",
+      "airecon-host-127-0-0-1",
+      "airecon-service-127-0-0-1-tcp-8099"
+    ],
+    "dependency_chains": [],
+    "rationale": "single direct observation with captured evidence",
+    "rank": 3
+  },
+  {
+    "issue": "OpenAPI specification exposed at openapi.json (2 path(s))",
+    "severity": "low",
+    "variants": 1,
+    "confidence": "probable",
+    "corroborating_sources": 1,
+    "plugins": [
+      "API Schema Fuzz (Schemathesis)"
+    ],
+    "duplicate_reports": 0,
+    "targets": [
+      "127.0.0.1"
+    ],
+    "affected_entities": [
+      "finding:4f064ccdd489",
+      "host:127.0.0.1",
+      "service:127.0.0.1:tcp/8099"
+    ],
+    "affected_wikilinks": [
+      "airecon-finding-4f064ccdd489",
+      "airecon-host-127-0-0-1",
+      "airecon-service-127-0-0-1-tcp-8099"
+    ],
+    "dependency_chains": [],
+    "rationale": "single direct observation with captured evidence",
+    "rank": 4
+  }
+]

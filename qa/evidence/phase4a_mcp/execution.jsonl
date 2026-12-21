@@ -1,0 +1,4 @@
+{"elapsed_s": 0.19, "plugin": "MCP Protocol Validation (MCP Inspector)", "service": "127.0.0.1:32941", "status": "ok", "summary": "ok against service", "target": "127.0.0.1", "time": "2026-12-21T04:11:42Z"}
+{"elapsed_s": 0.19, "plugin": "target-recon", "service": null, "status": "completed", "summary": "1 services, 1 findings", "target": "127.0.0.1", "time": "2026-12-21T04:11:42Z"}
+{"elapsed_s": 0.19, "plugin": "MCP Protocol Validation (MCP Inspector)", "service": "127.0.0.1:32941", "status": "ok", "summary": "ok against service", "target": "127.0.0.1", "time": "2026-12-21T04:11:43Z"}
+{"elapsed_s": 0.19, "plugin": "target-recon", "service": null, "status": "completed", "summary": "1 services, 1 findings", "target": "127.0.0.1", "time": "2026-12-21T04:11:43Z"}

@@ -25,6 +25,28 @@ Every defect below carries four fixed fields: **Evidence · Reproducible isolate
 
 ---
 
+## Phase 4A real-tool validation — 2026-12-20 (commit `19fade6`)
+
+Real external tools driven through AIRecon's **actual adapters** (no `_execute`/`which` monkeypatch) against
+isolated fixtures with written ground truth. Detail + evidence: `PHASE4A_VALIDATION.md`, `qa/evidence/phase4a_*`.
+
+| Tool / plugin | Version | Verdict | TP vs ground truth | FP | Normalized |
+|---------------|---------|---------|--------------------|----|------------|
+| ModelScan ("Model File Serialization Scan") | 0.8.8 (CPython 3.12 via uv) | ✅ VALIDATED | malicious pickle → CRITICAL (1/1) | 0 (clean not flagged) | ✅ graph+triage+vault |
+| Schemathesis ("API Schema Fuzz") | 4.36.4 | ✅ VALIDATED | `/boom` 500 caught + real `/ok` TRACE behavior | 0 fabricated | ✅ 4 findings |
+| MCP Inspector ("MCP Protocol Validation") | native JSON-RPC fallback (Node ABSENT) | ✅ VALIDATED (fallback) | exact 2 tools/1 resource/1 prompt | 0 | ✅ graph+triage+vault |
+
+Compatibility confirmed for all three (argv accepted, real output parsed; no schema drift). Ran through real
+OS containment under a **mapped-root user namespace** (rig has no passwordless sudo); MCP native fallback
+needed no containment. Restrictions documented, not bypassed: containment-needs-root; ModelScan needs
+Python <3.13 (uv-provisioned 3.12); Node absent so the **Inspector CLI `--strict` path stays UNVERIFIED**.
+
+**D-04 (external red-team adapters garak/pyrit/promptfoo):** still **UNVERIFIED** — Phase 4B is **PLAN ONLY**
+(`PHASE4B_PLAN.md`); that offensive-LLM class was terminated by the platform `[cyber]` safeguard and needs the
+Cyber Verification Program path. Not executed, not bypassed, not folded into "verified."
+
+---
+
 ## Final containment verification — 2026-12-20 (fix `19fade6`, branch `remediation/d03-os-containment`)
 
 Round-4 independent verification against `19fade689bef566eaa7a8492789e331bb548dee8`. Full detail +

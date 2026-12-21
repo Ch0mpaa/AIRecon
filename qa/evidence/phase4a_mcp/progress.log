@@ -1,0 +1,4 @@
+mock port=32941 (pid 671537)
+mock /mcp reachable=200
+MCP-VIA-AIRECON EXIT=0 WALL=.357632064s
+DONE

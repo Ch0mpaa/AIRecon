@@ -1,0 +1,4 @@
+schema sanity:
+openapi=200 boom=500
+SCHEMATHESIS-VIA-AIRECON EXIT=0 WALL=.844095692s
+DONE

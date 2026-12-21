@@ -1,0 +1,4 @@
+ModelScan: modelscan, version 0.8.8 (CPython 3.12.16 via uv; AIRecon spawns the binary)
+Schemathesis: schemathesis, version 4.36.4
+MCP Inspector: Node/npx ABSENT -> AIRecon native JSON-RPC fallback path
+AIRecon commit: 19fade689bef566eaa7a8492789e331bb548dee8

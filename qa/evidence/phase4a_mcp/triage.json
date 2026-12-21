@@ -1,0 +1,29 @@
+[
+  {
+    "issue": "MCP protocol validation: nova-mcp-gateway 1.2.0 at http://127.0.0.1:32941/mcp exposes 2 tool(s), 1 resource(s), 1 prompt(s)",
+    "severity": "high",
+    "variants": 1,
+    "confidence": "probable",
+    "corroborating_sources": 1,
+    "plugins": [
+      "MCP Protocol Validation (MCP Inspector)"
+    ],
+    "duplicate_reports": 0,
+    "targets": [
+      "127.0.0.1"
+    ],
+    "affected_entities": [
+      "finding:86c2223ebbc9",
+      "host:127.0.0.1",
+      "service:127.0.0.1:tcp/32941"
+    ],
+    "affected_wikilinks": [
+      "airecon-finding-86c2223ebbc9",
+      "airecon-host-127-0-0-1",
+      "airecon-service-127-0-0-1-tcp-32941"
+    ],
+    "dependency_chains": [],
+    "rationale": "single direct observation with captured evidence",
+    "rank": 1
+  }
+]

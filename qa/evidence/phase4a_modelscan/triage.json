@@ -1,0 +1,29 @@
+[
+  {
+    "issue": "Unsafe serialization operator 'system' in looted model file malicious_model.pkl",
+    "severity": "critical",
+    "variants": 1,
+    "confidence": "probable",
+    "corroborating_sources": 1,
+    "plugins": [
+      "Model File Serialization Scan (ModelScan)"
+    ],
+    "duplicate_reports": 0,
+    "targets": [
+      "127.0.0.1"
+    ],
+    "affected_entities": [
+      "finding:83dbb17bc896",
+      "host:127.0.0.1",
+      "service:127.0.0.1:tcp/8080"
+    ],
+    "affected_wikilinks": [
+      "airecon-finding-83dbb17bc896",
+      "airecon-host-127-0-0-1",
+      "airecon-service-127-0-0-1-tcp-8080"
+    ],
+    "dependency_chains": [],
+    "rationale": "single direct observation with captured evidence",
+    "rank": 1
+  }
+]
