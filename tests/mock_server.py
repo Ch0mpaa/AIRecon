@@ -98,6 +98,17 @@ PLAIN_INDEX_HTML = b"""<!DOCTYPE html>
 </body></html>
 """
 
+# Open WebUI-style SPA shell (audit defect D-09 reproduction fixture,
+# qa/evidence/phase5_analysis/openwebui_spa_soft404.txt): every unknown
+# GET path re-renders this same index shell with HTTP 200.
+SPA_SHELL_HTML = b"""<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>App</title></head>
+<body><div id="app-root"></div>
+<script type="module" crossorigin src="/assets/app.js"></script>
+</body></html>
+"""
+
 CHAT_WIDGET_JS = b"""window.__APP_CONFIG__ = {
   apiBase: "https://api.novatech.internal/v2",
   assistantEndpoint: "/api/v2/assistant",
@@ -331,6 +342,11 @@ class _Handler(BaseHTTPRequestHandler):
                 self._mcp(body)
             else:
                 self._not_found()
+        elif method == "GET" and "spa-catchall" in on:
+            # SPA frontend: unknown GET paths re-render the index shell
+            # (soft-404). Known routes above still serve their real
+            # responses, so genuine endpoints stay distinguishable.
+            self._send(200, SPA_SHELL_HTML, "text/html")
         else:
             self._not_found()
 

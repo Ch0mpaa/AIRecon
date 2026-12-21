@@ -11,6 +11,7 @@ import json
 import re
 
 from airecon.plugins import ServiceScan
+from airecon.soft404 import Soft404Probe
 from airecon.wordlists import load_wordlist
 
 _STATUS_TOKENS = (
@@ -137,6 +138,10 @@ class AIHealthEndpoints(ServiceScan):
             max_body = 65536
 
         paths = _select_paths()[:max_paths]
+        # D-09: calibrate against a guaranteed-nonexistent path so SPA
+        # catch-all 200s are not reported as exposed status endpoints.
+        soft404 = Soft404Probe(service, timeout)
+        await soft404.calibrate()
         for path in paths:
             try:
                 response = await service.get(path, timeout=timeout)
@@ -154,16 +159,20 @@ class AIHealthEndpoints(ServiceScan):
             if len(body) > max_body:
                 body = body[:max_body]
 
-            try:
-                service.target.capture(body)
-            except Exception:
-                pass
-
             ctype = ""
             try:
                 ctype = (response.headers.get("content-type") or "").lower()
             except Exception:
                 ctype = ""
+
+            if soft404.is_catch_all(
+                    response.status_code, ctype, body, path):
+                continue
+
+            try:
+                service.target.capture(body)
+            except Exception:
+                pass
 
             data = None
             if "json" in ctype or body.lstrip().startswith(("{", "[")):

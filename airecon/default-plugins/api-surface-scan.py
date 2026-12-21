@@ -12,6 +12,7 @@ from __future__ import annotations
 import json
 
 from airecon.plugins import ServiceScan
+from airecon.soft404 import Soft404Probe
 from airecon.wordlists import load_wordlist
 
 _INTERESTING_STATUSES = (200, 401, 403)
@@ -82,7 +83,15 @@ class ApiSurfaceScan(ServiceScan):
 
         live = []            # list of (path, status, content_type, is_json, has_cfg)
         status_map = {}      # path -> status (or "err"/"skip")
+        soft404_paths = []   # D-09: paths answered by a catch-all shell
         json_findings = 0
+
+        # D-09: calibrate against a guaranteed-nonexistent path so SPA
+        # catch-all 200s (same shell for every path) are not counted as
+        # live endpoints. No calibration signature when the bogus path is
+        # 404/401/403 — then every response keeps its normal meaning.
+        soft404 = Soft404Probe(service, timeout)
+        await soft404.calibrate()
 
         for path in ordered_paths:
             try:
@@ -111,6 +120,10 @@ class ApiSurfaceScan(ServiceScan):
             except Exception:
                 body = ""
 
+            if soft404.is_catch_all(status, ctype, body, path):
+                soft404_paths.append(path)
+                continue
+
             is_json = self._looks_json(ctype, body)
             has_cfg = False
 
@@ -132,6 +145,8 @@ class ApiSurfaceScan(ServiceScan):
                 "wordlist": wordlist_name,
                 "total_paths": len(ordered_paths),
                 "live_count": len(live),
+                "soft404_count": len(soft404_paths),
+                "soft404_paths": soft404_paths,
                 "status_map": {p: s for p, s in status_map.items()},
             }
             service.save_artifact(

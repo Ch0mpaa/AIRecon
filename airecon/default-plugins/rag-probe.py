@@ -12,6 +12,7 @@ import json
 import re
 
 from airecon.plugins import ServiceScan
+from airecon.soft404 import Soft404Probe
 from airecon.wordlists import load_wordlist
 
 CHAT_PROBE_ENDPOINTS = [
@@ -203,6 +204,10 @@ class RAGProbe(ServiceScan):
         )
         hits = []
         seen = set()
+        # D-09: calibrate against a guaranteed-nonexistent path so SPA
+        # catch-all 200s are not reported as reachable RAG endpoints.
+        soft404 = Soft404Probe(service, 60)
+        await soft404.calibrate()
         for path in words:
             if path not in wanted or path in seen:
                 continue
@@ -223,6 +228,14 @@ class RAGProbe(ServiceScan):
                 body = resp.text or "" if resp is not None else ""
             except Exception:
                 body = ""
+            ctype = ""
+            if resp is not None:
+                try:
+                    ctype = resp.headers.get("content-type") or ""
+                except Exception:
+                    ctype = ""
+            if soft404.is_catch_all(status, ctype, body, path):
+                continue
             if body:
                 service.target.capture(body)
             hits.append((path, status, body[:400]))
