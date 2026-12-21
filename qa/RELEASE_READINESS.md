@@ -18,6 +18,11 @@ real-environment acceptance. No application code was modified by QA at any point
 **Overall:** **GO for the native core + the 3 verified adapters.** The 3 LLM red-team adapters are **NO-GO
 until Cyber Verification**. Ship with the integration matrix and the documented limitations below.
 
+> **Update 2026-12-21 — release-condition (1) satisfied.** The one open quality defect, **D-09** (SPA
+> soft-404 over-reporting), is **CLOSED** by commit `9ce5ad6` (`remediation/d09-spa-soft404`) and
+> independently retested — see `D09_REMEDIATION_RETEST.md`. The **only** remaining full-GO condition is
+> Cyber-Verification / Phase-4B for the 3 LLM red-team adapters (D-04).
+
 ## What was proven
 
 - **Safety-critical defects CLOSED and independently verified:** D-01 (out-of-scope egress via redirect),
@@ -52,7 +57,7 @@ until Cyber Verification**. Ship with the integration matrix and the documented 
 
 | Item | Severity | Status |
 |------|----------|--------|
-| **SPA soft-404 over-reporting** (endpoint-wordlist / RAG-probe / health plugins report catch-all 200s as live endpoints; inflated against SPA AI frontends like Open WebUI) | **MEDIUM** (accuracy/FP) | **OPEN** — new Phase-5 finding; recommend soft-404/catch-all detection |
+| **SPA soft-404 over-reporting** (endpoint-wordlist / RAG-probe / health plugins report catch-all 200s as live endpoints; inflated against SPA AI frontends like Open WebUI) | **MEDIUM** (accuracy/FP) | ✅ **CLOSED** (D-09) — commit `9ce5ad6` adds calibrated soft-404 detection; independently retested 2026-12-21 (pure catch-all 28 FP → 0; genuine endpoints preserved; suite 212/4-skip/0-fail; benchmark counts unchanged). See `D09_REMEDIATION_RETEST.md` |
 | **nmap service-refinement mislabel** (nmap tool returns `unknown`/wrong for non-standard HTTP ports) | **INFO** | **RESOLVED for AIRecon** — AIRecon's own HTTP identification is authoritative; refinement is supplementary and non-corrupting |
 | Vector-DB identification is generic (pattern), not product/version-specific | **LOW** | OPEN (enhancement) |
 | Model fingerprint is family-token behavioral, **not context-capacity testing** | **INFO** | by design — document accurately |
@@ -63,5 +68,6 @@ until Cyber Verification**. Ship with the integration matrix and the documented 
 ## Recommendation
 Release the **native core + ModelScan/Schemathesis/MCP-Inspector(external)** with the matrix above and a
 clear note that (a) the MCP native fallback is a limited alternative, (b) OS containment needs Linux root,
-(c) SPA targets can over-report pending soft-404 detection, and (d) the garak/PyRIT/promptfoo LLM red-team
-adapters stay disabled until the Cyber Verification Program authorizes them.
+and (c) the garak/PyRIT/promptfoo LLM red-team adapters stay disabled until the Cyber Verification Program
+authorizes them. *(D-09 SPA soft-404 over-reporting is now CLOSED and retested — no longer a release
+caveat.)*

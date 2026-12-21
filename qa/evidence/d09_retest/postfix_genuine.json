@@ -1,0 +1,29 @@
+{
+  "mode": "genuine",
+  "airecon_file": "C:\\Users\\chomp\\AppData\\Local\\Temp\\claude\\C--Users-chomp\\6429a746-f148-4f72-bb13-ec2d8003b7ac\\scratchpad\\wt-postfix\\airecon\\__init__.py",
+  "has_soft404": true,
+  "n_plugins_loaded": 70,
+  "port": 53035,
+  "total_findings": 11,
+  "titles": [
+    "AI endpoint surface: 4 live paths (2 with AI-config-like JSON)",
+    "Embeddings endpoint exposed (16-dim vectors)",
+    "Exposed AI configuration at /api/config",
+    "Exposed AI configuration at /api/health",
+    "Exposed AI configuration at /api/version",
+    "Leaked credential in /api/config (key: api_key)",
+    "Pattern match: AI framework identifier",
+    "Pattern match: LLM model identifier",
+    "Pattern match: Possible OpenAI-style API key",
+    "RAG pipeline detected via source citations in chat response",
+    "RAG-shaped endpoint reachable: /api/rag (HTTP 200)"
+  ],
+  "status_endpoint_fp_count": 0,
+  "rag_shaped_count": 1,
+  "api_surface_finding": [
+    "AI endpoint surface: 4 live paths (2 with AI-config-like JSON)"
+  ],
+  "artifact_live_count": 4,
+  "artifact_soft404_count": 57,
+  "artifact_total_paths": 61
+}

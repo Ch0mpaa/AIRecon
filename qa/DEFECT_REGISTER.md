@@ -22,6 +22,33 @@ Every defect below carries four fixed fields: **Evidence · Reproducible isolate
 | D-05 | LOW | STATIC | `plugins.py` docstring falsely claims "plugins never shell out" |
 | D-06 | LOW | STATIC | No dependency lockfile; runtime Python beyond declared classifiers |
 | D-07 | INFO | STATIC | Suite real-nmap-bound/slow; no markers or CI |
+| D-09 | MEDIUM | RUNTIME-CONFIRMED | SPA soft-404 catch-all over-reporting — **CLOSED** (`9ce5ad6`, retested 2026-12-21) |
+
+---
+
+## D-09 closure — 2026-12-21 (commit `9ce5ad6`, independent focused retest)
+
+**Status: CLOSED.** Remediation `9ce5ad6` ("SPA soft-404 catch-all detection") adds `airecon/soft404.py`
+(a per-service `Soft404Probe`) and wires it into the three path-sweep plugins (`api-surface-scan`,
+`rag-probe`, `ai-health-endpoints`). Independently retested against a QA-authored hermetic SPA catch-all
+fixture (not the developer's mock). Full method + actuals: `D09_REMEDIATION_RETEST.md`;
+raw evidence: `qa/evidence/d09_retest/`.
+
+- **Diff review:** app-code confined to the detector + its wiring in the 3 named plugins; test changes are
+  **purely additive** (no prior assertion weakened/deleted); the detector is a genuine calibrated
+  catch-all/soft-404 check (random bogus-path signature: 200 + matching content-type + path-normalised body
+  digest), **not** a blanket suppression — 401/403/404 and distinct JSON are never filtered. *(Clean
+  isolation is `19fade6..9ce5ad6`; the `qa-native-core-accepted` tag is off the remediation line — see
+  retest §1.)*
+- **Pre-fix reproduction (parent `19fade6`, pure catch-all):** 28 FPs — "61 live paths" + 22 status-endpoint
+  + 5 RAG-shaped. **Post-fix (`9ce5ad6`): 0** (artifact `soft404_count` 61).
+- **Over-correction guard:** behind the catch-all shell, post-fix still reports **all 11 genuine findings**
+  (config/version/health, HIGH leaked-credential, embeddings, RAG citation, the one genuine `/api/rag`) —
+  **identical to a plain non-SPA server (11 == 11)**; the inflated live-path count is corrected 61 → 4.
+  Plain-server behavior unchanged pre-vs-post. **No genuine signal lost.**
+- **Regression (actuals):** `test_soft404.py` **6 passed**; full suite **212 passed / 4 skipped / 0 failed**;
+  protected benchmark **plugin_calls 12, findings 32, entities 46, relationships 45, execution_rows 16,
+  triage_issues 31, plugins_loaded 70** — unchanged vs `baseline-full.json` (timing-only diff).
 
 ---
 
@@ -34,12 +61,14 @@ nginx 1.31.11, mixed host; vLLM infeasible — no GPU). Detail: `REAL_ENVIRONMEN
 - **Specificity CONFIRMED:** traditional nginx → **0 AI findings** (×3 deterministic runs). Reproducibility
   deterministic across 3 runs (per-service + mixed 24/24/24). Graphs resolve (mixed: 48 entities, 0 dangling,
   0 unresolved backlinks). Fast/light (~0.3–0.8 s, ~50 MB RSS).
-- **NEW FINDING — D-09 (MEDIUM, OPEN): SPA soft-404 over-reporting.** Against a single-page-app AI frontend
+- **NEW FINDING — D-09 (MEDIUM): SPA soft-404 over-reporting.** Against a single-page-app AI frontend
   (Open WebUI) that returns `200 + index.html` for every path, AIRecon's endpoint-wordlist / RAG-probe /
   health-endpoint plugins report catch-all 200s as live endpoints → ~25 false positives (5 "RAG-shaped
   endpoint reachable", ~18 "status endpoint", inflated "61 live paths"). Genuine signals (`/api/config`,
   `/api/version`) are true positives. Recommend soft-404/catch-all detection. Evidence:
   `phase5_analysis/openwebui_spa_soft404.txt`.
+  **→ CLOSED 2026-12-21** by commit `9ce5ad6` (branch `remediation/d09-spa-soft404`); independently retested
+  — see **D-09 closure** below and `D09_REMEDIATION_RETEST.md`.
 - **Nmap refinement re-check → RESOLVED for AIRecon (INFO).** On real root, `nmap -sV` itself still mislabels
   non-standard HTTP ports (Qdrant `6333 → unknown`; cf. benchmark `8888 → sun-answerbook?`), but AIRecon's
   own HTTP-probe identification labels every service `http` correctly and the root nmap refinement

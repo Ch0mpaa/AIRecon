@@ -1,0 +1,15 @@
+{
+  "mode": "pure",
+  "airecon_file": "C:\\Users\\chomp\\AppData\\Local\\Temp\\claude\\C--Users-chomp\\6429a746-f148-4f72-bb13-ec2d8003b7ac\\scratchpad\\wt-postfix\\airecon\\__init__.py",
+  "has_soft404": true,
+  "n_plugins_loaded": 70,
+  "port": 63277,
+  "total_findings": 0,
+  "titles": [],
+  "status_endpoint_fp_count": 0,
+  "rag_shaped_count": 0,
+  "api_surface_finding": [],
+  "artifact_live_count": 0,
+  "artifact_soft404_count": 61,
+  "artifact_total_paths": 61
+}

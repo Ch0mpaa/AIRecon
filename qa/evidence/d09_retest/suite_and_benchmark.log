@@ -1,0 +1,14 @@
+### tests/test_soft404.py on 9ce5ad6 (isolated clean-venv, win32 py3.12.10)
+......                                                                   [100%]
+6 passed in 2.07s
+
+### full suite summary (captured separately): 212 passed, 4 skipped in ~103s (0 failed)
+
+### benchmark (3 runs) post-fix 9ce5ad6:
+AIRecon pipeline benchmark (3 run(s), 32 CPU(s), Python 3.12.10)
+run        wall_seconds  service_scan_seconds      report_seconds        plugin_calls            findings            entities       relationships      execution_rows       triage_issues
+1                 1.509               1.363                 0.0                  12                  32                  46                  45                  16                  31
+2                 1.301               1.444                 0.0                  12                  32                  46                  45                  16                  31
+3                 1.291               1.243                 0.0                  12                  32                  46                  45                  16                  31
+
+wall-time mean 1.367s (stdev 0.123s) · findings 32 · triage issues 31

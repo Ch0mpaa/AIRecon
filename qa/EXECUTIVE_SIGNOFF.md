@@ -11,7 +11,7 @@
 
 > **GO — for the native reconnaissance core and the 3 verified external adapters.**
 > **NO-GO — for the 3 LLM red-team adapters (garak / PyRIT / promptfoo): blocked solely by the platform Cyber-Verification gate; a ready-to-run plan exists.**
-> One MEDIUM detection-quality defect (**D-09**) is open and should be fixed before a quality-sensitive release; it is not a safety blocker.
+> The one MEDIUM detection-quality defect (**D-09**, SPA soft-404 over-reporting) is **CLOSED** by commit `9ce5ad6` and independently retested (2026-12-21). The sole remaining full-GO condition is Cyber-Verification of the 3 LLM adapters.
 
 ## Scope & method
 Full independent pass: clean install → source audit (~11k LOC) → runtime proofs → full test suite (nmap present **and** masked) → static analysis (Semgrep, Bandit, Gitleaks, pip-audit, Ruff, Pyright, Radon) → comparative benchmark → phased functional acceptance against **real** services. Every remediation round was re-verified; **no existing test assertion was weakened across rounds**.
@@ -49,11 +49,11 @@ Validated against **real** services (Ollama, Qdrant, ChromaDB, nginx control, MC
 ## Residual risk / release conditions
 | ID | Issue | Severity | Disposition |
 |----|-------|----------|-------------|
-| **D-09** | SPA soft-404 over-reporting (200+index.html on every path → ~25 FP endpoint/RAG/health findings) | MEDIUM | **OPEN** — fix before quality-sensitive release; not a safety blocker |
+| **D-09** | SPA soft-404 over-reporting (200+index.html on every path → ~25 FP endpoint/RAG/health findings) | MEDIUM | ✅ **CLOSED** — `9ce5ad6` calibrated soft-404 detection; independently retested (pure catch-all 28 FP → 0; all genuine endpoints preserved; suite 212/4-skip/0-fail; benchmark unchanged). `D09_REMEDIATION_RETEST.md` |
 | D-04 | 3 LLM red-team adapters unproven against real tools | HIGH | **GATED** — enroll in Cyber-Verification; plan in `PHASE4B_PLAN.md` |
 | — | Vector DBs identified generically (no product/version); model family not named | LOW | accept or enhance |
 | D-05/06/07 | Docstring, no lockfile, no CI markers | LOW/INFO | hygiene |
 
-**Conditions for full GO:** (1) close **D-09**; (2) Cyber-Verification + Phase-4B execution to verify or formally risk-accept the 3 LLM adapters. The native core + 3 verified adapters are release-ready today.
+**Conditions for full GO:** (1) close **D-09** — ✅ **DONE** (`9ce5ad6`, independently retested 2026-12-21, `D09_REMEDIATION_RETEST.md`); (2) Cyber-Verification + Phase-4B execution to verify or formally risk-accept the 3 LLM adapters — **remaining**. The native core + 3 verified adapters are release-ready today.
 
 _Evidence: `INSTALLATION_REPORT`, `INDEPENDENT_CODE_AUDIT`, `STATIC_ASSESSMENT`, `DEFECT_REGISTER`, `REMEDIATION(_RETEST)`, `FINAL_VERIFICATION`, `FINAL_CONTAINMENT_VERIFICATION`, `COMPARATIVE_BENCHMARK`, `PHASE3_ACCEPTANCE`, `PHASE4A/4C_VALIDATION`, `PHASE4B_PLAN`, `REAL_ENVIRONMENT_VALIDATION`, `RELEASE_READINESS` (this branch), + `qa/evidence/`._
