@@ -291,7 +291,8 @@ def test_engine_falls_back_when_nmap_run_fails(
                for line in t.log_lines)
 
 
-def test_engine_refinement_disabled_by_config(tmp_path, monkeypatch):
+def test_engine_refinement_disabled_by_config(
+        tmp_path, monkeypatch, fake_containment):
     """engine.nmap_refine = false: nmap is never invoked even when
     installed, and every port uses the built-in classifier."""
 
