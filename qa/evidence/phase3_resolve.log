@@ -1,0 +1,18 @@
+
+### /tmp/p3_full
+  entities=46 relationships=45 vault_files=51
+  rel basis counts            : {'observed': 45}
+  dangling relationship refs  : 0 OK
+  unresolved backlink targets : 0 OK
+  entities/backlinks w/o vault: 0 OK
+  workflow depends_on resolve : OK  (nodes=4, deps encode the DAG edges)
+  workflow node statuses      : {'pending': 1, 'incomplete': 1, 'completed': 2}
+
+### /tmp/p3_plain
+  entities=9 relationships=8 vault_files=14
+  rel basis counts            : {'observed': 8}
+  dangling relationship refs  : 0 OK
+  unresolved backlink targets : 0 OK
+  entities/backlinks w/o vault: 0 OK
+  workflow depends_on resolve : OK  (nodes=4, deps encode the DAG edges)
+  workflow node statuses      : {'pending': 1, 'incomplete': 1, 'completed': 2}

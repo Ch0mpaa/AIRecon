@@ -1,0 +1,83 @@
+[
+  {
+    "kind": "complete-coverage",
+    "target": "127.0.0.1",
+    "detail": "127.0.0.1:42775 (http)",
+    "rationale": "service-recon task is incomplete",
+    "references": [
+      "wf-fe553913fea8"
+    ],
+    "id": "fu-118ec911ad3e",
+    "state": "open",
+    "decision": "",
+    "note": ""
+  },
+  {
+    "kind": "complete-coverage",
+    "target": "127.0.0.1",
+    "detail": "portscan",
+    "rationale": "portscan task is pending",
+    "references": [
+      "wf-5a5f97a14ca2"
+    ],
+    "id": "fu-3c1d4f13e88a",
+    "state": "open",
+    "decision": "",
+    "note": ""
+  },
+  {
+    "kind": "verify-finding",
+    "target": "127.0.0.1",
+    "detail": "HTTP header leak: server (Server banner fingerprint)",
+    "rationale": "low/probable: single direct observation with captured evidence",
+    "references": [],
+    "id": "fu-a6b0f121f422",
+    "state": "open",
+    "decision": "",
+    "note": ""
+  },
+  {
+    "kind": "verify-finding",
+    "target": "127.0.0.1",
+    "detail": "Missing security headers (Content-Security-Policy, X-Frame-Options, Strict-Transport-Security)",
+    "rationale": "info/probable: single direct observation with captured evidence",
+    "references": [],
+    "id": "fu-2b5cac03e486",
+    "state": "open",
+    "decision": "",
+    "note": ""
+  },
+  {
+    "kind": "verify-finding",
+    "target": "127.0.0.1",
+    "detail": "Page title: It works!",
+    "rationale": "info/probable: single direct observation with captured evidence",
+    "references": [],
+    "id": "fu-ee462a79c531",
+    "state": "open",
+    "decision": "",
+    "note": ""
+  },
+  {
+    "kind": "verify-finding",
+    "target": "127.0.0.1",
+    "detail": "Server banner: nginx/1.24.0",
+    "rationale": "low/probable: single direct observation with captured evidence",
+    "references": [],
+    "id": "fu-d6f44c350e6d",
+    "state": "open",
+    "decision": "",
+    "note": ""
+  },
+  {
+    "kind": "verify-finding",
+    "target": "127.0.0.1",
+    "detail": "robots.txt reveals 3 sensitive path(s)",
+    "rationale": "low/probable: single direct observation with captured evidence",
+    "references": [],
+    "id": "fu-a2b4a6443830",
+    "state": "open",
+    "decision": "",
+    "note": ""
+  }
+]

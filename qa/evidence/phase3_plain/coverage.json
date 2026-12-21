@@ -1,0 +1,44 @@
+{
+  "targets": [
+    {
+      "address": "127.0.0.1",
+      "services": {
+        "total": 1,
+        "identified": 1,
+        "unidentified": []
+      },
+      "executions": {
+        "skipped": 1,
+        "ok": 11,
+        "completed": 1
+      },
+      "gaps": [
+        {
+          "kind": "skipped",
+          "detail": "Nmap HTTP against 127.0.0.1:42775",
+          "summary": "missing binary: nmap"
+        }
+      ]
+    }
+  ],
+  "totals": {
+    "services": {
+      "total": 1,
+      "identified": 1,
+      "unidentified": 0
+    },
+    "executions": {
+      "skipped": 1,
+      "ok": 12,
+      "completed": 1
+    }
+  },
+  "gaps": [
+    {
+      "target": "127.0.0.1",
+      "kind": "skipped",
+      "detail": "Nmap HTTP against 127.0.0.1:42775",
+      "summary": "missing binary: nmap"
+    }
+  ]
+}

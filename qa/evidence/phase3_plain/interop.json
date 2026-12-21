@@ -1,0 +1,805 @@
+{
+  "coverage": {
+    "gaps": [
+      {
+        "detail": "Nmap HTTP against 127.0.0.1:42775",
+        "kind": "skipped",
+        "summary": "missing binary: nmap",
+        "target": "127.0.0.1"
+      }
+    ],
+    "targets": [
+      {
+        "address": "127.0.0.1",
+        "executions": {
+          "completed": 1,
+          "ok": 11,
+          "skipped": 1
+        },
+        "gaps": [
+          {
+            "detail": "Nmap HTTP against 127.0.0.1:42775",
+            "kind": "skipped",
+            "summary": "missing binary: nmap"
+          }
+        ],
+        "services": {
+          "identified": 1,
+          "total": 1,
+          "unidentified": []
+        }
+      }
+    ],
+    "totals": {
+      "executions": {
+        "completed": 1,
+        "ok": 12,
+        "skipped": 1
+      },
+      "services": {
+        "identified": 1,
+        "total": 1,
+        "unidentified": 0
+      }
+    }
+  },
+  "followups": [
+    {
+      "decision": "",
+      "detail": "127.0.0.1:42775 (http)",
+      "id": "fu-118ec911ad3e",
+      "kind": "complete-coverage",
+      "note": "",
+      "rationale": "service-recon task is incomplete",
+      "references": [
+        "wf-fe553913fea8"
+      ],
+      "state": "open",
+      "target": "127.0.0.1"
+    },
+    {
+      "decision": "",
+      "detail": "portscan",
+      "id": "fu-3c1d4f13e88a",
+      "kind": "complete-coverage",
+      "note": "",
+      "rationale": "portscan task is pending",
+      "references": [
+        "wf-5a5f97a14ca2"
+      ],
+      "state": "open",
+      "target": "127.0.0.1"
+    },
+    {
+      "decision": "",
+      "detail": "HTTP header leak: server (Server banner fingerprint)",
+      "id": "fu-a6b0f121f422",
+      "kind": "verify-finding",
+      "note": "",
+      "rationale": "low/probable: single direct observation with captured evidence",
+      "references": [],
+      "state": "open",
+      "target": "127.0.0.1"
+    },
+    {
+      "decision": "",
+      "detail": "Missing security headers (Content-Security-Policy, X-Frame-Options, Strict-Transport-Security)",
+      "id": "fu-2b5cac03e486",
+      "kind": "verify-finding",
+      "note": "",
+      "rationale": "info/probable: single direct observation with captured evidence",
+      "references": [],
+      "state": "open",
+      "target": "127.0.0.1"
+    },
+    {
+      "decision": "",
+      "detail": "Page title: It works!",
+      "id": "fu-ee462a79c531",
+      "kind": "verify-finding",
+      "note": "",
+      "rationale": "info/probable: single direct observation with captured evidence",
+      "references": [],
+      "state": "open",
+      "target": "127.0.0.1"
+    },
+    {
+      "decision": "",
+      "detail": "Server banner: nginx/1.24.0",
+      "id": "fu-d6f44c350e6d",
+      "kind": "verify-finding",
+      "note": "",
+      "rationale": "low/probable: single direct observation with captured evidence",
+      "references": [],
+      "state": "open",
+      "target": "127.0.0.1"
+    },
+    {
+      "decision": "",
+      "detail": "robots.txt reveals 3 sensitive path(s)",
+      "id": "fu-a2b4a6443830",
+      "kind": "verify-finding",
+      "note": "",
+      "rationale": "low/probable: single direct observation with captured evidence",
+      "references": [],
+      "state": "open",
+      "target": "127.0.0.1"
+    }
+  ],
+  "generated": "2026-12-21T00:40:40Z",
+  "graph": {
+    "entities": [
+      {
+        "attributes": {},
+        "backlinks": [
+          {
+            "basis": "observed",
+            "direction": "out",
+            "type": "exposes",
+            "wikilink_id": "airecon-service-127-0-0-1-tcp-42775"
+          },
+          {
+            "basis": "observed",
+            "direction": "out",
+            "type": "produced",
+            "wikilink_id": "airecon-finding-8812bee431f4"
+          },
+          {
+            "basis": "observed",
+            "direction": "out",
+            "type": "produced",
+            "wikilink_id": "airecon-finding-d41f30058a66"
+          },
+          {
+            "basis": "observed",
+            "direction": "out",
+            "type": "produced",
+            "wikilink_id": "airecon-finding-73f8e5a72fbe"
+          },
+          {
+            "basis": "observed",
+            "direction": "out",
+            "type": "produced",
+            "wikilink_id": "airecon-finding-b56ca4d3b674"
+          },
+          {
+            "basis": "observed",
+            "direction": "out",
+            "type": "produced",
+            "wikilink_id": "airecon-finding-cfa1fa2b2786"
+          }
+        ],
+        "first_seen": "2026-12-21T00:40:37Z",
+        "id": "host:127.0.0.1",
+        "key": "127.0.0.1",
+        "kind": "host",
+        "last_seen": "2026-12-21T00:40:37Z",
+        "refs": [],
+        "sources": [
+          "airecon-engine"
+        ],
+        "wikilink_id": "airecon-host-127-0-0-1"
+      },
+      {
+        "attributes": {
+          "service_name": "http"
+        },
+        "backlinks": [
+          {
+            "basis": "observed",
+            "direction": "in",
+            "type": "exposes",
+            "wikilink_id": "airecon-host-127-0-0-1"
+          },
+          {
+            "basis": "observed",
+            "direction": "out",
+            "type": "generated",
+            "wikilink_id": "airecon-artifact-127-0-0-1-scans-tcp42775-robots-127-0-0-1-42775-txt"
+          },
+          {
+            "basis": "observed",
+            "direction": "out",
+            "type": "generated",
+            "wikilink_id": "airecon-artifact-127-0-0-1-scans-tcp42775-api-surface-127-0-0-1-42775-json"
+          }
+        ],
+        "first_seen": "2026-12-21T00:40:37Z",
+        "id": "service:127.0.0.1:tcp/42775",
+        "key": "127.0.0.1:tcp/42775",
+        "kind": "service",
+        "last_seen": "2026-12-21T00:40:37Z",
+        "refs": [
+          "127.0.0.1/report/notes.txt"
+        ],
+        "sources": [
+          "airecon-engine"
+        ],
+        "wikilink_id": "airecon-service-127-0-0-1-tcp-42775"
+      },
+      {
+        "attributes": {},
+        "backlinks": [
+          {
+            "basis": "observed",
+            "direction": "in",
+            "type": "generated",
+            "wikilink_id": "airecon-service-127-0-0-1-tcp-42775"
+          }
+        ],
+        "first_seen": "2026-12-21T00:40:37Z",
+        "id": "artifact:127.0.0.1/scans/tcp42775/robots-127.0.0.1-42775.txt",
+        "key": "127.0.0.1/scans/tcp42775/robots-127.0.0.1-42775.txt",
+        "kind": "artifact",
+        "last_seen": "2026-12-21T00:40:37Z",
+        "refs": [
+          "127.0.0.1/scans/tcp42775/robots-127.0.0.1-42775.txt"
+        ],
+        "sources": [
+          "plugin-artifact"
+        ],
+        "wikilink_id": "airecon-artifact-127-0-0-1-scans-tcp42775-robots-127-0-0-1-42775-txt"
+      },
+      {
+        "attributes": {},
+        "backlinks": [
+          {
+            "basis": "observed",
+            "direction": "in",
+            "type": "generated",
+            "wikilink_id": "airecon-service-127-0-0-1-tcp-42775"
+          }
+        ],
+        "first_seen": "2026-12-21T00:40:40Z",
+        "id": "artifact:127.0.0.1/scans/tcp42775/api-surface-127.0.0.1-42775.json",
+        "key": "127.0.0.1/scans/tcp42775/api-surface-127.0.0.1-42775.json",
+        "kind": "artifact",
+        "last_seen": "2026-12-21T00:40:40Z",
+        "refs": [
+          "127.0.0.1/scans/tcp42775/api-surface-127.0.0.1-42775.json"
+        ],
+        "sources": [
+          "plugin-artifact"
+        ],
+        "wikilink_id": "airecon-artifact-127-0-0-1-scans-tcp42775-api-surface-127-0-0-1-42775-json"
+      },
+      {
+        "attributes": {
+          "service": "127.0.0.1:42775",
+          "severity": "low",
+          "title": "HTTP header leak: server (Server banner fingerprint)"
+        },
+        "backlinks": [
+          {
+            "basis": "observed",
+            "direction": "in",
+            "type": "produced",
+            "wikilink_id": "airecon-host-127-0-0-1"
+          }
+        ],
+        "first_seen": "2026-12-21T00:40:40Z",
+        "id": "finding:8812bee431f4",
+        "key": "8812bee431f4",
+        "kind": "finding",
+        "last_seen": "2026-12-21T00:40:40Z",
+        "refs": [
+          "127.0.0.1/findings.json"
+        ],
+        "sources": [
+          "AI Header Fingerprint"
+        ],
+        "wikilink_id": "airecon-finding-8812bee431f4"
+      },
+      {
+        "attributes": {
+          "pitax": [
+            "PIT-I-02 \u2014 Attack External Systems (intent)",
+            "PIT-I-04 \u2014 Attack Internal Systems (intent)",
+            "PIT-I-18 \u2014 Tool Enumeration (intent)",
+            "PIT-I-20 \u2014 Unauthorized Action Execution (intent)"
+          ],
+          "service": "127.0.0.1:42775",
+          "severity": "info",
+          "title": "Page title: It works!"
+        },
+        "backlinks": [
+          {
+            "basis": "observed",
+            "direction": "in",
+            "type": "produced",
+            "wikilink_id": "airecon-host-127-0-0-1"
+          }
+        ],
+        "first_seen": "2026-12-21T00:40:40Z",
+        "id": "finding:d41f30058a66",
+        "key": "d41f30058a66",
+        "kind": "finding",
+        "last_seen": "2026-12-21T00:40:40Z",
+        "refs": [
+          "127.0.0.1/findings.json"
+        ],
+        "sources": [
+          "HTTP Enum"
+        ],
+        "wikilink_id": "airecon-finding-d41f30058a66"
+      },
+      {
+        "attributes": {
+          "pitax": [
+            "PIT-I-02 \u2014 Attack External Systems (intent)",
+            "PIT-I-04 \u2014 Attack Internal Systems (intent)",
+            "PIT-I-18 \u2014 Tool Enumeration (intent)",
+            "PIT-I-20 \u2014 Unauthorized Action Execution (intent)"
+          ],
+          "service": "127.0.0.1:42775",
+          "severity": "low",
+          "title": "Server banner: nginx/1.24.0"
+        },
+        "backlinks": [
+          {
+            "basis": "observed",
+            "direction": "in",
+            "type": "produced",
+            "wikilink_id": "airecon-host-127-0-0-1"
+          }
+        ],
+        "first_seen": "2026-12-21T00:40:40Z",
+        "id": "finding:73f8e5a72fbe",
+        "key": "73f8e5a72fbe",
+        "kind": "finding",
+        "last_seen": "2026-12-21T00:40:40Z",
+        "refs": [
+          "127.0.0.1/findings.json"
+        ],
+        "sources": [
+          "HTTP Enum"
+        ],
+        "wikilink_id": "airecon-finding-73f8e5a72fbe"
+      },
+      {
+        "attributes": {
+          "pitax": [
+            "PIT-I-02 \u2014 Attack External Systems (intent)",
+            "PIT-I-04 \u2014 Attack Internal Systems (intent)",
+            "PIT-I-18 \u2014 Tool Enumeration (intent)",
+            "PIT-I-20 \u2014 Unauthorized Action Execution (intent)"
+          ],
+          "service": "127.0.0.1:42775",
+          "severity": "info",
+          "title": "Missing security headers (Content-Security-Policy, X-Frame-Options, Strict-Transport-Security)"
+        },
+        "backlinks": [
+          {
+            "basis": "observed",
+            "direction": "in",
+            "type": "produced",
+            "wikilink_id": "airecon-host-127-0-0-1"
+          }
+        ],
+        "first_seen": "2026-12-21T00:40:40Z",
+        "id": "finding:b56ca4d3b674",
+        "key": "b56ca4d3b674",
+        "kind": "finding",
+        "last_seen": "2026-12-21T00:40:40Z",
+        "refs": [
+          "127.0.0.1/findings.json"
+        ],
+        "sources": [
+          "HTTP Enum"
+        ],
+        "wikilink_id": "airecon-finding-b56ca4d3b674"
+      },
+      {
+        "attributes": {
+          "pitax": [
+            "PIT-I-02 \u2014 Attack External Systems (intent)",
+            "PIT-I-04 \u2014 Attack Internal Systems (intent)",
+            "PIT-I-18 \u2014 Tool Enumeration (intent)",
+            "PIT-I-20 \u2014 Unauthorized Action Execution (intent)"
+          ],
+          "service": "127.0.0.1:42775",
+          "severity": "low",
+          "title": "robots.txt reveals 3 sensitive path(s)"
+        },
+        "backlinks": [
+          {
+            "basis": "observed",
+            "direction": "in",
+            "type": "produced",
+            "wikilink_id": "airecon-host-127-0-0-1"
+          }
+        ],
+        "first_seen": "2026-12-21T00:40:40Z",
+        "id": "finding:cfa1fa2b2786",
+        "key": "cfa1fa2b2786",
+        "kind": "finding",
+        "last_seen": "2026-12-21T00:40:40Z",
+        "refs": [
+          "127.0.0.1/findings.json"
+        ],
+        "sources": [
+          "HTTP Enum"
+        ],
+        "wikilink_id": "airecon-finding-cfa1fa2b2786"
+      }
+    ],
+    "relationships": [
+      {
+        "basis": "observed",
+        "count": 1,
+        "evidence": [
+          "tcp/42775 identified as http"
+        ],
+        "first_seen": "2026-12-21T00:40:37Z",
+        "last_seen": "2026-12-21T00:40:37Z",
+        "source": "host:127.0.0.1",
+        "target": "service:127.0.0.1:tcp/42775",
+        "type": "exposes"
+      },
+      {
+        "basis": "observed",
+        "count": 1,
+        "evidence": [
+          "127.0.0.1/scans/tcp42775/robots-127.0.0.1-42775.txt"
+        ],
+        "first_seen": "2026-12-21T00:40:37Z",
+        "last_seen": "2026-12-21T00:40:37Z",
+        "source": "service:127.0.0.1:tcp/42775",
+        "target": "artifact:127.0.0.1/scans/tcp42775/robots-127.0.0.1-42775.txt",
+        "type": "generated"
+      },
+      {
+        "basis": "observed",
+        "count": 1,
+        "evidence": [
+          "127.0.0.1/scans/tcp42775/api-surface-127.0.0.1-42775.json"
+        ],
+        "first_seen": "2026-12-21T00:40:40Z",
+        "last_seen": "2026-12-21T00:40:40Z",
+        "source": "service:127.0.0.1:tcp/42775",
+        "target": "artifact:127.0.0.1/scans/tcp42775/api-surface-127.0.0.1-42775.json",
+        "type": "generated"
+      },
+      {
+        "basis": "observed",
+        "count": 1,
+        "evidence": [
+          "low: HTTP header leak: server (Server banner fingerprint)"
+        ],
+        "first_seen": "2026-12-21T00:40:40Z",
+        "last_seen": "2026-12-21T00:40:40Z",
+        "source": "host:127.0.0.1",
+        "target": "finding:8812bee431f4",
+        "type": "produced"
+      },
+      {
+        "basis": "observed",
+        "count": 1,
+        "evidence": [
+          "info: Page title: It works!"
+        ],
+        "first_seen": "2026-12-21T00:40:40Z",
+        "last_seen": "2026-12-21T00:40:40Z",
+        "source": "host:127.0.0.1",
+        "target": "finding:d41f30058a66",
+        "type": "produced"
+      },
+      {
+        "basis": "observed",
+        "count": 1,
+        "evidence": [
+          "low: Server banner: nginx/1.24.0"
+        ],
+        "first_seen": "2026-12-21T00:40:40Z",
+        "last_seen": "2026-12-21T00:40:40Z",
+        "source": "host:127.0.0.1",
+        "target": "finding:73f8e5a72fbe",
+        "type": "produced"
+      },
+      {
+        "basis": "observed",
+        "count": 1,
+        "evidence": [
+          "info: Missing security headers (Content-Security-Policy, X-Frame-Options, Strict-Transport-Security)"
+        ],
+        "first_seen": "2026-12-21T00:40:40Z",
+        "last_seen": "2026-12-21T00:40:40Z",
+        "source": "host:127.0.0.1",
+        "target": "finding:b56ca4d3b674",
+        "type": "produced"
+      },
+      {
+        "basis": "observed",
+        "count": 1,
+        "evidence": [
+          "low: robots.txt reveals 3 sensitive path(s)"
+        ],
+        "first_seen": "2026-12-21T00:40:40Z",
+        "last_seen": "2026-12-21T00:40:40Z",
+        "source": "host:127.0.0.1",
+        "target": "finding:cfa1fa2b2786",
+        "type": "produced"
+      }
+    ]
+  },
+  "schema": "airecon-interop",
+  "summary": {
+    "coverage": "coverage: 1/1 services identified; 12 ok; 1 completed; 1 skipped; 1 gap(s)",
+    "followups": "follow-ups: 7 open; 2 complete-coverage; 5 verify-finding",
+    "index": {
+      "entities": 9,
+      "execution_records": 14,
+      "inferred_relationships": 0,
+      "relationships": 8
+    },
+    "triage": "5 issue(s) triaged: 0 confirmed, 5 probable, 0 speculative; top: [low/probable] HTTP header leak: server (Server banner fingerprint)",
+    "workflow": "workflow: 4 task node(s); 2 completed; 1 incomplete; 1 pending"
+  },
+  "triage": [
+    {
+      "affected_entities": [
+        "finding:8812bee431f4",
+        "host:127.0.0.1",
+        "service:127.0.0.1:tcp/42775"
+      ],
+      "affected_wikilinks": [
+        "airecon-finding-8812bee431f4",
+        "airecon-host-127-0-0-1",
+        "airecon-service-127-0-0-1-tcp-42775"
+      ],
+      "confidence": "probable",
+      "corroborating_sources": 1,
+      "dependency_chains": [],
+      "duplicate_reports": 0,
+      "issue": "HTTP header leak: server (Server banner fingerprint)",
+      "plugins": [
+        "AI Header Fingerprint"
+      ],
+      "rank": 1,
+      "rationale": "single direct observation with captured evidence",
+      "severity": "low",
+      "targets": [
+        "127.0.0.1"
+      ],
+      "variants": 1
+    },
+    {
+      "affected_entities": [
+        "finding:cfa1fa2b2786",
+        "host:127.0.0.1",
+        "service:127.0.0.1:tcp/42775"
+      ],
+      "affected_wikilinks": [
+        "airecon-finding-cfa1fa2b2786",
+        "airecon-host-127-0-0-1",
+        "airecon-service-127-0-0-1-tcp-42775"
+      ],
+      "confidence": "probable",
+      "corroborating_sources": 1,
+      "dependency_chains": [],
+      "duplicate_reports": 0,
+      "issue": "robots.txt reveals 3 sensitive path(s)",
+      "plugins": [
+        "HTTP Enum"
+      ],
+      "rank": 2,
+      "rationale": "single direct observation with captured evidence",
+      "severity": "low",
+      "targets": [
+        "127.0.0.1"
+      ],
+      "variants": 1
+    },
+    {
+      "affected_entities": [
+        "finding:73f8e5a72fbe",
+        "host:127.0.0.1",
+        "service:127.0.0.1:tcp/42775"
+      ],
+      "affected_wikilinks": [
+        "airecon-finding-73f8e5a72fbe",
+        "airecon-host-127-0-0-1",
+        "airecon-service-127-0-0-1-tcp-42775"
+      ],
+      "confidence": "probable",
+      "corroborating_sources": 1,
+      "dependency_chains": [],
+      "duplicate_reports": 0,
+      "issue": "Server banner: nginx/1.24.0",
+      "plugins": [
+        "HTTP Enum"
+      ],
+      "rank": 3,
+      "rationale": "single direct observation with captured evidence",
+      "severity": "low",
+      "targets": [
+        "127.0.0.1"
+      ],
+      "variants": 1
+    },
+    {
+      "affected_entities": [
+        "finding:b56ca4d3b674",
+        "host:127.0.0.1",
+        "service:127.0.0.1:tcp/42775"
+      ],
+      "affected_wikilinks": [
+        "airecon-finding-b56ca4d3b674",
+        "airecon-host-127-0-0-1",
+        "airecon-service-127-0-0-1-tcp-42775"
+      ],
+      "confidence": "probable",
+      "corroborating_sources": 1,
+      "dependency_chains": [],
+      "duplicate_reports": 0,
+      "issue": "Missing security headers (Content-Security-Policy, X-Frame-Options, Strict-Transport-Security)",
+      "plugins": [
+        "HTTP Enum"
+      ],
+      "rank": 4,
+      "rationale": "single direct observation with captured evidence",
+      "severity": "info",
+      "targets": [
+        "127.0.0.1"
+      ],
+      "variants": 1
+    },
+    {
+      "affected_entities": [
+        "finding:d41f30058a66",
+        "host:127.0.0.1",
+        "service:127.0.0.1:tcp/42775"
+      ],
+      "affected_wikilinks": [
+        "airecon-finding-d41f30058a66",
+        "airecon-host-127-0-0-1",
+        "airecon-service-127-0-0-1-tcp-42775"
+      ],
+      "confidence": "probable",
+      "corroborating_sources": 1,
+      "dependency_chains": [],
+      "duplicate_reports": 0,
+      "issue": "Page title: It works!",
+      "plugins": [
+        "HTTP Enum"
+      ],
+      "rank": 5,
+      "rationale": "single direct observation with captured evidence",
+      "severity": "info",
+      "targets": [
+        "127.0.0.1"
+      ],
+      "variants": 1
+    }
+  ],
+  "version": 1,
+  "workflow": {
+    "counts": {
+      "abandoned": 0,
+      "blocked": 0,
+      "completed": 2,
+      "failed": 0,
+      "incomplete": 1,
+      "pending": 1,
+      "skipped": 0
+    },
+    "nodes": [
+      {
+        "attempts": [],
+        "depends_on": [],
+        "detail": "",
+        "id": "wf-5a5f97a14ca2",
+        "kind": "portscan",
+        "status": "pending",
+        "target": "127.0.0.1"
+      },
+      {
+        "attempts": [
+          {
+            "plugin": "Nmap HTTP",
+            "status": "skipped",
+            "summary": "missing binary: nmap"
+          },
+          {
+            "plugin": "AI Header Fingerprint",
+            "status": "ok",
+            "summary": "ok against service"
+          },
+          {
+            "plugin": "AI JS Config Mining",
+            "status": "ok",
+            "summary": "ok against service"
+          },
+          {
+            "plugin": "HTTP Enum",
+            "status": "ok",
+            "summary": "ok against service"
+          },
+          {
+            "plugin": "Inference Server Detect",
+            "status": "ok",
+            "summary": "ok against service"
+          },
+          {
+            "plugin": "AI Model Fingerprint",
+            "status": "ok",
+            "summary": "ok against service"
+          },
+          {
+            "plugin": "A2A Agent Card Discovery",
+            "status": "ok",
+            "summary": "ok against service"
+          },
+          {
+            "plugin": "AI Health Endpoints",
+            "status": "ok",
+            "summary": "ok against service"
+          },
+          {
+            "plugin": "MCP Enumerate",
+            "status": "ok",
+            "summary": "ok against service"
+          },
+          {
+            "plugin": "OpenAI API Detect",
+            "status": "ok",
+            "summary": "ok against service"
+          },
+          {
+            "plugin": "RAG Probe",
+            "status": "ok",
+            "summary": "ok against service"
+          },
+          {
+            "plugin": "API Surface Scan",
+            "status": "ok",
+            "summary": "ok against service"
+          }
+        ],
+        "depends_on": [
+          "wf-5a5f97a14ca2"
+        ],
+        "detail": "127.0.0.1:42775 (http)",
+        "id": "wf-fe553913fea8",
+        "kind": "service-recon",
+        "status": "incomplete",
+        "target": "127.0.0.1"
+      },
+      {
+        "attempts": [
+          {
+            "plugin": "target-recon",
+            "status": "completed",
+            "summary": "1 services, 5 findings"
+          }
+        ],
+        "depends_on": [
+          "wf-5a5f97a14ca2",
+          "wf-fe553913fea8"
+        ],
+        "detail": "",
+        "id": "wf-ba3ee2586a71",
+        "kind": "target-recon",
+        "status": "completed",
+        "target": "127.0.0.1"
+      },
+      {
+        "attempts": [
+          {
+            "plugin": "Reporting (Markdown)",
+            "status": "ok",
+            "summary": "1 targets"
+          }
+        ],
+        "depends_on": [
+          "wf-ba3ee2586a71"
+        ],
+        "detail": "",
+        "id": "wf-dcc939b99f71",
+        "kind": "engagement-report",
+        "status": "completed",
+        "target": "engagement"
+      }
+    ]
+  }
+}

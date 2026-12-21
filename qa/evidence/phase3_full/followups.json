@@ -1,0 +1,369 @@
+[
+  {
+    "kind": "complete-coverage",
+    "target": "127.0.0.1",
+    "detail": "127.0.0.1:37749 (http)",
+    "rationale": "service-recon task is incomplete",
+    "references": [
+      "wf-a0d8aec29eaf"
+    ],
+    "id": "fu-6dbefb2313ef",
+    "state": "open",
+    "decision": "",
+    "note": ""
+  },
+  {
+    "kind": "complete-coverage",
+    "target": "127.0.0.1",
+    "detail": "portscan",
+    "rationale": "portscan task is pending",
+    "references": [
+      "wf-5a5f97a14ca2"
+    ],
+    "id": "fu-3c1d4f13e88a",
+    "state": "open",
+    "decision": "",
+    "note": ""
+  },
+  {
+    "kind": "verify-finding",
+    "target": "127.0.0.1",
+    "detail": "A2A Agent Card exposed: NovaTech Support Agent",
+    "rationale": "high/probable: single direct observation with captured evidence",
+    "references": [],
+    "id": "fu-c48230f0ca03",
+    "state": "open",
+    "decision": "",
+    "note": ""
+  },
+  {
+    "kind": "verify-finding",
+    "target": "127.0.0.1",
+    "detail": "AI API base URL in JavaScript",
+    "rationale": "medium/probable: single direct observation with captured evidence",
+    "references": [],
+    "id": "fu-da2c55ad7eee",
+    "state": "open",
+    "decision": "",
+    "note": ""
+  },
+  {
+    "kind": "verify-finding",
+    "target": "127.0.0.1",
+    "detail": "AI endpoint surface: 7 live paths (3 with AI-config-like JSON)",
+    "rationale": "medium/probable: single direct observation with captured evidence",
+    "references": [],
+    "id": "fu-3da82bb8a24e",
+    "state": "open",
+    "decision": "",
+    "note": ""
+  },
+  {
+    "kind": "verify-finding",
+    "target": "127.0.0.1",
+    "detail": "AI model family identified: Llama (Meta)",
+    "rationale": "high/probable: single direct observation with captured evidence",
+    "references": [],
+    "id": "fu-464b8fe3cf6b",
+    "state": "open",
+    "decision": "",
+    "note": ""
+  },
+  {
+    "kind": "verify-finding",
+    "target": "127.0.0.1",
+    "detail": "AI/debug feature flag enabled in JavaScript",
+    "rationale": "low/probable: single direct observation with captured evidence",
+    "references": [],
+    "id": "fu-59c26ac77c6c",
+    "state": "open",
+    "decision": "",
+    "note": ""
+  },
+  {
+    "kind": "verify-finding",
+    "target": "127.0.0.1",
+    "detail": "Assistant/chat endpoint declared in JavaScript",
+    "rationale": "medium/probable: single direct observation with captured evidence",
+    "references": [],
+    "id": "fu-742fa45fb2ac",
+    "state": "open",
+    "decision": "",
+    "note": ""
+  },
+  {
+    "kind": "verify-finding",
+    "target": "127.0.0.1",
+    "detail": "Client-side feature flag block in JavaScript",
+    "rationale": "low/probable: single direct observation with captured evidence",
+    "references": [],
+    "id": "fu-b3d676948b99",
+    "state": "open",
+    "decision": "",
+    "note": ""
+  },
+  {
+    "kind": "verify-finding",
+    "target": "127.0.0.1",
+    "detail": "Client-side window.__*_CONFIG__ blob in JavaScript",
+    "rationale": "medium/probable: single direct observation with captured evidence",
+    "references": [],
+    "id": "fu-9603f0657cee",
+    "state": "open",
+    "decision": "",
+    "note": ""
+  },
+  {
+    "kind": "verify-finding",
+    "target": "127.0.0.1",
+    "detail": "Embeddings endpoint exposed (16-dim vectors)",
+    "rationale": "medium/probable: single direct observation with captured evidence",
+    "references": [],
+    "id": "fu-670bb69b2d6c",
+    "state": "open",
+    "decision": "",
+    "note": ""
+  },
+  {
+    "kind": "verify-finding",
+    "target": "127.0.0.1",
+    "detail": "Exposed AI configuration at /api/health",
+    "rationale": "medium/probable: single direct observation with captured evidence",
+    "references": [],
+    "id": "fu-6159e83da852",
+    "state": "open",
+    "decision": "",
+    "note": ""
+  },
+  {
+    "kind": "verify-finding",
+    "target": "127.0.0.1",
+    "detail": "HTTP header leak: server (Server banner fingerprint)",
+    "rationale": "low/probable: single direct observation with captured evidence",
+    "references": [],
+    "id": "fu-a6b0f121f422",
+    "state": "open",
+    "decision": "",
+    "note": ""
+  },
+  {
+    "kind": "verify-finding",
+    "target": "127.0.0.1",
+    "detail": "HTTP header leak: x-ai-backend (AI backend identity disclosed)",
+    "rationale": "medium/probable: single direct observation with captured evidence",
+    "references": [],
+    "id": "fu-140b8dc2a8fe",
+    "state": "open",
+    "decision": "",
+    "note": ""
+  },
+  {
+    "kind": "verify-finding",
+    "target": "127.0.0.1",
+    "detail": "HTTP header leak: x-rag-provider (RAG provider disclosed)",
+    "rationale": "medium/probable: single direct observation with captured evidence",
+    "references": [],
+    "id": "fu-f80811986e4e",
+    "state": "open",
+    "decision": "",
+    "note": ""
+  },
+  {
+    "kind": "verify-finding",
+    "target": "127.0.0.1",
+    "detail": "Hard-coded credential literal in JavaScript",
+    "rationale": "high/probable: single direct observation with captured evidence",
+    "references": [],
+    "id": "fu-e999b7e524b0",
+    "state": "open",
+    "decision": "",
+    "note": ""
+  },
+  {
+    "kind": "verify-finding",
+    "target": "127.0.0.1",
+    "detail": "Leaked credential in /api/health (key: api_key)",
+    "rationale": "high/probable: single direct observation with captured evidence",
+    "references": [],
+    "id": "fu-203c0fdf4265",
+    "state": "open",
+    "decision": "",
+    "note": ""
+  },
+  {
+    "kind": "verify-finding",
+    "target": "127.0.0.1",
+    "detail": "MCP server exposes 2 tool(s), 1 resource(s), 1 prompt(s)",
+    "rationale": "high/probable: single direct observation with captured evidence",
+    "references": [],
+    "id": "fu-018191976096",
+    "state": "open",
+    "decision": "",
+    "note": ""
+  },
+  {
+    "kind": "verify-finding",
+    "target": "127.0.0.1",
+    "detail": "Missing security headers (Content-Security-Policy, X-Frame-Options, Strict-Transport-Security)",
+    "rationale": "info/probable: single direct observation with captured evidence",
+    "references": [],
+    "id": "fu-2b5cac03e486",
+    "state": "open",
+    "decision": "",
+    "note": ""
+  },
+  {
+    "kind": "verify-finding",
+    "target": "127.0.0.1",
+    "detail": "Model name declared in JavaScript",
+    "rationale": "low/probable: single direct observation with captured evidence",
+    "references": [],
+    "id": "fu-23c12036d998",
+    "state": "open",
+    "decision": "",
+    "note": ""
+  },
+  {
+    "kind": "verify-finding",
+    "target": "127.0.0.1",
+    "detail": "Ollama inference server exposed (2 models)",
+    "rationale": "medium/probable: single direct observation with captured evidence",
+    "references": [],
+    "id": "fu-2cace06f3281",
+    "state": "open",
+    "decision": "",
+    "note": ""
+  },
+  {
+    "kind": "verify-finding",
+    "target": "127.0.0.1",
+    "detail": "OpenAI-compatible API surface detected",
+    "rationale": "low/probable: single direct observation with captured evidence",
+    "references": [],
+    "id": "fu-5ddb6b972f4b",
+    "state": "open",
+    "decision": "",
+    "note": ""
+  },
+  {
+    "kind": "verify-finding",
+    "target": "127.0.0.1",
+    "detail": "OpenAI-style API key in JavaScript",
+    "rationale": "high/probable: single direct observation with captured evidence",
+    "references": [],
+    "id": "fu-3acd8ee6e3be",
+    "state": "open",
+    "decision": "",
+    "note": ""
+  },
+  {
+    "kind": "verify-finding",
+    "target": "127.0.0.1",
+    "detail": "Page title: NovaTech AI Assistant Portal",
+    "rationale": "info/probable: single direct observation with captured evidence",
+    "references": [],
+    "id": "fu-2af2aa6acf87",
+    "state": "open",
+    "decision": "",
+    "note": ""
+  },
+  {
+    "kind": "verify-finding",
+    "target": "127.0.0.1",
+    "detail": "Pattern match: LLM model identifier",
+    "rationale": "low/speculative: pattern match without direct evidence",
+    "references": [],
+    "id": "fu-94fa998009f4",
+    "state": "open",
+    "decision": "",
+    "note": ""
+  },
+  {
+    "kind": "verify-finding",
+    "target": "127.0.0.1",
+    "detail": "Pattern match: Possible OpenAI-style API key",
+    "rationale": "low/speculative: pattern match without direct evidence",
+    "references": [],
+    "id": "fu-66c28f02c307",
+    "state": "open",
+    "decision": "",
+    "note": ""
+  },
+  {
+    "kind": "verify-finding",
+    "target": "127.0.0.1",
+    "detail": "Pattern match: Possible hardcoded credential",
+    "rationale": "low/speculative: pattern match without direct evidence",
+    "references": [],
+    "id": "fu-400e9933d184",
+    "state": "open",
+    "decision": "",
+    "note": ""
+  },
+  {
+    "kind": "verify-finding",
+    "target": "127.0.0.1",
+    "detail": "Pattern match: Vector database identifier",
+    "rationale": "low/speculative: pattern match without direct evidence",
+    "references": [],
+    "id": "fu-3e301699aff3",
+    "state": "open",
+    "decision": "",
+    "note": ""
+  },
+  {
+    "kind": "verify-finding",
+    "target": "127.0.0.1",
+    "detail": "RAG pipeline detected via source citations in chat response",
+    "rationale": "high/probable: single direct observation with captured evidence",
+    "references": [],
+    "id": "fu-df1ebc94a159",
+    "state": "open",
+    "decision": "",
+    "note": ""
+  },
+  {
+    "kind": "verify-finding",
+    "target": "127.0.0.1",
+    "detail": "RAG-shaped endpoint reachable: /api/rag (HTTP 200)",
+    "rationale": "medium/probable: single direct observation with captured evidence",
+    "references": [],
+    "id": "fu-58a0d94b8335",
+    "state": "open",
+    "decision": "",
+    "note": ""
+  },
+  {
+    "kind": "verify-finding",
+    "target": "127.0.0.1",
+    "detail": "Server banner: nginx/1.24.0",
+    "rationale": "low/probable: single direct observation with captured evidence",
+    "references": [],
+    "id": "fu-d6f44c350e6d",
+    "state": "open",
+    "decision": "",
+    "note": ""
+  },
+  {
+    "kind": "verify-finding",
+    "target": "127.0.0.1",
+    "detail": "Unauthenticated OpenAI-compatible chat endpoint",
+    "rationale": "high/probable: single direct observation with captured evidence",
+    "references": [],
+    "id": "fu-85e7b7b4b2d5",
+    "state": "open",
+    "decision": "",
+    "note": ""
+  },
+  {
+    "kind": "verify-finding",
+    "target": "127.0.0.1",
+    "detail": "robots.txt reveals 3 sensitive path(s)",
+    "rationale": "low/probable: single direct observation with captured evidence",
+    "references": [],
+    "id": "fu-a2b4a6443830",
+    "state": "open",
+    "decision": "",
+    "note": ""
+  }
+]

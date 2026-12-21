@@ -1,0 +1,14 @@
+{"elapsed_s": null, "plugin": "Nmap HTTP", "service": "127.0.0.1:37749", "status": "skipped", "summary": "missing binary: nmap", "target": "127.0.0.1", "time": "2026-12-21T00:40:29Z"}
+{"elapsed_s": 0.01, "plugin": "AI Header Fingerprint", "service": "127.0.0.1:37749", "status": "ok", "summary": "ok against service", "target": "127.0.0.1", "time": "2026-12-21T00:40:29Z"}
+{"elapsed_s": 0.06, "plugin": "AI JS Config Mining", "service": "127.0.0.1:37749", "status": "ok", "summary": "ok against service", "target": "127.0.0.1", "time": "2026-12-21T00:40:29Z"}
+{"elapsed_s": 0.25, "plugin": "AI Model Fingerprint", "service": "127.0.0.1:37749", "status": "ok", "summary": "ok against service", "target": "127.0.0.1", "time": "2026-12-21T00:40:29Z"}
+{"elapsed_s": 0.3, "plugin": "A2A Agent Card Discovery", "service": "127.0.0.1:37749", "status": "ok", "summary": "ok against service", "target": "127.0.0.1", "time": "2026-12-21T00:40:29Z"}
+{"elapsed_s": 0.97, "plugin": "AI Health Endpoints", "service": "127.0.0.1:37749", "status": "ok", "summary": "ok against service", "target": "127.0.0.1", "time": "2026-12-21T00:40:30Z"}
+{"elapsed_s": 1.07, "plugin": "HTTP Enum", "service": "127.0.0.1:37749", "status": "ok", "summary": "ok against service", "target": "127.0.0.1", "time": "2026-12-21T00:40:30Z"}
+{"elapsed_s": 1.12, "plugin": "Inference Server Detect", "service": "127.0.0.1:37749", "status": "ok", "summary": "ok against service", "target": "127.0.0.1", "time": "2026-12-21T00:40:30Z"}
+{"elapsed_s": 1.16, "plugin": "MCP Enumerate", "service": "127.0.0.1:37749", "status": "ok", "summary": "ok against service", "target": "127.0.0.1", "time": "2026-12-21T00:40:30Z"}
+{"elapsed_s": 1.35, "plugin": "OpenAI API Detect", "service": "127.0.0.1:37749", "status": "ok", "summary": "ok against service", "target": "127.0.0.1", "time": "2026-12-21T00:40:30Z"}
+{"elapsed_s": 1.44, "plugin": "RAG Probe", "service": "127.0.0.1:37749", "status": "ok", "summary": "ok against service", "target": "127.0.0.1", "time": "2026-12-21T00:40:31Z"}
+{"elapsed_s": 2.7, "plugin": "API Surface Scan", "service": "127.0.0.1:37749", "status": "ok", "summary": "ok against service", "target": "127.0.0.1", "time": "2026-12-21T00:40:32Z"}
+{"elapsed_s": 2.71, "plugin": "target-recon", "service": null, "status": "completed", "summary": "1 services, 34 findings", "target": "127.0.0.1", "time": "2026-12-21T00:40:32Z"}
+{"elapsed_s": 0.0, "plugin": "Reporting (Markdown)", "service": null, "status": "ok", "summary": "1 targets", "target": "engagement", "time": "2026-12-21T00:40:32Z"}

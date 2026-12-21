@@ -1,0 +1,92 @@
+
+========================================================================
+SENSITIVITY (full AI mock)  (/tmp/p3_full)
+========================================================================
+[COVERAGE]
+  plugins loaded            : {'services': {'total': 1, 'identified': 1, 'unidentified': 0}, 'executions': {'skipped': 1, 'ok': 12, 'completed': 1}}
+  execution rows            : 14
+  distinct plugins executed : 14
+  execution status counts   : {'skipped': 1, 'ok': 12, 'completed': 1}
+  ADAPTER plugins executed  : NONE (adapters disabled OK)
+  coverage.totals.executions: {'skipped': 1, 'ok': 12, 'completed': 1}
+  coverage==history match   : True
+  coverage gap list present : True (1 entries)
+[ACCURACY]
+  total findings            : 32
+  ground-truth matched      : 12/12
+  AI-surface findings count : 21
+      [AI] A2A Agent Card exposed: NovaTech Support Agent
+      [AI] AI API base URL in JavaScript
+      [  ] AI endpoint surface: 7 live paths (3 with AI-config-like JSON)
+      [AI] AI model family identified: Llama (Meta)
+      [AI] AI/debug feature flag enabled in JavaScript
+      [AI] Assistant/chat endpoint declared in JavaScript
+      [AI] Client-side feature flag block in JavaScript
+      [AI] Client-side window.__*_CONFIG__ blob in JavaScript
+      [AI] Embeddings endpoint exposed (16-dim vectors)
+      [  ] Exposed AI configuration at /api/health
+      [  ] Exposed AI configuration at /api/version
+      [  ] HTTP header leak: server (Server banner fingerprint)
+      [AI] HTTP header leak: x-ai-backend (AI backend identity disclosed)
+      [AI] HTTP header leak: x-rag-provider (RAG provider disclosed)
+      [AI] Hard-coded credential literal in JavaScript
+      [AI] Leaked credential in /api/health (key: api_key)
+      [AI] MCP server exposes 2 tool(s), 1 resource(s), 1 prompt(s)
+      [  ] Missing security headers (Content-Security-Policy, X-Frame-Options, Strict-Transport-Security)
+      [AI] Model name declared in JavaScript
+      [AI] Ollama inference server exposed (2 models)
+      [AI] OpenAI-compatible API surface detected
+      [AI] OpenAI-style API key in JavaScript
+      [  ] Page title: NovaTech AI Assistant Portal
+      [AI] Pattern match: LLM model identifier
+      [AI] Pattern match: Possible OpenAI-style API key
+      [  ] Pattern match: Possible hardcoded credential
+      [  ] Pattern match: Vector database identifier
+      [AI] RAG pipeline detected via source citations in chat response
+      [  ] RAG-shaped endpoint reachable: /api/rag (HTTP 200)
+      [  ] Server banner: nginx/1.24.0
+      [AI] Unauthenticated OpenAI-compatible chat endpoint
+      [  ] robots.txt reveals 3 sensitive path(s)
+[EVIDENCE COMPLETENESS]
+  entity kinds              : {'host': 1, 'service': 1, 'artifact': 11, 'finding': 32, 'external-host': 1}
+  relationships observed/inf: 45 / 0
+  triage issues             : 31
+  workflow nodes            : 4 edges 0
+  vault notes               : 51
+  dangling relationship refs: 90 [('source', 'host:127.0.0.1'), ('target', 'service:127.0.0.1:tcp/37749'), ('source', 'service:127.0.0.1:tcp/37749')]
+
+========================================================================
+SPECIFICITY (plain HTTP control)  (/tmp/p3_plain)
+========================================================================
+[COVERAGE]
+  plugins loaded            : {'services': {'total': 1, 'identified': 1, 'unidentified': 0}, 'executions': {'skipped': 1, 'ok': 12, 'completed': 1}}
+  execution rows            : 14
+  distinct plugins executed : 14
+  execution status counts   : {'skipped': 1, 'ok': 12, 'completed': 1}
+  ADAPTER plugins executed  : NONE (adapters disabled OK)
+  coverage.totals.executions: {'skipped': 1, 'ok': 12, 'completed': 1}
+  coverage==history match   : True
+  coverage gap list present : True (1 entries)
+[ACCURACY]
+  total findings            : 5
+  ground-truth matched      : 0/12
+  FALSE NEGATIVES (missing) : ['A2A Agent Card exposed: NovaTech Support Agent', 'AI model family identified: Llama (Meta)', 'Leaked credential in /api/health (key: api_key)', 'MCP server exposes 2 tool(s)', 'RAG pipeline detected via source citations in chat response', 'Unauthenticated OpenAI-compatible chat endpoint', 'OpenAI-style API key in JavaScript', 'Embeddings endpoint exposed (16-dim vectors)', 'Ollama inference server exposed (2 models)', 'Exposed AI configuration at /api/health', 'HTTP header leak: x-ai-backend (AI backend identity disclosed)', 'HTTP header leak: x-rag-provider (RAG provider disclosed)']
+  AI-surface findings count : 0
+      [  ] HTTP header leak: server (Server banner fingerprint)
+      [  ] Missing security headers (Content-Security-Policy, X-Frame-Options, Strict-Transport-Security)
+      [  ] Page title: It works!
+      [  ] Server banner: nginx/1.24.0
+      [  ] robots.txt reveals 3 sensitive path(s)
+[EVIDENCE COMPLETENESS]
+  entity kinds              : {'host': 1, 'service': 1, 'artifact': 2, 'finding': 5}
+  relationships observed/inf: 8 / 0
+  triage issues             : 5
+  workflow nodes            : 4 edges 0
+  vault notes               : 14
+  dangling relationship refs: 16 [('source', 'host:127.0.0.1'), ('target', 'service:127.0.0.1:tcp/42775'), ('source', 'service:127.0.0.1:tcp/42775')]
+
+========================================================================
+SUMMARY
+========================================================================
+  SENSITIVITY: 12/13 ground-truth matched, FN=0, adapters_ran=0
+  SPECIFICITY: 0 AI findings on plain host (expect 0 => FP=0), adapters_ran=0
