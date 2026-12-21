@@ -1,0 +1,43 @@
+########## NGINX specificity 3-run (expect 0 AI, deterministic) ##########
+  nginx run 1: total=4 AI-findings=0 wall=.295505836s
+  nginx run 2: total=4 AI-findings=0 wall=.322450772s
+  nginx run 3: total=4 AI-findings=0 wall=.306706134s
+########## MIXED traditional+AI 3-run (ollama+qdrant+chroma+nginx+mcp on one host) ##########
+  mixed run 1: wall=.801308983s
+  findings: 24 by-svc: {'127.0.0.1:8000': 2, '127.0.0.1:8085': 4, '127.0.0.1:3001': 5, '127.0.0.1:6333': 5, '127.0.0.1:11434': 5, '127.0.0.1': 3} entities: {'host': 1, 'service': 5, 'artifact': 13, 'finding': 24, 'external-host': 5}
+  mixed run 2: wall=.765180240s
+  findings: 24 by-svc: {'127.0.0.1:8000': 2, '127.0.0.1:8085': 4, '127.0.0.1:3001': 5, '127.0.0.1:6333': 5, '127.0.0.1:11434': 5, '127.0.0.1': 3} entities: {'host': 1, 'service': 5, 'artifact': 13, 'finding': 24, 'external-host': 5}
+  mixed run 3: wall=.761411341s
+  findings: 24 by-svc: {'127.0.0.1:8000': 2, '127.0.0.1:8085': 4, '127.0.0.1:3001': 5, '127.0.0.1:6333': 5, '127.0.0.1:11434': 5, '127.0.0.1': 3} entities: {'host': 1, 'service': 5, 'artifact': 13, 'finding': 24, 'external-host': 5}
+=== MIXED run1 findings per service ===
+-- 127.0.0.1 (3):
+     low      Pattern match: AI framework identifier
+     low      Pattern match: LLM model identifier
+     low      Pattern match: Vector database identifier
+-- 127.0.0.1:11434 (5):
+     info     Missing security headers (Content-Security-Policy, X-Frame-Options, Strict-Transport-Security)
+     low      Exposed AI configuration at /api/version
+     medium   AI endpoint surface: 5 live paths (3 with AI-config-like JSON)
+     medium   Ollama inference server exposed (1 models)
+     medium   OpenAI-compatible inference server exposed (1 models)
+-- 127.0.0.1:3001 (5):
+     high     MCP server exposes 16 tool(s), 8 resource(s), 4 prompt(s)
+     info     Missing security headers (X-Frame-Options, Strict-Transport-Security)
+     info     Page title: Error
+     low      HTTP header leak: x-powered-by (Backend framework fingerprint)
+     low      X-Powered-By: Express
+-- 127.0.0.1:6333 (5):
+     info     Missing security headers (Content-Security-Policy, X-Frame-Options, Strict-Transport-Security)
+     low      AI endpoint surface: 2 live paths
+     low      Exposed status endpoint: /healthz
+     low      Exposed status endpoint: /metrics
+     low      Exposed status endpoint: /readyz
+-- 127.0.0.1:8000 (2):
+     info     Missing security headers (Content-Security-Policy, X-Frame-Options, Strict-Transport-Security)
+     medium   AI endpoint surface: 2 live paths (1 with AI-config-like JSON)
+-- 127.0.0.1:8085 (4):
+     info     Missing security headers (Content-Security-Policy, X-Frame-Options, Strict-Transport-Security)
+     info     Page title: Welcome to nginx!
+     low      HTTP header leak: server (Server banner fingerprint)
+     low      Server banner: nginx/1.31.11
+DONE

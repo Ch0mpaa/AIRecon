@@ -1,0 +1,15 @@
+rc=0 wall=38.265931408s
+=== nmap/skipped execution rows ===
+  Nmap HTTP -> ok | ok against service
+  Nmap HTTP -> ok | ok against service
+  Nmap HTTP -> ok | ok against service
+  Nmap HTTP -> ok | ok against service
+=== nmap refinement log lines ===
+  1 target(s) | output: /tmp/p5_root_nmap/
+=== service names after nmap refinement ===
+  service:127.0.0.1:tcp/3001 | name= http
+  service:127.0.0.1:tcp/6333 | name= http
+  service:127.0.0.1:tcp/8085 | name= http
+  service:127.0.0.1:tcp/11434 | name= http
+=== MCP finding (root path => inspector CLI) ===
+DONE

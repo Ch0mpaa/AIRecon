@@ -1,0 +1,4 @@
+nmap -sT -sV labels (the tool's own identification):
+6333/tcp  open  unknown
+8085/tcp  open  http    nginx 1.31.11
+11434/tcp open  http    Golang net/http server

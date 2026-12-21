@@ -1,0 +1,86 @@
+########## ollama (port 11434) rc=0 wall=.275470447s ##########
+ exec: {'skipped': 1, 'ok': 12, 'completed': 1}
+ entities: {'host': 1, 'service': 1, 'artifact': 1} rels: 2
+ vault: 8
+ TOTAL findings: 0
+
+########## openwebui (port 3000) rc=0 wall=.476692210s ##########
+ exec: {'skipped': 1, 'ok': 12, 'completed': 1}
+ entities: {'host': 1, 'service': 1, 'artifact': 24, 'finding': 31} rels: 56
+ vault: 61
+   [AI] medium   AI endpoint surface: 61 live paths (2 with AI-config-like JSON)
+   [AI] low      Exposed AI configuration at /api/config
+   [AI] low      Exposed AI configuration at /api/version
+   [  ] low      Exposed status endpoint: /-/health
+   [  ] low      Exposed status endpoint: /-/ready
+   [  ] low      Exposed status endpoint: /api/debug
+   [  ] low      Exposed status endpoint: /api/health
+   [  ] low      Exposed status endpoint: /api/info
+   [  ] low      Exposed status endpoint: /api/settings
+   [  ] low      Exposed status endpoint: /api/status
+   [  ] low      Exposed status endpoint: /api/v1/config
+   [  ] low      Exposed status endpoint: /api/v2/config
+   [  ] low      Exposed status endpoint: /debug
+   [AI] low      Exposed status endpoint: /get_model_info
+   [  ] low      Exposed status endpoint: /healthz
+   [  ] low      Exposed status endpoint: /info
+   [  ] low      Exposed status endpoint: /metrics
+   [  ] low      Exposed status endpoint: /readyz
+   [  ] low      Exposed status endpoint: /server_info
+   [  ] low      Exposed status endpoint: /status
+   [  ] low      Exposed status endpoint: /v1/health
+   [  ] low      Exposed status endpoint: /version
+   [  ] low      HTTP header leak: server (Server banner fingerprint)
+   [  ] info     Missing security headers (Content-Security-Policy, X-Frame-Options, Strict-Transport-Security)
+   [  ] info     Page title: Open WebUI
+   [AI] medium   RAG-shaped endpoint reachable: /api/knowledge (HTTP 200)
+   [AI] medium   RAG-shaped endpoint reachable: /api/knowledgebase (HTTP 200)
+   [AI] medium   RAG-shaped endpoint reachable: /api/rag (HTTP 200)
+   [AI] medium   RAG-shaped endpoint reachable: /api/search (HTTP 200)
+   [AI] medium   RAG-shaped endpoint reachable: /api/vector (HTTP 200)
+   [  ] low      Server banner: uvicorn
+ TOTAL findings: 31
+
+########## qdrant (port 6333) rc=0 wall=.292597955s ##########
+ exec: {'skipped': 1, 'ok': 12, 'completed': 1}
+ entities: {'host': 1, 'service': 1, 'artifact': 4, 'finding': 6} rels: 11
+ vault: 17
+   [AI] low      AI endpoint surface: 2 live paths
+   [  ] low      Exposed status endpoint: /healthz
+   [  ] low      Exposed status endpoint: /metrics
+   [  ] low      Exposed status endpoint: /readyz
+   [  ] info     Missing security headers (Content-Security-Policy, X-Frame-Options, Strict-Transport-Security)
+   [AI] low      Pattern match: Vector database identifier
+ TOTAL findings: 6
+
+########## chroma (port 8000) rc=0 wall=.329539622s ##########
+ exec: {'skipped': 1, 'ok': 12, 'completed': 1}
+ entities: {'host': 1, 'service': 1, 'artifact': 1, 'finding': 3} rels: 5
+ vault: 11
+   [AI] medium   AI endpoint surface: 2 live paths (1 with AI-config-like JSON)
+   [  ] info     Missing security headers (Content-Security-Policy, X-Frame-Options, Strict-Transport-Security)
+   [AI] low      Pattern match: Vector database identifier
+ TOTAL findings: 3
+
+########## nginx (port 8085) rc=0 wall=.319931386s ##########
+ exec: {'skipped': 1, 'ok': 12, 'completed': 1}
+ entities: {'host': 1, 'service': 1, 'artifact': 1, 'finding': 4, 'external-host': 3} rels: 9
+ vault: 15
+   [  ] low      HTTP header leak: server (Server banner fingerprint)
+   [  ] info     Missing security headers (Content-Security-Policy, X-Frame-Options, Strict-Transport-Security)
+   [  ] info     Page title: Welcome to nginx!
+   [  ] low      Server banner: nginx/1.31.11
+ TOTAL findings: 4
+
+########## mcp (port 3001) rc=0 wall=.313577920s ##########
+ exec: {'skipped': 1, 'ok': 12, 'completed': 1}
+ entities: {'host': 1, 'service': 1, 'artifact': 2, 'finding': 5, 'external-host': 2} rels: 10
+ vault: 16
+   [  ] low      HTTP header leak: x-powered-by (Backend framework fingerprint)
+   [AI] high     MCP server exposes 16 tool(s), 8 resource(s), 4 prompt(s)
+   [  ] info     Missing security headers (X-Frame-Options, Strict-Transport-Security)
+   [  ] info     Page title: Error
+   [  ] low      X-Powered-By: Express
+ TOTAL findings: 5
+
+DONE

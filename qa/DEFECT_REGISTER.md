@@ -25,6 +25,40 @@ Every defect below carries four fixed fields: **Evidence · Reproducible isolate
 
 ---
 
+## Phase 5 real-environment acceptance — 2026-12-21 (commit `19fade6`, dedicated root lab machine)
+
+Real-service matrix (Ollama 0.40.25, Open WebUI 0.7.2, Qdrant 1.20.4, ChromaDB, MCP server-everything 2.5.0,
+nginx 1.31.11, mixed host; vLLM infeasible — no GPU). Detail: `REAL_ENVIRONMENT_VALIDATION.md`,
+`RELEASE_READINESS.md`, `qa/evidence/phase5_*`.
+
+- **Specificity CONFIRMED:** traditional nginx → **0 AI findings** (×3 deterministic runs). Reproducibility
+  deterministic across 3 runs (per-service + mixed 24/24/24). Graphs resolve (mixed: 48 entities, 0 dangling,
+  0 unresolved backlinks). Fast/light (~0.3–0.8 s, ~50 MB RSS).
+- **NEW FINDING — D-09 (MEDIUM, OPEN): SPA soft-404 over-reporting.** Against a single-page-app AI frontend
+  (Open WebUI) that returns `200 + index.html` for every path, AIRecon's endpoint-wordlist / RAG-probe /
+  health-endpoint plugins report catch-all 200s as live endpoints → ~25 false positives (5 "RAG-shaped
+  endpoint reachable", ~18 "status endpoint", inflated "61 live paths"). Genuine signals (`/api/config`,
+  `/api/version`) are true positives. Recommend soft-404/catch-all detection. Evidence:
+  `phase5_analysis/openwebui_spa_soft404.txt`.
+- **Nmap refinement re-check → RESOLVED for AIRecon (INFO).** On real root, `nmap -sV` itself still mislabels
+  non-standard HTTP ports (Qdrant `6333 → unknown`; cf. benchmark `8888 → sun-answerbook?`), but AIRecon's
+  own HTTP-probe identification labels every service `http` correctly and the root nmap refinement
+  (*Nmap HTTP* `ok` ×4) does not corrupt it. The mislabel is an nmap-tool property, not an AIRecon defect.
+- **Metadata vs capacity (clarification):** AIRecon READS model metadata (`/api/tags`, `/v1/models`) and does
+  behavioral family fingerprinting (chat probes); it does **not** test context capacity. No capacity claim.
+- **Graceful dependency failure CONFIRMED:** service down (Ollama/MCP) → honest no-finding, no crash;
+  external tools/nmap skipped honestly when unavailable.
+
+**Corrected external-adapter integration matrix (authoritative):** **3 of 6 VERIFIED** — ModelScan 0.8.8,
+Schemathesis 4.36.4, MCP Inspector external binary 2.13.0 (`--strict`). **MCP native JSON-RPC fallback = a
+SEPARATE, LIMITED path** (misses capability-gated tools e.g. `get-roots-list` → 16 vs 17; no `--strict`).
+**3 UNVERIFIED & DISABLED** — garak / PyRIT / promptfoo (`[cyber]`-gated, Phase 4B plan only).
+
+**Release readiness:** **GO** for the native core + the 3 verified adapters; **NO-GO** for the 3 LLM
+red-team adapters (Cyber Verification required). See `RELEASE_READINESS.md`.
+
+---
+
 ## Phase 4C root-enabled validation — 2026-12-21 (commit `19fade6`, dedicated root lab machine)
 
 Performed on a genuinely root-capable Kali machine (real passwordless sudo, Node v24.21.0). Detail +

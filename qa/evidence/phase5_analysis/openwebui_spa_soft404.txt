@@ -1,0 +1,6 @@
+# Open WebUI SPA soft-404 false-positive evidence
+bogus /api/zzzznonsense123 ->
+HTTP 200 content-type=text/html; charset=utf-8
+/api/rag ->
+HTTP 200 content-type=text/html; charset=utf-8
+(both return 200 + text/html index => RAG/status/61-paths findings are SPA catch-all FPs)
