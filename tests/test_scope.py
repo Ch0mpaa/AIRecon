@@ -278,7 +278,8 @@ def test_pyrit_out_of_scope_server_url_is_refused(
     assert "169.254.99.99" in refusals[0]
 
 
-def test_adapter_runs_in_scope_services(tmp_path, monkeypatch):
+def test_adapter_runs_in_scope_services(
+        tmp_path, monkeypatch, fake_containment):
     """A command whose destinations are all inside the bound scope
     (including the target's own service URL) executes normally —
     behind the enforcing egress guard, with every proxy variable

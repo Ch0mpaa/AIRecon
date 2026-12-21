@@ -376,7 +376,7 @@ def test_engine_skips_when_binary_missing(tmp_path, monkeypatch):
 
 
 def test_engine_e2e_adapter_finding_reaches_the_pipeline(
-        tmp_path, monkeypatch):
+        tmp_path, monkeypatch, fake_containment):
     results = tmp_path / "results"
     # The adapter never talks to the scanned service, but the engine
     # still probes it; serve plain 404s so nothing else interferes.

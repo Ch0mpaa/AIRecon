@@ -20,6 +20,7 @@ import httpx
 
 from . import (
     __version__,
+    containment,
     coverage,
     evidence,
     interop,
@@ -28,6 +29,7 @@ from . import (
     triage,
     workflow,
 )
+from .adapters import spawn_contained
 from .evidence import INFERRED, OBSERVED, EvidenceIndex
 from .net import grab_banner, tcp_connect_scan, udp_scan
 from .nmap_refine import refine_services
@@ -362,6 +364,9 @@ class Engine:
     async def run(self):
         self.check_ownership()
         self._authorize_scope()
+        # Containment resources never survive a crashed prior run:
+        # sweep stale namespaces/veths/firewall tables left behind.
+        await containment.sweep_stale()
         engine_cfg = self.cfg.get("engine", {})
         self._bind_request_budgets(engine_cfg)
         self._sem = asyncio.Semaphore(int(engine_cfg.get("concurrency", 40)))
@@ -407,9 +412,11 @@ class Engine:
                     else:
                         await self._recon_target(target)
                 finally:
-                    # The enforcing egress boundary dies with the
-                    # target's recon — including on timeout abandonment
-                    # — so no adapter process outlives its scope.
+                    # The enforcing boundaries die with the target's
+                    # recon — including on timeout abandonment — so no
+                    # adapter process or network namespace outlives its
+                    # scope.
+                    await target.stop_network_containment()
                     target.stop_egress_guard()
         finally:
             # Unbind the enforcement hook before the offline reporting
@@ -626,6 +633,16 @@ class Engine:
         log.info("Target: %s", target.address)
         target.setup_dirs()
         target.index = self.index
+        supported, reason = containment.platform_support()
+        if supported:
+            target.log(
+                "external tool processes will run inside OS-level "
+                "network containment (network namespace + nftables "
+                "redirect + scope-checking relay)")
+        else:
+            target.log(
+                f"external tools disabled on this platform: {reason}; "
+                "native engine functionality is unaffected")
         if self.resume:
             reused = self._load_prior_findings(target)
             if reused:
@@ -654,6 +671,16 @@ class Engine:
                     summary = f"missing binary: {', '.join(missing)}"
                     log.info("[%s] skipped (%s)", plugin.name, summary)
                     target.log(f"[{plugin.name}] skipped: {summary}")
+                    self.index.record_execution(
+                        target.address, plugin.name, None, "skipped",
+                        None, summary)
+                    continue
+                disabled = self._external_tools_disabled(plugin)
+                if disabled:
+                    summary = f"external tools disabled: {disabled}"
+                    log.info("[%s] skipped (%s)", plugin.name, summary)
+                    target.log_error(
+                        f"[{plugin.name}] skipped: {summary}")
                     self.index.record_execution(
                         target.address, plugin.name, None, "skipped",
                         None, summary)
@@ -846,10 +873,34 @@ class Engine:
             return {}
         if not tcp_ports and not udp_ports:
             return {}
+        supported, reason = containment.platform_support()
+        if not supported:
+            target.log_error(
+                f"nmap -sV refinement skipped: external tools "
+                f"disabled: {reason}; using built-in classifiers")
+            log.info("nmap refinement unavailable for %s (%s); using "
+                     "built-in classifiers", target.address, reason)
+            return {}
         timeout = float(engine_cfg.get("nmap_refine_timeout", 300.0))
+        try:
+            boundary = await target.network_containment()
+        except (containment.ContainmentError, ScopeError) as exc:
+            target.log_error(
+                f"nmap -sV refinement skipped: network containment "
+                f"unavailable ({exc}); using built-in classifiers")
+            log.info("nmap refinement unavailable for %s (%s); using "
+                     "built-in classifiers", target.address, exc)
+            return {}
+
+        async def _spawn(argv, *, stdout, stderr):
+            return await spawn_contained(
+                target, argv, label="nmap-refine",
+                stdout=stdout, stderr=stderr)
+
         names = await refine_services(
             target.address, tcp_ports=tcp_ports, udp_ports=udp_ports,
-            timeout=timeout)
+            timeout=timeout, spawn=_spawn,
+            connect_only=boundary.connect_only)
         if names:
             target.log(f"nmap -sV refinement identified {len(names)} "
                        f"service(s)")
@@ -887,6 +938,20 @@ class Engine:
         return [b for b in getattr(plugin, "requires", ())
                 if shutil.which(b) is None]
 
+    @staticmethod
+    def _external_tools_disabled(plugin):
+        """Why this plugin's external tools cannot run, or None.
+
+        Plugins that spawn external processes (non-empty ``requires``)
+        need OS-level network containment; on platforms without it the
+        engine disables them honestly instead of launching uncontained
+        processes. Pure-Python plugins are unaffected.
+        """
+        if not getattr(plugin, "requires", ()):
+            return None
+        supported, reason = containment.platform_support()
+        return None if supported else reason
+
     async def _run_service_scan(self, plugin, service):
         if self._sem is None:
             raise RuntimeError("engine not started; run() must run first")
@@ -903,6 +968,20 @@ class Engine:
                     service.target.address, plugin.name,
                     f"{service.host}:{service.port}", "skipped", None,
                     summary)
+                return
+            disabled = self._external_tools_disabled(plugin)
+            if disabled:
+                summary = f"external tools disabled: {disabled}"
+                log.info("[%s] skipped (%s) against %s:%d",
+                         plugin.name, summary, service.host,
+                         service.port)
+                service.target.log_error(
+                    f"[{plugin.name}] skipped against "
+                    f"{service.host}:{service.port}: {summary}")
+                self.index.record_execution(
+                    service.target.address, plugin.name,
+                    f"{service.host}:{service.port}", "skipped",
+                    None, summary)
                 return
             if (self.resume
                     and (service.target.address, plugin.name,

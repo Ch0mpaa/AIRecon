@@ -18,6 +18,7 @@ import pytest
 from airecon.adapters import ToolAdapter
 from airecon.engine import Engine
 from airecon.plugins import ServiceScan
+from airecon.scope import Scope
 from airecon.targets import Service, parse_targets
 
 CONFIG = {
@@ -58,6 +59,9 @@ def _service(tmp_path, service_name, port, protocol="tcp",
              address="127.0.0.1"):
     target = parse_targets([address],
                            results_dir=str(tmp_path / "results"))[0]
+    # Mirror the engine's invocation-authorizes-targets rule so the
+    # spawn choke point's scope layer is satisfiable in tests.
+    target.authorized_scope = Scope([address])
     return Service(target, protocol, port, service_name)
 
 
@@ -284,7 +288,7 @@ def test_engine_skips_nmap_plugins_when_binary_missing(
 # ------------------------------------------------------ execution path
 
 def test_run_captures_output_for_pattern_extraction(
-        tmp_path, monkeypatch, loaded):
+        tmp_path, monkeypatch, loaded, fake_containment):
     p = _nmap(loaded)["Nmap HTTP"]
     svc = _service(tmp_path, "https", 443)
     seen_argv = []

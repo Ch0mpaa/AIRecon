@@ -8,6 +8,7 @@ from pathlib import Path
 
 import httpx
 
+from . import containment
 from .egress import EgressGuard
 from .evidence import OBSERVED, EvidenceIndex
 from .plugins import Finding
@@ -147,6 +148,9 @@ class Target:
         # lazily started by the adapter choke point, stopped by the
         # engine when the target's recon ends (airecon/egress.py).
         self._egress_guard = None
+        # OS-enforced network containment for external tool processes;
+        # same lifecycle as the egress guard (airecon/containment.py).
+        self._network_containment = None
 
     @property
     def results_root(self):
@@ -256,6 +260,57 @@ class Target:
         if self._egress_guard is not None:
             self._egress_guard.stop()
             self._egress_guard = None
+
+    async def network_containment(self):
+        """The OS-enforced network boundary for external tool processes.
+
+        Lazily builds this target's network namespace: every TCP
+        connection a contained process attempts — including raw sockets
+        that ignore proxy settings — is redirected to a worker that
+        forwards through the host-side scope-checking relay. Fail-closed:
+        no bound scope, an unsupported platform, or a failed setup means
+        no external process, ever.
+        """
+        if self._network_containment is None:
+            scope = getattr(self, "authorized_scope", None)
+            if scope is None:
+                raise ScopeError(
+                    f"no authorized engagement scope is bound to "
+                    f"{self.address}; refusing to launch external tools")
+            supported, reason = containment.platform_support()
+            if not supported:
+                self.log_error(
+                    "OS-level network containment is unavailable: "
+                    f"{reason}; external tool execution fails closed")
+                raise containment.ContainmentError(
+                    f"OS-level network containment is unavailable: "
+                    f"{reason}")
+            guard = await self.egress_guard()
+            instance = containment.NetworkContainment(scope, guard.port)
+            try:
+                await instance.start()
+            except containment.ContainmentError as exc:
+                self.log_error(
+                    "network containment failed to start; external "
+                    f"tool execution fails closed: {exc}")
+                raise
+            self._network_containment = instance
+            self.log(
+                "network containment established: " + instance.status_line())
+        return self._network_containment
+
+    async def stop_network_containment(self):
+        """Tear down the OS boundary; the target fails closed afterwards."""
+        instance = self._network_containment
+        if instance is None:
+            return
+        self._network_containment = None
+        if instance.refusals:
+            self.log_error(
+                f"containment relay refused {len(instance.refusals)} "
+                f"out-of-scope connection attempt(s): "
+                + ", ".join(instance.refusals[:10]))
+        await instance.stop()
 
     def log(self, line):
         self.log_lines.append(line)

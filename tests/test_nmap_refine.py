@@ -144,7 +144,8 @@ def _nmap_xml(*entries):
     return "".join(parts).encode("utf-8")
 
 
-def test_engine_tcp_refinement_wins_over_fallback(tmp_path, monkeypatch):
+def test_engine_tcp_refinement_wins_over_fallback(
+        tmp_path, monkeypatch, fake_containment):
     """nmap names the port it can (8080 -> vnc); the port it cannot
     (8081) is the only one that reaches the built-in identifier."""
 
@@ -189,7 +190,8 @@ def test_engine_tcp_refinement_wins_over_fallback(tmp_path, monkeypatch):
                for line in t.log_lines)
 
 
-def test_engine_udp_refinement_wins_over_fallback(tmp_path, monkeypatch):
+def test_engine_udp_refinement_wins_over_fallback(
+        tmp_path, monkeypatch, fake_containment):
     """Same contract on UDP: nmap-named port becomes a service, the
     unnamed one falls back to the response classifier and stays
     unidentified when that also fails."""
@@ -240,7 +242,8 @@ def test_engine_udp_refinement_wins_over_fallback(tmp_path, monkeypatch):
     assert classify_calls == [9998]
 
 
-def test_engine_falls_back_when_nmap_run_fails(tmp_path, monkeypatch):
+def test_engine_falls_back_when_nmap_run_fails(
+        tmp_path, monkeypatch, fake_containment):
     """Nonzero exit / garbage output: every port falls back to the
     built-in identifier and the outcome is logged honestly."""
 

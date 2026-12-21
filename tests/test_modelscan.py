@@ -260,7 +260,7 @@ def test_engine_skips_when_binary_missing(tmp_path, monkeypatch):
 
 
 def test_engine_e2e_adapter_finding_reaches_the_pipeline(
-        tmp_path, monkeypatch):
+        tmp_path, monkeypatch, fake_containment):
     results = tmp_path / "results"
     # Loot a malicious pickle before the scan: the gate needs a real
     # model file to open.

@@ -150,7 +150,7 @@ def test_vault_section_rendering():
 # ------------------------------------------------- engine pipeline e2e
 
 def test_engine_e2e_classification_reaches_entities_and_vault(
-        tmp_path, monkeypatch):
+        tmp_path, monkeypatch, fake_containment):
     from airecon.adapters import ToolAdapter
 
     results = tmp_path / "results"

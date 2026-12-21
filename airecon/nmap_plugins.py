@@ -20,6 +20,7 @@ from __future__ import annotations
 import asyncio
 import shlex
 
+from .adapters import spawn_contained
 from .plugins import ServiceScan
 
 
@@ -103,12 +104,18 @@ class NmapScriptScan(ServiceScan):
     # ---- execution ---------------------------------------------------------
     async def run(self, service):
         argv = self.build_command(service)
+        containment = await service.target.network_containment()
+        if containment.connect_only:
+            # Raw SYN scans and host discovery cannot traverse the
+            # containment relay; force the connect() scan mode and
+            # disable DNS/host discovery so the scan works inside the
+            # network namespace.
+            argv = ["nmap", "-Pn", "-n", "-sT", *argv[1:]]
         service.target.log(f"{self.name} {' '.join(argv)}")
-        proc = await asyncio.create_subprocess_exec(
-            *argv,
+        proc = await spawn_contained(
+            service.target, argv, label=self.name,
             stdout=asyncio.subprocess.PIPE,
-            stderr=asyncio.subprocess.STDOUT,
-        )
+            stderr=asyncio.subprocess.STDOUT)
         out, _ = await proc.communicate()
         # nmap writes the -oN/-oX files itself; stdout carries the same
         # report, so capture it for pattern extraction.

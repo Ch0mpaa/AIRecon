@@ -33,6 +33,48 @@ _URL_RE = re.compile(r"[A-Za-z][A-Za-z0-9+.-]*://[^\s\"'<>\\]+")
 _BRACKET_RE = re.compile(r"^\[([0-9A-Fa-f:.]+)\]")
 
 
+async def spawn_contained(target, argv, *, label, stdout, stderr):
+    """The single spawn choke point for every external tool process.
+
+    Three enforcing layers, fail-closed on each:
+
+    1. Pre-spawn inspection: every destination visible in ``argv`` must
+       be inside the target's authorized engagement scope.
+    2. The target's :class:`~airecon.egress.EgressGuard` userland
+       proxy: proxy-honoring egress is scope-checked again at the guard.
+    3. OS-level network containment: on supported Linux the process
+       runs inside a network namespace whose nftables rules redirect
+       ALL locally-generated TCP — including raw sockets that ignore
+       proxy settings — through the scope-checking relay.
+
+    No bound scope, no guard, no containment: no process.
+    """
+    scope = getattr(target, "authorized_scope", None)
+    if scope is None:
+        target.log_error(
+            f"[{label}] refused: no authorized engagement scope is "
+            "bound; failing closed")
+        raise ScopeError(
+            "no authorized engagement scope is bound to this "
+            "engagement; refusing to launch external tools")
+    for destination in _argv_destinations(argv):
+        if not scope.covers(destination):
+            target.log_error(
+                f"[{label}] refused: {destination} is outside the "
+                "authorized engagement scope")
+            raise ScopeError(
+                f"external tool command targets {destination}, which "
+                f"is outside the authorized engagement scope")
+    guard = await target.egress_guard()
+    containment = await target.network_containment()
+    return await asyncio.create_subprocess_exec(
+        *containment.wrap_argv(argv),
+        stdout=stdout,
+        stderr=stderr,
+        env=guard.spawn_env(),
+    )
+
+
 def _argv_destinations(argv):
     """Yield every network destination the final argv points at."""
     destinations = set()
@@ -132,38 +174,18 @@ class ToolAdapter(ServiceScan):
         """Run argv; return (returncode, stdout) or (None, b"") on timeout.
 
         The subprocess is killed and reaped when it exceeds the budget.
-        This is the containment choke point for every adapter process:
-        the argv's visible destinations are refused pre-spawn (layer 1),
-        and the process itself is launched behind the target's enforcing
-        egress guard (layer 2) so that egress outside the authorized
-        scope is refused at the guard no matter how the destination was
-        learned. Fail-closed: no bound scope, no guard, no process.
+        Spawning goes through :func:`spawn_contained` — the choke point
+        that refuses out-of-scope argv destinations pre-spawn, launches
+        behind the target's enforcing egress guard, and, on supported
+        Linux, inside the target's OS-level network containment so even
+        proxy-ignoring raw sockets cannot egress outside the authorized
+        scope. Fail-closed: no bound scope, no guard, no containment,
+        no process.
         """
-        target = service.target
-        scope = getattr(target, "authorized_scope", None)
-        if scope is None:
-            target.log_error(
-                f"[{self.name}] refused: no authorized engagement "
-                "scope is bound; failing closed")
-            raise ScopeError(
-                f"adapter command for {service.host} has no authorized "
-                "engagement scope; refusing to launch external tools")
-        for destination in _argv_destinations(argv):
-            if not scope.covers(destination):
-                target.log_error(
-                    f"[{self.name}] refused: {destination} is "
-                    "outside the authorized engagement scope")
-                raise ScopeError(
-                    f"adapter command for {service.host} targets "
-                    f"{destination}, which is outside the authorized "
-                    "engagement scope")
-        guard = await target.egress_guard()
-        proc = await asyncio.create_subprocess_exec(
-            *argv,
+        proc = await spawn_contained(
+            service.target, argv, label=self.name,
             stdout=asyncio.subprocess.PIPE,
-            stderr=asyncio.subprocess.STDOUT,
-            env=guard.spawn_env(),
-        )
+            stderr=asyncio.subprocess.STDOUT)
         try:
             out, _ = await asyncio.wait_for(proc.communicate(), timeout=timeout)
         except asyncio.TimeoutError:

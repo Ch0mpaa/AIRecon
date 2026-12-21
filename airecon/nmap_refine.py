@@ -83,18 +83,28 @@ def parse_version_xml(text):
 
 
 async def refine_services(host, tcp_ports=(), udp_ports=(),
-                          timeout=DEFAULT_TIMEOUT):
+                          timeout=DEFAULT_TIMEOUT, *, spawn=None,
+                          connect_only=False):
     """Version-scan already-discovered open ports with nmap.
+
+    ``spawn`` is the process choke point (see
+    :func:`airecon.adapters.spawn_contained`); the engine passes the
+    target-bound contained spawn so the version scan runs inside the
+    target's OS-level network containment. ``connect_only`` forces the
+    nmap flags that work inside the containment relay.
 
     Returns {(protocol, port): service_name}; {} when nmap is missing,
     the scan fails or times out, or the output is unusable.
     """
     argv = build_version_argv(tcp_ports, udp_ports)
-    if argv is None or not nmap_available():
+    if argv is None or not nmap_available() or spawn is None:
+        # No nmap, or no enforcing spawn choke point: fail closed.
         return {}
+    if connect_only:
+        argv = ["nmap", "-Pn", "-n", "-sT", *argv[1:]]
     try:
-        proc = await asyncio.create_subprocess_exec(
-            *argv,
+        proc = await spawn(
+            argv,
             stdout=asyncio.subprocess.PIPE,
             stderr=asyncio.subprocess.DEVNULL,
         )
