@@ -98,6 +98,28 @@ def _already_gone(exc: Exception) -> bool:
             or "not found" in text)
 
 
+async def _teardown_step(argv: list[str], what: str) -> None:
+    """Run one teardown command, tolerating absence and transient failure.
+
+    Absent resources count as torn down. A step that fails for a real
+    reason gets exactly one retry after a pause — teardown runs while
+    the host may still be releasing the resources (worker teardown,
+    namespace exit), and a busy kernel must not leak them.
+    """
+    for attempt in (1, 2):
+        try:
+            await _run(argv)
+            return
+        except ContainmentError as exc:
+            if _already_gone(exc):
+                return
+            if attempt == 1:
+                await asyncio.sleep(1.0)
+                continue
+            log.warning(
+                "containment teardown step failed (%s): %s", what, exc)
+
+
 async def _run(argv: list[str], *, stdin_bytes: bytes | None = None) -> str:
     """Run one setup command; raise ContainmentError on any failure."""
     try:
@@ -304,12 +326,7 @@ class NetworkContainment:
             teardown.append(["nft", "delete", "table", "inet",
                              self.host_table])
         for argv in teardown:
-            try:
-                await _run(argv)
-            except ContainmentError as exc:
-                if _already_gone(exc):
-                    continue
-                log.warning("containment teardown step failed: %s", exc)
+            await _teardown_step(argv, "stop")
 
     # ------------------------------------------------------- relay
 
@@ -422,19 +439,10 @@ async def sweep_stale() -> None:
         # Veth first: the pair dies together, so removing the host link
         # also clears the in-namespace peer before the netns delete.
         veth = "vh-" + name[len(PREFIX):]
-        try:
-            await _run(["ip", "link", "del", veth])
-            log.info("swept stale containment veth %s", veth)
-        except ContainmentError as exc:
-            if not _already_gone(exc):
-                log.warning("could not sweep stale veth %s: %s", veth, exc)
-        try:
-            await _run(["ip", "netns", "del", name])
-            log.info("swept stale containment namespace %s", name)
-        except ContainmentError as exc:
-            if not _already_gone(exc):
-                log.warning(
-                    "could not sweep stale namespace %s: %s", name, exc)
+        await _teardown_step(["ip", "link", "del", veth], f"sweep {veth}")
+        log.info("swept stale containment veth %s", veth)
+        await _teardown_step(["ip", "netns", "del", name], f"sweep {name}")
+        log.info("swept stale containment namespace %s", name)
     try:
         tables = await _run(["nft", "list", "tables"])
     except ContainmentError:
