@@ -31,7 +31,10 @@ Full support matrix and cleanup guarantees:
 - The LLM red-team adapters (garak, Promptfoo, PyRIT) have **not**
   been independently verified to the same standard as the core and the
   Schemathesis/ModelScan/MCP-Inspector trio. They remain opt-in and
-  binary-gated; treat their output accordingly.
+  binary-gated; treat their output accordingly. There is no pip extra
+  for them by design — see
+  [docs/redteam-adapters.md](redteam-adapters.md) for the per-backend
+  operator setup (including the CPU-only garak install).
 
 ## Known defects
 

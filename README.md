@@ -125,7 +125,11 @@ optional `graph` extra
 engagement evidence graph; without it the graph falls back to the native
 in-process model. Adapter tools (garak, Promptfoo, PyRIT, Schemathesis,
 MCP Inspector, ModelScan) are never installed for you — install the ones
-you want and AIRecon will detect and drive them.
+you want and AIRecon will detect and drive them. For the red-team
+backends there is no pip extra by design (garak would drag the full CUDA
+stack through one): see
+[docs/redteam-adapters.md](docs/redteam-adapters.md) for the per-backend
+setup, including the CPU-only garak install.
 
 ## Quick start
 

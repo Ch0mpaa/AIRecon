@@ -84,6 +84,20 @@ def platform_support() -> tuple[bool, str]:
     return True, ""
 
 
+def _already_gone(exc: Exception) -> bool:
+    """True when a teardown command failed because the resource is absent.
+
+    A veth pair dies together: deleting one end destroys both, so a
+    teardown step can race an earlier one (or the startup sweep) and
+    find its resource already gone. An absent resource is torn down.
+    """
+    text = str(exc).lower()
+    return ("cannot find" in text
+            or "no such file" in text
+            or "does not exist" in text
+            or "not found" in text)
+
+
 async def _run(argv: list[str], *, stdin_bytes: bytes | None = None) -> str:
     """Run one setup command; raise ContainmentError on any failure."""
     try:
@@ -276,18 +290,25 @@ class NetworkContainment:
         for task in list(self._sessions):
             task.cancel()
         self._sessions.clear()
+        # Order matters: the host-side veth goes first. A veth pair dies
+        # together — deleting the namespace destroys the in-namespace
+        # peer and with it the host link, so deleting the netns first
+        # would make every later `ip link del` fail. A resource that is
+        # already absent counts as torn down, not as a failure.
         teardown = []
+        if self.host_if:
+            teardown.append(["ip", "link", "del", self.host_if])
+        if self.namespace:
+            teardown.append(["ip", "netns", "del", self.namespace])
         if self.host_table:
             teardown.append(["nft", "delete", "table", "inet",
                              self.host_table])
-        if self.namespace:
-            teardown.append(["ip", "netns", "del", self.namespace])
-        if self.host_if:
-            teardown.append(["ip", "link", "del", self.host_if])
         for argv in teardown:
             try:
                 await _run(argv)
             except ContainmentError as exc:
+                if _already_gone(exc):
+                    continue
                 log.warning("containment teardown step failed: %s", exc)
 
     # ------------------------------------------------------- relay
@@ -398,15 +419,22 @@ async def sweep_stale() -> None:
         if pids.strip():
             log.info("skipping live containment namespace %s", name)
             continue
+        # Veth first: the pair dies together, so removing the host link
+        # also clears the in-namespace peer before the netns delete.
+        veth = "vh-" + name[len(PREFIX):]
+        try:
+            await _run(["ip", "link", "del", veth])
+            log.info("swept stale containment veth %s", veth)
+        except ContainmentError as exc:
+            if not _already_gone(exc):
+                log.warning("could not sweep stale veth %s: %s", veth, exc)
         try:
             await _run(["ip", "netns", "del", name])
             log.info("swept stale containment namespace %s", name)
         except ContainmentError as exc:
-            log.warning("could not sweep stale namespace %s: %s", name, exc)
-        try:
-            await _run(["ip", "link", "del", "vh-" + name[len(PREFIX):]])
-        except ContainmentError:
-            pass
+            if not _already_gone(exc):
+                log.warning(
+                    "could not sweep stale namespace %s: %s", name, exc)
     try:
         tables = await _run(["nft", "list", "tables"])
     except ContainmentError:

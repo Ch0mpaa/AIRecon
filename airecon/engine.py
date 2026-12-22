@@ -367,6 +367,18 @@ class Engine:
         # Containment resources never survive a crashed prior run:
         # sweep stale namespaces/veths/firewall tables left behind.
         await containment.sweep_stale()
+        # One prominent notice before any work starts: without OS-level
+        # containment the whole external-tool tier (nmap and every
+        # red-team adapter) is disabled and the run is recon-only. The
+        # per-target and per-plugin skip records stay as they are — this
+        # WARNING exists so the degraded mode cannot be missed.
+        ct_supported, ct_reason = containment.platform_support()
+        if not ct_supported:
+            log.warning(
+                "running without OS-level network containment — all "
+                "external tools (nmap and every red-team adapter) are "
+                "disabled: recon-only mode (reason: %s)", ct_reason)
+
         engine_cfg = self.cfg.get("engine", {})
         self._bind_request_budgets(engine_cfg)
         self._sem = asyncio.Semaphore(int(engine_cfg.get("concurrency", 40)))

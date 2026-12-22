@@ -1,5 +1,41 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Containment teardown no longer warns "Cannot find device" on
+  multi-namespace runs: teardown now deletes the host-side veth link
+  before the network namespace (a veth pair dies together, so deleting
+  the namespace first destroyed the host link and made the later `ip
+  link del` always fail), and resources that are already absent count
+  as torn down instead of as failures. The stale-resource sweep got the
+  same reordering.
+
+### Changed
+
+- Starting a run without OS-level network containment now emits one
+  prominent startup WARNING ("running without OS-level network
+  containment — all external tools … disabled: recon-only mode")
+  instead of only per-plugin INFO skip records.
+- The AI model fingerprint plugin probes custom chat APIs harder:
+  OpenAI-compatible-but-custom endpoints (`/api/chat`, `/api/generate`)
+  are tried with simplified payload shapes (`message`/`prompt`/`query`)
+  in addition to the standard one, and the identity/knowledge-cutoff
+  probe battery grew (exact model name, catalog name, system-prompt
+  repeat, tokenizer, JSON-only response, Chinese-language identity
+  probe) so Qwen-family and other non-Western models behind custom
+  portals resolve instead of reporting "model family unidentified".
+
+### Documented
+
+- Red-team backend setup is now documented
+  ([docs/redteam-adapters.md](docs/redteam-adapters.md)): why there is
+  no `airecon[redteam]` pip extra (garak hard-requires torch; an extra
+  would drag the multi-gigabyte CUDA stack), the CPU-only garak install
+  recipe, the PyRIT operator-backend requirement, and the promptfoo
+  npm/self-hosted-grader requirement.
+
 ## 0.1.0 — 2026-12-21
 
 Initial release.
