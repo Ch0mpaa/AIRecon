@@ -4,6 +4,12 @@
 
 ### Added
 
+- Optional MCP server (`airecon-mcp` / `python -m airecon.mcp_server`): exposes
+  AIRecon to AI agents as one typed tool, `airecon_scan(targets, proxy, tags,
+  only_plugins)`, returning a compact JSON digest (AI/MCP/A2A/RAG surface,
+  services, findings) instead of making the agent hand-craft shell + parse the
+  output tree. Install extra: `pip install -e .[mcp]`.
+
 - `--socks HOST:PORT` / `--proxy URL`: route all reconnaissance (the TCP
   connect scan, banner grabs, and every HTTP/AI plugin) through a SOCKS5/4
   or HTTP proxy, so AIRecon can enumerate an internal segment through a

@@ -46,6 +46,8 @@ dependencies = [
 [project.optional-dependencies]
 # P4 recon-graph substrate; the core scanner never requires it
 graph = ["networkx>=3.0"]
+# Optional MCP server (airecon-mcp): exposes airecon as a tool for AI agents
+mcp = ["mcp>=1.2,<2"]
 
 [project.urls]
 Homepage = "https://github.com/Ch0mpaa/AIRecon"
@@ -53,6 +55,7 @@ Issues = "https://github.com/Ch0mpaa/AIRecon/issues"
 
 [project.scripts]
 airecon = "airecon.cli:main"
+airecon-mcp = "airecon.mcp_server:main"
 
 [tool.setuptools.packages.find]
 include = ["airecon*"]
