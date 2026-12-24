@@ -318,3 +318,57 @@ def test_run_captures_output_for_pattern_extraction(
     # and the registered patterns turn it into findings
     loaded._extract_patterns(svc.target)
     assert any("Nmap HTTP" in f.title for f in svc.target.findings)
+
+
+# ------------------------------------------- pivot (SOCKS) nmap via proxychains
+
+def test_proxychains_conf_parsing(tmp_path, loaded):
+    if not shutil.which("proxychains4"):
+        pytest.skip("proxychains4 not installed")
+    p = _nmap(loaded)["Nmap SMB"]
+    svc = _service(tmp_path, "microsoft-ds", 445)
+    conf = type(p)._proxychains_conf(svc.target, "socks5://127.0.0.1:1085")
+    assert conf is not None
+    text = conf.read_text()
+    assert "[ProxyList]" in text
+    assert "socks5 127.0.0.1 1085" in text
+    # socks4 and http schemes map through
+    assert "socks4 10.0.0.1 9050" in type(p)._proxychains_conf(
+        svc.target, "socks4://10.0.0.1:9050").read_text()
+    # unparseable proxy -> None
+    assert type(p)._proxychains_conf(svc.target, "not a proxy") is None
+
+
+def test_proxied_nmap_uses_proxychains_connect_scan(tmp_path, loaded, monkeypatch):
+    """Over a pivot, the nmap plugin runs via proxychains4 in connect-scan
+    mode (restoring AutoRecon-style enum on internal targets) rather than
+    skipping — and throttles parallelism for the limited-worker bridge."""
+    if not shutil.which("proxychains4"):
+        pytest.skip("proxychains4 not installed")
+    p = _nmap(loaded)["Nmap SMB"]
+    svc = _service(tmp_path, "microsoft-ds", 445)
+    captured = {}
+
+    class FakeProc:
+        returncode = 0
+        async def communicate(self):
+            return (b"nmap done", b"")
+
+    async def fake_exec(*argv, **kw):
+        captured["argv"] = list(argv)
+        return FakeProc()
+
+    monkeypatch.setattr(asyncio, "create_subprocess_exec", fake_exec)
+    p._globals = {"net_proxy": "socks5://127.0.0.1:1085"}
+    try:
+        rc = asyncio.run(p.run(svc))
+    finally:
+        p._globals = {}
+
+    assert rc == 0
+    argv = captured["argv"]
+    assert argv[0] == "proxychains4"
+    assert "nmap" in argv
+    assert "-sT" in argv and "-Pn" in argv        # unprivileged connect scan
+    assert "--max-parallelism" in argv            # bridge-friendly throttle
+    assert argv[-1] == "127.0.0.1"                 # target host preserved

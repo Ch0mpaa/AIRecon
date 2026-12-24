@@ -4,6 +4,15 @@
 
 ### Added
 
+- Full AutoRecon-style nmap service/script enumeration now works **over a SOCKS
+  pivot**: instead of skipping the `nmap-*` plugins when `--socks` is set,
+  AIRecon runs nmap through `proxychains4` in connect-scan mode (`-sT -Pn -n`,
+  unprivileged) so SMB/LDAP/Kerberos/HTTP/MSSQL/etc. enumeration still runs
+  against internal targets reached only through the pivot. Parallelism is
+  throttled (`--max-parallelism`, default 4, tunable via the `proxy_nmap_parallelism`
+  global) so the limited-worker reverse-SOCKS bridge isn't swamped. UDP nmap
+  plugins still skip (SOCKS is TCP-only).
+
 - AI-surface detection on **any port**, not just nmap-identified web ports. The
   AI detectors (A2A/agent-card, AI headers, health endpoints, JS-config mining,
   model fingerprint, inference servers, MCP, OpenAI-compat, RAG) now also run

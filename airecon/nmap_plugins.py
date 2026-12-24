@@ -18,7 +18,9 @@ core keeps working on hosts without nmap.
 from __future__ import annotations
 
 import asyncio
+import re
 import shlex
+import shutil
 
 from . import containment
 from .adapters import spawn_contained
@@ -104,15 +106,17 @@ class NmapScriptScan(ServiceScan):
 
     # ---- execution ---------------------------------------------------------
     async def run(self, service):
-        # nmap cannot traverse a SOCKS/HTTP pivot, and OS-level scope
-        # containment for raw-socket tools needs root. In either case skip
-        # this external-tool plugin cleanly (the pure-Python core already
-        # classified the service) instead of failing closed, so AIRecon runs
-        # unprivileged and over a pivot with no sudo.
-        if self.get_global("net_proxy"):
-            service.target.log(
-                f"[{self.name}] skipped: nmap cannot traverse the pivot proxy")
-            return None
+        # Over a SOCKS/HTTP pivot, run nmap through proxychains in connect-scan
+        # mode (-sT, unprivileged) so AutoRecon-style service/script enumeration
+        # (SMB, LDAP, Kerberos, HTTP, MSSQL, ...) still works against internal
+        # targets reached only through the pivot — instead of skipping nmap and
+        # losing the enumeration there.
+        proxy = self.get_global("net_proxy")
+        if proxy:
+            return await self._run_via_proxy(service, proxy)
+        # Direct (no pivot): OS-level scope containment for raw-socket nmap
+        # needs root; if unavailable, skip cleanly instead of failing closed so
+        # AIRecon still runs unprivileged.
         supported, reason = containment.platform_support()
         if not supported:
             service.target.log(
@@ -139,5 +143,70 @@ class NmapScriptScan(ServiceScan):
         if proc.returncode != 0:
             service.target.log_error(
                 f"[{self.name}] nmap exited with code {proc.returncode} "
+                f"against {service.host}:{service.port}")
+        return proc.returncode
+
+    # ---- pivot (SOCKS) execution ------------------------------------------
+    @staticmethod
+    def _proxychains_conf(target, proxy):
+        """Write a proxychains config for the pivot proxy. Returns the path,
+        or None if proxychains4 is unavailable or the proxy URL is unparseable.
+        Egress is governed by scope-guard: nmap connects only to the local
+        SOCKS port, which tunnels out via the approved pivot."""
+        if not shutil.which("proxychains4"):
+            return None
+        m = re.match(
+            r'(?:(socks5h|socks5|socks4|http)://)?'
+            r'(?:\[([^\]]+)\]|([^:/]+)):(\d+)', proxy.strip())
+        if not m:
+            return None
+        scheme = m.group(1) or "socks5"
+        host = m.group(2) or m.group(3)
+        port = m.group(4)
+        ptype = "socks4" if scheme == "socks4" else (
+            "http" if scheme == "http" else "socks5")
+        remote_dns = "proxy_dns\n" if scheme == "socks5h" else ""
+        conf = target.results_dir / "proxychains-airecon.conf"
+        conf.parent.mkdir(parents=True, exist_ok=True)
+        conf.write_text(
+            "strict_chain\n" + remote_dns +
+            "tcp_read_time_out 15000\ntcp_connect_time_out 8000\n"
+            f"[ProxyList]\n{ptype} {host} {port}\n")
+        return conf
+
+    async def _run_via_proxy(self, service, proxy):
+        argv = self.build_command(service)
+        if "-sU" in argv:
+            service.target.log(
+                f"[{self.name}] skipped: UDP scans cannot traverse a SOCKS pivot")
+            return None
+        conf = self._proxychains_conf(service.target, proxy)
+        if conf is None:
+            service.target.log(
+                f"[{self.name}] skipped: proxychains4 unavailable for pivot nmap")
+            return None
+        (service.scan_dir / "xml").mkdir(parents=True, exist_ok=True)
+        # Force a connect() scan with no raw sockets / host-discovery / DNS so
+        # it works unprivileged through the proxy. Throttle parallelism: the
+        # reverse-SOCKS *bridge* (LocalSocksRelay) has few workers, so a normal
+        # nmap connection storm would swamp it — keep concurrency low, like the
+        # pure-Python core already does under --socks.
+        try:
+            par = int(self.get_global("proxy_nmap_parallelism") or 4)
+        except (TypeError, ValueError):
+            par = 4
+        argv = ["proxychains4", "-f", str(conf), "-q",
+                "nmap", "-Pn", "-n", "-sT",
+                "--max-parallelism", str(par), "--max-retries", "2",
+                "--host-timeout", "600s", *argv[1:]]
+        service.target.log(f"{self.name} {' '.join(argv)}")
+        proc = await asyncio.create_subprocess_exec(
+            *argv, stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.STDOUT)
+        out, _ = await proc.communicate()
+        service.target.capture(out.decode("utf-8", errors="replace"))
+        if proc.returncode != 0:
+            service.target.log_error(
+                f"[{self.name}] nmap(proxychains) exited {proc.returncode} "
                 f"against {service.host}:{service.port}")
         return proc.returncode
