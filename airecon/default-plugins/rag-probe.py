@@ -110,6 +110,7 @@ class RAGProbe(ServiceScan):
     def __init__(self):
         super().__init__()
         self.match_service_name("^http")
+        self.probe_any_port()
 
     async def _post_json(self, service, path, payload):
         try:
@@ -242,7 +243,7 @@ class RAGProbe(ServiceScan):
         return hits
 
     async def run(self, service):
-        if service.service_name not in ("http", "https"):
+        if await service.detect_scheme() is None:
             return
 
         safe = re.sub(r"[^A-Za-z0-9_.-]+", "_", f"{service.host}_{service.port}")

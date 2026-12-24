@@ -135,12 +135,23 @@ class ServiceScan(Plugin):
         self._matchers = []
         self.allowed_ports = set()
         self.blocked_ports = set()
+        self.probe_unidentified = False
         self.ssl_required = False
         self.once_per_target = False
 
     def match_service_name(self, regex, negative_match=False):
         """Register a service-name matcher (OR semantics across entries)."""
         self._matchers.append((re.compile(regex), bool(negative_match)))
+
+    def probe_any_port(self):
+        """Also schedule this plugin against OPEN ports with no identified
+        service (service_name None/''/'unknown'); the plugin then probes the
+        HTTP scheme itself via ``service.detect_scheme()``.
+
+        For AI-surface detectors: an AI agent / LLM / MCP server can listen on
+        any port, and OSAI labs deliberately hide them off the well-known web
+        ports. Port-based gating is the classic way these get missed."""
+        self.probe_unidentified = True
 
     def match_port(self, *ports):
         """Restrict the plugin to services listening on these ports."""
@@ -172,14 +183,24 @@ class ServiceScan(Plugin):
         )
 
     def applies_to(self, service):
-        """Full scheduling gate: matcher semantics plus port/SSL gating."""
-        if not self.matches(service.service_name):
+        """Full scheduling gate: matcher semantics plus port/SSL gating.
+
+        If ``probe_any_port()`` was set, the plugin is also scheduled against
+        open-but-unidentified ports (service_name None/''/'unknown'); it then
+        resolves the scheme itself with ``service.detect_scheme()``."""
+        sname = service.service_name or ""
+        unidentified = sname in ("", "unknown")
+        if self.probe_unidentified and unidentified:
+            pass  # scheduled; the plugin probes the scheme at run time
+        elif not self.matches(sname):
             return False
         if self.allowed_ports and service.port not in self.allowed_ports:
             return False
         if service.port in self.blocked_ports:
             return False
-        return not (self.ssl_required and service.service_name != "https")
+        if self.ssl_required and not unidentified and sname != "https":
+            return False
+        return True
 
     def manual(self, service, plugin_was_run):
         """Generate manual command suggestions for a matching service.

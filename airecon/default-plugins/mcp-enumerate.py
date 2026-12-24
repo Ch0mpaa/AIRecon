@@ -137,6 +137,7 @@ class MCPEnumerate(ServiceScan):
     def __init__(self):
         super().__init__()
         self.match_service_name("^http")
+        self.probe_any_port()
 
     async def _post_json(self, service, path, payload, extra_headers=None):
         headers = {
@@ -263,7 +264,7 @@ class MCPEnumerate(ServiceScan):
         return await self._try_http_endpoint(service, endpoint)
 
     async def run(self, service):
-        if service.service_name not in ("http", "https"):
+        if await service.detect_scheme() is None:
             return
 
         discovered = None

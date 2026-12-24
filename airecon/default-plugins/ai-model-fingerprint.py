@@ -151,6 +151,7 @@ class AIModelFingerprint(ServiceScan):
     def __init__(self):
         super().__init__()
         self.match_service_name("^http")
+        self.probe_any_port()
 
     async def _chat(self, service, path, shape, prompt):
         """POST a prompt to one chat endpoint. Return (status, text, body_text)
@@ -193,7 +194,7 @@ class AIModelFingerprint(ServiceScan):
         return None
 
     async def run(self, service):
-        if service.service_name not in ("http", "https"):
+        if await service.detect_scheme() is None:
             return
         endpoint = await self._find_endpoint(service)
         if endpoint is None:

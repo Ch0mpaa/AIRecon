@@ -53,6 +53,7 @@ class OpenAIApiDetect(ServiceScan):
     def __init__(self):
         super().__init__()
         self.match_service_name("^http")
+        self.probe_any_port()
         self.add_option("timeout", default=10.0,
                         help="Per-request HTTP timeout in seconds")
         self.add_option("probe_chat", default=True,
@@ -195,6 +196,8 @@ class OpenAIApiDetect(ServiceScan):
         )
 
     async def run(self, service):
+        if await service.detect_scheme() is None:
+            return
         timeout = float(self.get_option("timeout") or 10.0)
         await self._enumerate(service, timeout)
         if self.get_option("probe_chat"):

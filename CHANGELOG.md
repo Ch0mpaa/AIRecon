@@ -4,6 +4,14 @@
 
 ### Added
 
+- AI-surface detection on **any port**, not just nmap-identified web ports. The
+  AI detectors (A2A/agent-card, AI headers, health endpoints, JS-config mining,
+  model fingerprint, inference servers, MCP, OpenAI-compat, RAG) now also run
+  against open ports with no identified service and auto-probe the HTTP(S)
+  scheme (`Service.detect_scheme`, opt-in via `ServiceScan.probe_any_port()`).
+  An AI agent / LLM / MCP server hidden on a non-standard port is no longer
+  missed just because it wasn't on a well-known port.
+
 - Optional MCP server (`airecon-mcp` / `python -m airecon.mcp_server`): exposes
   AIRecon to AI agents as one typed tool, `airecon_scan(targets, proxy, tags,
   only_plugins)`, returning a compact JSON digest (AI/MCP/A2A/RAG surface,

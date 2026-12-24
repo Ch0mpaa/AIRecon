@@ -32,6 +32,9 @@ class Service:
         # Shared httpx.AsyncClient, bound by the engine before scanning;
         # None until then.
         self.client: httpx.AsyncClient | None = None
+        # Scheme discovered by probing an unidentified port (set by
+        # detect_scheme()); lets AI detectors reach agents on any port.
+        self.detected_scheme: str | None = None
 
     @property
     def host(self):
@@ -49,7 +52,38 @@ class Service:
     def scheme(self, override=None):
         if override:
             return override
+        if self.detected_scheme:
+            return self.detected_scheme
         return "https" if self.service_name == "https" else "http"
+
+    async def detect_scheme(self):
+        """Probe whether this port speaks HTTP(S), trying https then http.
+
+        Returns 'https'/'http' if the port answers like an HTTP server, else
+        None. Result is cached in ``detected_scheme`` so later ``get``/``url``
+        calls use the right scheme. This is what lets AI-surface detectors
+        find an agent/LLM/MCP server on a non-standard or nmap-unidentified
+        port — OSAI labs deliberately hide AI services off the well-known
+        web ports.
+        """
+        if self.service_name in ("http", "https"):
+            return self.scheme()
+        if self.detected_scheme:
+            return self.detected_scheme
+        if self.client is None:
+            return None
+        for sch in ("https", "http"):
+            try:
+                resp = await self.client.get(
+                    f"{sch}://{self.host}:{self.port}/",
+                    timeout=15, headers={"Accept": "*/*"})
+            except Exception:
+                continue
+            # Any HTTP status line means the port spoke HTTP.
+            if getattr(resp, "status_code", 0):
+                self.detected_scheme = sch
+                return sch
+        return None
 
     def url(self, path="/", scheme=None):
         if not path.startswith("/"):

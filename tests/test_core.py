@@ -7,11 +7,13 @@ import asyncio
 
 import pytest
 
-from airecon.engine import Engine
+from airecon.engine import Engine, make_enforced_client
 from airecon.net import tcp_connect_scan
 from airecon.plugins import Finding, ServiceScan
 from airecon.reports import generate_report
-from airecon.targets import Target, parse_targets
+from airecon.targets import Service, Target, parse_targets
+
+import httpx
 
 # ---------------------------------------------------------------- targets
 
@@ -300,3 +302,64 @@ def test_report_maps_frameworks_and_sorts_by_severity(tmp_path):
     # critical findings must be listed before low ones
     assert report.index("Agent has unrestricted tool access") < \
         report.index("Low-priority note")
+
+
+# ------------------------------------------- AI detection on ANY port
+
+def test_probe_any_port_schedules_unidentified_services():
+    """AI detectors with probe_any_port() must also run against open ports
+    with no identified service (an AI agent can listen on any port), while
+    plain http plugins skip them — and identified non-http stays skipped."""
+    class Det(ServiceScan):
+        name = "Det"
+        tags = ("default",)
+
+    class FakeService:
+        def __init__(self, service_name, port):
+            self.service_name = service_name
+            self.port = port
+
+    plain = Det()
+    plain.match_service_name("^http")
+    assert plain.applies_to(FakeService("http", 80)) is True
+    assert plain.applies_to(FakeService("", 7860)) is False
+    assert plain.applies_to(FakeService(None, 9100)) is False
+    assert plain.applies_to(FakeService("unknown", 11434)) is False
+
+    anyport = Det()
+    anyport.match_service_name("^http")
+    anyport.probe_any_port()
+    assert anyport.applies_to(FakeService("http", 80)) is True
+    assert anyport.applies_to(FakeService("", 7860)) is True       # unidentified
+    assert anyport.applies_to(FakeService(None, 9100)) is True     # unidentified
+    assert anyport.applies_to(FakeService("unknown", 11434)) is True
+    assert anyport.applies_to(FakeService("ssh", 22)) is False     # identified non-http
+
+
+def test_detect_scheme_probes_http_on_unidentified_port(tmp_path):
+    """detect_scheme() tries https then http and caches the working scheme,
+    so get()/url() reach an AI agent on a non-standard, unidentified port."""
+    async def scenario(handler, port):
+        target = parse_targets(
+            ["127.0.0.1"], results_dir=str(tmp_path / f"r{port}"))[0]
+        client = make_enforced_client(
+            lambda: target, transport=httpx.MockTransport(handler))
+        svc = Service(target, "tcp", port, "")   # unidentified open port
+        svc.client = client
+        return await svc.detect_scheme(), svc
+
+    # plain-HTTP server on an odd port: https handshake fails, http answers
+    async def http_only(request):
+        if request.url.scheme == "https":
+            raise httpx.ConnectError("no tls", request=request)
+        return httpx.Response(200, text="ok")
+    scheme, svc = asyncio.run(scenario(http_only, 7860))
+    assert scheme == "http"
+    assert svc.detected_scheme == "http"
+    assert svc.url("/x") == "http://127.0.0.1:7860/x"
+
+    # non-HTTP port (both schemes fail) -> None, so the plugin skips it
+    async def dead(request):
+        raise httpx.ConnectError("nope", request=request)
+    scheme, _ = asyncio.run(scenario(dead, 4455))
+    assert scheme is None
