@@ -122,3 +122,46 @@ def test_direct_scan_still_works_without_proxy():
         assert found == [open_port]
 
     asyncio.run(run())
+
+
+# --- proxy failure handling (dead/unstable pivot must not look like "no ports") ---
+import pytest
+from airecon.net import ProxyUnavailable, proxy_preflight, _proxy_connect
+
+
+def test_preflight_flags_dead_proxy():
+    async def run():
+        ok, msg = await proxy_preflight("socks5://127.0.0.1:1", timeout=1.0)
+        assert ok is False and "cannot reach proxy" in msg
+    asyncio.run(run())
+
+
+def test_preflight_ok_for_live_proxy():
+    async def run():
+        socks, sh, sp = await _socks5_server()
+        async with socks:
+            ok, _ = await proxy_preflight(f"socks5://{sh}:{sp}", timeout=2.0)
+        assert ok is True
+    asyncio.run(run())
+
+
+def test_dead_proxy_raises_proxyunavailable():
+    async def run():
+        with pytest.raises(ProxyUnavailable):
+            await _proxy_connect("socks5://127.0.0.1:1", "10.0.0.1", 80,
+                                 timeout=1.0, retries=0)
+    asyncio.run(run())
+
+
+def test_closed_target_via_live_proxy_is_not_proxyunavailable():
+    async def run():
+        socks, sh, sp = await _socks5_server()
+        async with socks:
+            probe = await asyncio.start_server(lambda r, w: None, "127.0.0.1", 0)
+            cp = probe.sockets[0].getsockname()[1]
+            probe.close(); await probe.wait_closed()
+            with pytest.raises(Exception) as ei:
+                await _proxy_connect(f"socks5://{sh}:{sp}", "127.0.0.1", cp,
+                                     timeout=2.0, retries=0)
+            assert not isinstance(ei.value, ProxyUnavailable)  # target closed, not proxy down
+    asyncio.run(run())

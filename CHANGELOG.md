@@ -23,6 +23,12 @@
 
 ### Fixed
 
+- Proxy scans no longer silently report "no open ports" when the pivot itself
+  is down: `--socks`/`--proxy` now distinguishes an unreachable PROXY
+  (`ProxyUnavailable`, logged as a loud "results UNRELIABLE" warning) from a
+  closed TARGET port, retries transient SOCKS errors, and preflights the proxy
+  endpoint at startup.
+
 - Containment teardown no longer warns "Cannot find device" on
   multi-namespace runs: teardown now deletes the host-side veth link
   before the network namespace (a veth pair dies together, so deleting

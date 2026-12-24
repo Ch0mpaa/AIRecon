@@ -31,7 +31,7 @@ from . import (
 )
 from .adapters import spawn_contained
 from .evidence import INFERRED, OBSERVED, EvidenceIndex
-from .net import grab_banner, tcp_connect_scan, udp_scan
+from .net import grab_banner, proxy_preflight, tcp_connect_scan, udp_scan
 from .nmap_refine import refine_services
 from .plugins import Plugin, PortScan, Report, ServiceScan
 from .reports import generate_report
@@ -392,8 +392,14 @@ class Engine:
         # traverse SOCKS and self-disable while proxying.
         self._proxy = (self.cfg.get("net", {}).get("proxy") or "").strip() or None
         if self._proxy:
-            log.info("Proxy mode: routing all recon through %s "
-                     "(UDP + nmap disabled; no root required)", self._proxy)
+            ok, why = await proxy_preflight(self._proxy)
+            if ok:
+                log.info("Proxy mode: routing all recon through %s "
+                         "(UDP + nmap disabled; no root required)", self._proxy)
+            else:
+                log.warning("Proxy preflight FAILED (%s) — scans through it will "
+                            "return nothing; fix the pivot before trusting results.",
+                            why)
         # Both clients are enforced: every wire request, including every
         # redirect hop, is scope-checked and budget-counted by the hook
         # before it reaches the network.
