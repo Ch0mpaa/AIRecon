@@ -126,6 +126,14 @@ def build_parser():
                              "(0 disables; default from config)")
     parser.add_argument("--target-timeout", type=float, default=None, metavar="SECONDS",
                         help="Overall per-target timeout; 0 disables (default: disabled)")
+    parser.add_argument("--socks", default=None, metavar="HOST:PORT",
+                        help="Route all recon (TCP connect scan + HTTP plugins) through a "
+                             "SOCKS5 proxy for internal pivots, e.g. 127.0.0.1:1080 "
+                             "(ligolo-ng/chisel/ssh -D). No root needed; UDP and nmap "
+                             "self-disable (cannot traverse SOCKS)")
+    parser.add_argument("--proxy", default=None, metavar="URL",
+                        help="Explicit proxy URL (socks5h://, socks5://, socks4://, http://); "
+                             "overrides --socks")
     parser.add_argument("--resume", action="store_true",
                         help="Incremental mode: reuse plugin runs that completed OK in a prior run against the same output directory, and rebuild engagement context from existing artifacts")
     parser.add_argument("--observe-file", default=None, metavar="FILE",
@@ -269,6 +277,14 @@ def main(argv=None):
 
     config = load_config(args.config)
 
+    # ---- pivot proxy: route all recon through a SOCKS/HTTP proxy ------
+    proxy_url = args.proxy
+    if proxy_url is None and args.socks:
+        proxy_url = (args.socks if "://" in args.socks
+                     else f"socks5h://{args.socks}")
+    if proxy_url:
+        config.setdefault("net", {})["proxy"] = proxy_url
+
     # ---- resolve plugin selection ------------------------------------
     if args.profile is not None:
         profile = _resolve_profile(args.profile, config)
@@ -303,6 +319,9 @@ def main(argv=None):
     print(banner())
     print(f"  airecon {__version__} — AI attack-surface reconnaissance for red teamers")
     print(f"  {len(targets)} target(s) | output: {args.output}/")
+    if proxy_url:
+        print(f"  pivot: all recon via {proxy_url} "
+              "(unprivileged; UDP/nmap disabled)")
     print()
 
     engine = Engine(

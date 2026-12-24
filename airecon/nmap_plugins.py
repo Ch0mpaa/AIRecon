@@ -20,6 +20,7 @@ from __future__ import annotations
 import asyncio
 import shlex
 
+from . import containment
 from .adapters import spawn_contained
 from .plugins import ServiceScan
 
@@ -103,9 +104,24 @@ class NmapScriptScan(ServiceScan):
 
     # ---- execution ---------------------------------------------------------
     async def run(self, service):
+        # nmap cannot traverse a SOCKS/HTTP pivot, and OS-level scope
+        # containment for raw-socket tools needs root. In either case skip
+        # this external-tool plugin cleanly (the pure-Python core already
+        # classified the service) instead of failing closed, so AIRecon runs
+        # unprivileged and over a pivot with no sudo.
+        if self.get_global("net_proxy"):
+            service.target.log(
+                f"[{self.name}] skipped: nmap cannot traverse the pivot proxy")
+            return None
+        supported, reason = containment.platform_support()
+        if not supported:
+            service.target.log(
+                f"[{self.name}] skipped: OS-level containment unavailable "
+                f"({reason}); run as root for optional nmap enrichment")
+            return None
         argv = self.build_command(service)
-        containment = await service.target.network_containment()
-        if containment.connect_only:
+        boundary = await service.target.network_containment()
+        if boundary.connect_only:
             # Raw SYN scans and host discovery cannot traverse the
             # containment relay; force the connect() scan mode and
             # disable DNS/host discovery so the scan works inside the

@@ -2,6 +2,25 @@
 
 ## Unreleased
 
+### Added
+
+- `--socks HOST:PORT` / `--proxy URL`: route all reconnaissance (the TCP
+  connect scan, banner grabs, and every HTTP/AI plugin) through a SOCKS5/4
+  or HTTP proxy, so AIRecon can enumerate an internal segment through a
+  pivot (ligolo-ng, chisel, `ssh -D`, or a reverse-bridge relay that
+  exposes a local SOCKS port). Configurable via `[net] proxy`. While
+  proxying, scan concurrency is capped (`[net] proxy_concurrency`, default
+  24) so a low-worker tunnel is not saturated, and UDP/nmap self-disable
+  because neither traverses SOCKS.
+
+### Changed
+
+- AIRecon now runs **fully unprivileged**: no `sudo` is required for any
+  run. External-tool plugins (nmap) that need root-backed OS containment,
+  and the nmap `-sV` refinement, now **skip cleanly** (honest skip, not a
+  fail-closed error) when run without root or through a proxy; the
+  pure-Python core and all HTTP/AI plugins do the recon either way.
+
 ### Fixed
 
 - Containment teardown no longer warns "Cannot find device" on

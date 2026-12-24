@@ -24,6 +24,18 @@ DEFAULTS = {
     "report": {
         "include_evidence": True,
     },
+    "net": {
+        # SOCKS/HTTP proxy URL routing ALL recon traffic (TCP connect
+        # scan + HTTP plugins) through a pivot so AIRecon can reach an
+        # internal segment unprivileged (ligolo/chisel/ssh -D, or the
+        # osai_agent reverse-bridge LocalSocksRelay on 127.0.0.1:1085).
+        # Empty = direct. Accepts socks5h://, socks5://, socks4://, http://.
+        "proxy": "",
+        # A pivot tunnel/bridge has only a few workers; the full 500-way
+        # connect scan would saturate it and drop ports. While proxying,
+        # scan concurrency is capped to this.
+        "proxy_concurrency": 24,
+    },
 }
 
 

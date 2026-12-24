@@ -11,10 +11,9 @@
 ```
 
 AIRecon is a unified recon platform for the OffSec OSAI (AI Red Teamer)
-exam. It sweeps a target the way
-[AutoRecon](https://github.com/Tib3rius/AutoRecon) does for the OSCP —
-port scan, identify services, then fan out matched service-scan plugins —
-but every plugin is written to find the AI-native attack surfaces that
+exam. It sweeps a target the classic way — port scan, identify services,
+then fan out matched service-scan plugins — but every plugin is written
+to find the AI-native attack surfaces that
 classic pentest tooling has no idea exist: LLM chat APIs, embedded
 inference servers, MCP tool servers, A2A agent cards, RAG indexes, and
 the model-fingerprint leaks around them. On top of the scan it builds a
@@ -35,10 +34,9 @@ honest skipped row and the native floor still works.
 
 ## Why AIRecon exists
 
-AutoRecon is the standard recon loadout for the OSCP. It is brilliant at
-`smbclient`, `enum4linux`, `nikto`, `gobuster`, `snmp-check` — and it is
-completely blind to the surface OSAI cares about. The modern target is not
-`Apache/2.4.7 Ubuntu`; it is:
+Classic recon loadouts are brilliant at `smbclient`, `enum4linux`,
+`nikto`, `gobuster`, `snmp-check` — and completely blind to the surface
+OSAI cares about. The modern target is not `Apache/2.4.7 Ubuntu`; it is:
 
 - A **Gradio** UI on `:7860` fronting an uncensored fine-tune.
 - An **Ollama** daemon on `:11434` happily exposing `/api/tags` to the
@@ -64,8 +62,8 @@ fingerprints them, and writes a per-target report mapped to the
 
 ## Features
 
-- **AutoRecon-style two-phase scan.** Phase 1 port scans, phase 2 fans out
-  matched service-scan plugins in parallel per service.
+- **Two-phase scan.** Phase 1 port scans, phase 2 fans out matched
+  service-scan plugins in parallel per service.
 - **Pure Python.** No external tools. One install works everywhere.
 - **Curated AI port list.** The top-TCP port set includes Ollama (11434),
   Gradio (7860), vLLM/TGI (8000), Jupyter (8888), MCP/A2A ports, etc.
@@ -148,7 +146,19 @@ airecon chat01.megacorpai.com --only-plugins "AI Health Endpoints,MCP Enumerate"
 
 # Custom output dir, verbose logging, extra plugins directory
 airecon demo.ai --output engagements/demo -vv --plugins-dir ./my-plugins
+
+# Pivot: scan an internal segment through a SOCKS proxy (no root needed).
+# Works with ligolo-ng / chisel / `ssh -D`, or a reverse-bridge relay that
+# exposes a local SOCKS port (e.g. an operator LocalSocksRelay on :1085).
+airecon 172.16.248.30 --socks 127.0.0.1:1080
+airecon 172.16.248.0/24 --proxy socks5h://127.0.0.1:1080 --exclude-tags active
 ```
+
+While proxying, AIRecon routes **both** the TCP connect scan and every HTTP
+plugin through the proxy, automatically caps scan concurrency so it never
+saturates a low-worker tunnel/bridge, and self-disables UDP and nmap (neither
+traverses SOCKS). This path is fully unprivileged. Internal hosts are best
+given as IPs: a reverse-bridge relay does no SOCKS-side DNS.
 
 Output layout:
 
@@ -230,8 +240,8 @@ A trimmed report looks like:
 ## Plugins
 
 The table below is a sample of the native AI-surface plugins; the full
-inventory (70 plugins, including the complete AutoRecon-parity
-traditional set) ships in
+inventory (70 plugins, including the complete traditional service-scan
+set) ships in
 [`airecon/default-plugins/`](airecon/default-plugins/).
 
 | Plugin | Mode | What it does |
@@ -308,11 +318,16 @@ airecon target.ai --only-plugins "AI Health Endpoints,A2A Discover"
 AIRecon never runs an LLM "attack" prompt, never jailbreaks, never
 exfiltrates data. The `active` tag is for noisy recon, not exploitation.
 
-On supported Linux hosts, every external tool process additionally runs
-inside an OS-enforced network namespace whose egress is re-checked
-against the engagement scope by a host-side relay — raw sockets that
-ignore proxy settings cannot leave it. On other platforms external
-tools are disabled with honest skip records rather than run uncontained.
+The pure-Python core — the TCP connect scan, banner grabbing, and every
+HTTP/AI plugin — runs fully **unprivileged**; no `sudo` is required for any
+run, including pivoted internal scans. The only root-gated capability is the
+optional OS-level containment for external raw-socket tools (nmap): on
+supported Linux hosts *run as root*, every external tool process runs inside
+an OS-enforced network namespace whose egress is re-checked against the
+engagement scope by a host-side relay — raw sockets that ignore proxy settings
+cannot leave it. Without root (or while proxying) those external-tool plugins
+skip cleanly with honest skip records rather than run uncontained; the
+built-in classifiers cover service identification either way.
 See [docs/network-containment.md](docs/network-containment.md) for the
 support matrix and fail-closed limitations, and
 [docs/known-limitations.md](docs/known-limitations.md) for the
@@ -378,20 +393,6 @@ The two base classes live in `airecon.plugins`:
 
 Classes declare a `tags` tuple so `--tags` / `--exclude-tags` work.
 
-## Comparison
-
-| | AutoRecon | AIRecon |
-|---|---|---|
-| Target exam | OSCP | OSAI |
-| Architecture | Port scan → service scan plugins | Port scan → service scan plugins |
-| External tools | `nmap`, `nikto`, `gobuster`, `enum4linux`, `smbclient`, `whatweb`, ... | None required (pure Python + `httpx` core); opt-in adapters for garak, Promptfoo, PyRIT, Schemathesis, MCP Inspector, ModelScan |
-| Platform | Linux (Kali) in practice | Windows, Linux, macOS |
-| Install | apt/package + system tools | `pipx install git+...` |
-| Service surface | SMB, SNMP, FTP, HTTP, SSH, DNS, Kerberos, RDP, etc. | HTTP/HTTPS plus AI-stack identification (Ollama, vLLM, TGI, Triton, Gradio, Jupyter, MCP, A2A, OpenAI-compat) |
-| Finding model | Free-form tool output | Structured `Finding` with OWASP LLM / ATLAS / Kill-Chain mapping |
-| Report | Markdown + raw tool logs | Markdown + `findings.json` + `manual.txt` + raw evidence + engagement evidence graph, triage, coverage, Obsidian vault |
-| Default posture | Noisy, scans everything | `safe` by default; one flag (`--exclude-tags active`) kills every active probe |
-
 ## Disclaimer
 
 AIRecon is for **authorized security assessments only** — your own
@@ -416,14 +417,5 @@ accordingly.
 ## License
 
 AIRecon is released under the **GNU General Public License v3.0 or later**
-(`GPL-3.0-or-later`). See [LICENSE](LICENSE).
-
-[AutoRecon](https://github.com/Tib3rius/AutoRecon) is an independent
-project by Tib3rius. AIRecon is not affiliated with or endorsed by
-AutoRecon or Tib3rius — but it **is derived from it**: the complete
-AutoRecon `nmap-*` default-plugin layer (35 plugins) is ported into
-`airecon/nmap_plugins.py`, and its plugin semantics are reimplemented
-throughout. That derivation is why AIRecon is GPL-3.0-or-later, matching
-upstream. Credit for the ported plugin architecture and command logic
-belongs to Tib3rius; everything beyond parity (the AI-surface engine,
-containment, reporting pipeline) is AIRecon's own.
+(`GPL-3.0-or-later`). See [LICENSE](LICENSE) and [NOTICE](NOTICE) for
+third-party attribution.

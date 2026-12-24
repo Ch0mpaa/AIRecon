@@ -5,17 +5,43 @@ from __future__ import annotations
 import asyncio
 
 
-async def tcp_connect_scan(host, ports, concurrency=500, timeout=2.0):
-    """Async TCP connect scan. Returns a sorted list of open ports."""
+async def _open_connection(host, port, timeout, proxy=None):
+    """Open a TCP connection directly or through a SOCKS/HTTP proxy.
+
+    ``proxy`` is a URL (``socks5h://host:port``, ``socks5://``, ``socks4://``,
+    ``http://``); when set every connection is tunnelled through it so AIRecon
+    can reach an internal network via a pivot (ligolo/chisel/ssh -D) with no
+    root. Returns an ``(reader, writer)`` pair; raises on failure so the
+    caller's existing ``except`` treats the port as closed/unreachable.
+    """
+    if proxy:
+        # python-socks performs the SOCKS handshake and returns a plain
+        # connected socket we hand to asyncio (works unprivileged).
+        from python_socks.async_.asyncio import Proxy
+
+        p = Proxy.from_url(proxy)
+        sock = await asyncio.wait_for(
+            p.connect(dest_host=host, dest_port=port, timeout=timeout),
+            timeout,
+        )
+        return await asyncio.open_connection(sock=sock)
+    return await asyncio.wait_for(
+        asyncio.open_connection(host, port), timeout)
+
+
+async def tcp_connect_scan(host, ports, concurrency=500, timeout=2.0, proxy=None):
+    """Async TCP connect scan. Returns a sorted list of open ports.
+
+    When ``proxy`` is set every probe is tunnelled through it (internal
+    pivot); concurrency is implicitly bounded by the proxy either way.
+    """
     open_ports = []
     sem = asyncio.Semaphore(concurrency)
 
     async def probe(port):
         async with sem:
             try:
-                _, writer = await asyncio.wait_for(
-                    asyncio.open_connection(host, port), timeout
-                )
+                _, writer = await _open_connection(host, port, timeout, proxy)
             except Exception:
                 return
             open_ports.append(port)
@@ -91,15 +117,14 @@ async def udp_scan(host, ports, concurrency=100, timeout=2.0):
     return open_ports
 
 
-async def grab_banner(host, port, timeout=3.0, max_bytes=512):
+async def grab_banner(host, port, timeout=3.0, max_bytes=512, proxy=None):
     """Connect and read whatever the service sends.
 
     Returns None if the connection failed, "" if nothing was received.
+    ``proxy`` tunnels the connection through a pivot when set.
     """
     try:
-        reader, writer = await asyncio.wait_for(
-            asyncio.open_connection(host, port), timeout
-        )
+        reader, writer = await _open_connection(host, port, timeout, proxy)
     except Exception:
         return None
     try:

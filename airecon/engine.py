@@ -222,6 +222,7 @@ class Engine:
         # None until then.
         self.client: httpx.AsyncClient | None = None
         self.probe_client: httpx.AsyncClient | None = None
+        self._proxy = None
         # The target whose plugins may currently issue wire requests;
         # the enforced clients refuse everything while this is None.
         self._active_target = None
@@ -271,6 +272,9 @@ class Engine:
     def _apply_plugin_options(self):
         """Apply ``[plugins."Name"]`` option overrides from the config."""
         globals_cfg = dict(self.cfg.get("globals", {}))
+        # Surface the pivot proxy to plugins so nmap-script plugins (which
+        # cannot traverse SOCKS) self-skip cleanly while proxying.
+        globals_cfg["net_proxy"] = (self.cfg.get("net", {}).get("proxy") or "")
         for plugin in self.plugins:
             plugin._globals = globals_cfg
         overrides = self.cfg.get("plugins", {})
@@ -382,6 +386,14 @@ class Engine:
         engine_cfg = self.cfg.get("engine", {})
         self._bind_request_budgets(engine_cfg)
         self._sem = asyncio.Semaphore(int(engine_cfg.get("concurrency", 40)))
+        # Optional pivot: route every connection (TCP connect scan, banner
+        # grab, and both HTTP clients) through a SOCKS/HTTP proxy so the
+        # internal segment is reachable unprivileged. UDP and nmap cannot
+        # traverse SOCKS and self-disable while proxying.
+        self._proxy = (self.cfg.get("net", {}).get("proxy") or "").strip() or None
+        if self._proxy:
+            log.info("Proxy mode: routing all recon through %s "
+                     "(UDP + nmap disabled; no root required)", self._proxy)
         # Both clients are enforced: every wire request, including every
         # redirect hop, is scope-checked and budget-counted by the hook
         # before it reaches the network.
@@ -390,6 +402,7 @@ class Engine:
             verify=False,
             follow_redirects=True,
             trust_env=False,
+            proxy=self._proxy,
             timeout=httpx.Timeout(float(engine_cfg.get("http_timeout", 15.0))),
             headers={"User-Agent": f"airecon/{__version__}"},
         )
@@ -399,6 +412,7 @@ class Engine:
             verify=False,
             follow_redirects=False,
             trust_env=False,
+            proxy=self._proxy,
             timeout=httpx.Timeout(4.0, connect=float(engine_cfg.get("connect_timeout", 2.5))),
             headers={"User-Agent": f"airecon/{__version__}"},
         )
@@ -730,13 +744,20 @@ class Engine:
 
             open_ports = []
             if requested["tcp"]:
-                log.info("Scanning %d TCP ports on %s",
-                         len(requested["tcp"]), target.address)
+                scan_conc = int(self.cfg.get("engine", {}).get("scan_concurrency", 500))
+                if self._proxy:
+                    # Don't saturate the pivot tunnel/bridge (few workers).
+                    scan_conc = min(scan_conc, int(
+                        self.cfg.get("net", {}).get("proxy_concurrency", 24)))
+                log.info("Scanning %d TCP ports on %s (concurrency=%d%s)",
+                         len(requested["tcp"]), target.address, scan_conc,
+                         ", via proxy" if self._proxy else "")
                 open_ports = await tcp_connect_scan(
                     target.address,
                     requested["tcp"],
-                    concurrency=int(self.cfg.get("engine", {}).get("scan_concurrency", 500)),
+                    concurrency=scan_conc,
                     timeout=float(self.cfg.get("engine", {}).get("connect_timeout", 2.5)),
+                    proxy=self._proxy,
                 )
                 log.info("Open TCP ports: %s",
                          ", ".join(str(p) for p in open_ports) or "none")
@@ -764,7 +785,10 @@ class Engine:
                         log.info("  %d/tcp -> unknown", port)
 
             udp_open = {}
-            if requested["udp"]:
+            if requested["udp"] and self._proxy:
+                log.info("UDP scan skipped for %s: SOCKS/HTTP proxies do not "
+                         "carry UDP (pivot mode)", target.address)
+            elif requested["udp"]:
                 log.info("Probing %d UDP ports on %s",
                          len(requested["udp"]), target.address)
                 udp_open = await udp_scan(
@@ -883,6 +907,10 @@ class Engine:
         engine_cfg = self.cfg.get("engine", {})
         if not engine_cfg.get("nmap_refine", True):
             return {}
+        if getattr(self, "_proxy", None):
+            log.info("nmap -sV refinement skipped: nmap cannot traverse the "
+                     "SOCKS/HTTP proxy (pivot mode); using built-in classifiers")
+            return {}
         if not tcp_ports and not udp_ports:
             return {}
         supported, reason = containment.platform_support()
@@ -936,7 +964,9 @@ class Engine:
             except Exception:
                 continue
         banner = await grab_banner(
-            host, port, timeout=float(self.cfg.get("engine", {}).get("connect_timeout", 2.5))
+            host, port,
+            timeout=float(self.cfg.get("engine", {}).get("connect_timeout", 2.5)),
+            proxy=self._proxy,
         )
         if banner:
             for pattern, name in BANNER_SIGNATURES:
