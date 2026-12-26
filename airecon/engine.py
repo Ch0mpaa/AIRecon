@@ -31,7 +31,7 @@ from . import (
 )
 from .adapters import spawn_contained
 from .evidence import INFERRED, OBSERVED, EvidenceIndex
-from .net import grab_banner, proxy_preflight, tcp_connect_scan, udp_scan
+from .net import grab_banner, proxy_preflight, resolve_proxy, socks_alive, tcp_connect_scan, udp_scan
 from .nmap_refine import refine_services
 from .plugins import Plugin, PortScan, Report, ServiceScan
 from .reports import generate_report
@@ -391,6 +391,15 @@ class Engine:
         # internal segment is reachable unprivileged. UDP and nmap cannot
         # traverse SOCKS and self-disable while proxying.
         self._proxy = (self.cfg.get("net", {}).get("proxy") or "").strip() or None
+        if not self._proxy:
+            # Seamless: reuse the hybrid harness's own pivot when none was given —
+            # AIRECON_PROXY/ALL_PROXY env, then a proxychains.conf it wrote, then a
+            # live SOCKS on the conventional pivot ports (ssh -D 1080 / bridge 1085).
+            # No pivot present (e.g. the external perimeter scan) → stays direct.
+            auto = resolve_proxy("")
+            if auto:
+                log.info("Auto-pivot: no --proxy given, reusing harness proxy %s", auto)
+                self._proxy = auto
         if self._proxy:
             ok, why = await proxy_preflight(self._proxy)
             if ok:

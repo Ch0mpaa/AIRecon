@@ -34,7 +34,7 @@ DEFAULTS = {
         # A pivot tunnel/bridge has only a few workers; the full 500-way
         # connect scan would saturate it and drop ports. While proxying,
         # scan concurrency is capped to this.
-        "proxy_concurrency": 24,
+        "proxy_concurrency": 8,
     },
 }
 

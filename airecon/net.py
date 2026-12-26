@@ -74,6 +74,74 @@ async def _open_connection(host, port, timeout, proxy=None):
         asyncio.open_connection(host, port), timeout)
 
 
+def _parse_proxychains(path):
+    """Extract the first proxy line from a proxychains config → a proxy URL.
+    socks5 is promoted to socks5h so internal hostnames resolve at the pivot."""
+    import os
+    if not os.path.exists(path):
+        return ""
+    try:
+        for ln in open(path, errors="ignore"):
+            m = re.match(r'^\s*(socks5|socks4|http)\s+(\S+)\s+(\d+)', ln, re.I)
+            if m:
+                scheme = m.group(1).lower()
+                if scheme == "socks5":
+                    scheme = "socks5h"
+                return f"{scheme}://{m.group(2)}:{m.group(3)}"
+    except Exception:
+        pass
+    return ""
+
+
+async def socks_alive(host, port, timeout=1.5):
+    """Quick TCP check that a SOCKS listener is up (for pivot auto-detect)."""
+    try:
+        _, w = await asyncio.wait_for(asyncio.open_connection(host, port), timeout)
+        w.close()
+        try:
+            await w.wait_closed()
+        except Exception:
+            pass
+        return True
+    except Exception:
+        return False
+
+
+def resolve_proxy(explicit=""):
+    """Seamlessly reuse the hybrid harness's pivot proxy when none is given.
+
+    Order: explicit arg → AIRECON_PROXY/ALL_PROXY env → a proxychains.conf the
+    harness wrote (cwd ``sessions/``, cwd, user, system). Returns "" for a
+    direct scan; the async live-port probe (ssh -D 1080 / osai bridge 1085) is
+    done by the caller. This is what makes internal scans 'just work' through
+    the same pivot the agent already uses, with no --proxy flag.
+    """
+    import os
+    if explicit and explicit.strip():
+        return explicit.strip()
+    for var in ("AIRECON_PROXY", "ALL_PROXY", "all_proxy"):
+        val = os.environ.get(var)
+        if val and val.strip():
+            return val.strip()
+    # Dedicated handoff file the harness writes when it builds the pivot.
+    pf = os.path.expanduser("~/.airecon_proxy")
+    if os.path.exists(pf):
+        try:
+            first = next((l.strip() for l in open(pf, errors="ignore")
+                          if l.strip() and not l.startswith("#")), "")
+            if first:
+                return first
+        except Exception:
+            pass
+    # The harness's OWN proxychains.conf in the working dir ONLY — never the Kali
+    # system /etc default (Tor socks4 9050), which is not a pivot and breaks HTTP.
+    for pc in ("sessions/proxychains.conf", "proxychains.conf"):
+        found = _parse_proxychains(pc)
+        if found:
+            return found
+    return ""
+
+
 async def tcp_connect_scan(host, ports, concurrency=500, timeout=2.0, proxy=None):
     """Async TCP connect scan. Returns a sorted list of open ports.
 
@@ -85,6 +153,11 @@ async def tcp_connect_scan(host, ports, concurrency=500, timeout=2.0, proxy=None
     ports = list(ports)
     open_ports = []
     proxy_fails = 0
+    if proxy:
+        # A pivot (ssh -D / chisel / bridge) adds round-trip latency; too short
+        # a timeout marks slow-but-open ports closed and inflates proxy_fails
+        # until the whole scan looks "unreliable". Give proxied probes room.
+        timeout = max(timeout, 8.0)
     sem = asyncio.Semaphore(concurrency)
 
     async def probe(port):
